@@ -1014,6 +1014,19 @@ kbd{border:1px solid var(--line);border-bottom-width:2px}
 .chip.chlock{opacity:.5;display:inline-flex;align-items:center;gap:5px;cursor:not-allowed}
 .chip.chlock svg{width:12px;height:12px}
 
+/* 선생님 ↔ 학생 대화 · 화면 보기 (11-30) */
+.chatmodal{max-width:440px;width:94vw}.cthread{max-height:46vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px;margin:8px 0}
+.cbub{align-self:flex-start;max-width:82%;background:#eef2fe;border-radius:14px 14px 14px 4px;padding:8px 12px}.cbub.mine{align-self:flex-end;background:#2f5bea;color:#fff;border-radius:14px 14px 4px 14px}
+.cbub span{display:block;font-size:15px;white-space:pre-wrap;word-break:break-word}.cbub small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.crow{display:flex;gap:8px;margin-bottom:8px}.cin{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #cfd6e6;border-radius:12px}
+.cempty{color:#888;font-size:13px;padding:10px 4px}
+.lvwrap{display:flex;flex-direction:column;gap:6px}.lvrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #e6e9f0;border-radius:12px;padding:8px 12px}
+.lvdot{width:10px;height:10px;border-radius:50%;background:#c9ced8;flex:none}.lvrow.on .lvdot{background:#12b76a;box-shadow:0 0 0 3px #d1fadf}
+.lvs{flex:1;min-width:140px;color:#555;font-size:13px}.lvs i{color:#999;font-style:normal;font-size:12px}.lvnew{font-style:normal;background:#e5484d;color:#fff;border-radius:8px;padding:0 6px;font-size:11px}
+.mirmodal{max-width:820px;width:96vw}.mirbox{position:relative;margin:8px auto;overflow:hidden;border-radius:14px;border:3px solid #222;background:#f4f4f4;min-height:200px}
+.mirbox iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0;background:#f4f4f4}.mirwait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#888;font-size:14px}
+.mirinfo{font-size:12px;color:#777;text-align:center;margin:4px 0}
+#mirPill{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9998;background:rgba(20,24,40,.82);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;pointer-events:none}
 /* 시험용 계정 — 화면 한쪽에 접속 QR (11-30) */
 #testQr{position:fixed;left:14px;bottom:14px;z-index:900;background:#fff;border-radius:16px;box-shadow:0 8px 26px rgba(20,30,60,.18);padding:10px 10px 8px;width:170px;text-align:center;cursor:pointer;border:2px solid #2f5bea}
 #testQr svg{width:150px;height:150px;display:block;margin:0 auto}
@@ -2469,7 +2482,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='11.30 14:15';
+const APP_VER='11.30 19:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -13457,9 +13470,9 @@ async function enterTeacher(tab){
   isTeacher=true; ME=null; G=null;
   if(typeof stopFreezeWatch==='function') stopFreezeWatch();
   tTab=(typeof tab==='string'&&tab)||'rank'; tOpen=null; tSave();
-  show('s-teach'); await loadTeacher();
+  show('s-teach'); await loadTeacher(); tLiveWatch();
 }
-function leaveTeacher(){ isTeacher=false; LS.del(MEKEY);
+function leaveTeacher(){ isTeacher=false; LS.del(MEKEY); if(typeof tLiveStop==='function') tLiveStop();
   if(typeof bossStopWatch==='function') bossStopWatch();
   el('gLogin').style.display=''; el('gNew').style.display='none';
   el('inSid').value=''; el('inPw').value=''; gateErr('gErr',''); show('s-gate'); }
@@ -13500,10 +13513,10 @@ function paintTeacher(){
   /* 보는 것(기록)과 바꾸는 것(설정)을 두 줄로 나눠요 */
   const seg=(lab,arr)=>`<div class="tseg"><span class="tlab">${lab}</span><div class="segs">${arr.map(([k,n])=>
     `<button class="sg${tTab===k?' on':''}" data-k="${k}">${n}</button>`).join('')}</div></div>`;
-  el('tTabs').innerHTML=seg('기록',[['rank','랭킹'],['cls','학급 대항'],['fact','정답률'],['stu','학생 정보']])
+  el('tTabs').innerHTML=seg('기록',[['live','지금 접속'],['rank','랭킹'],['cls','학급 대항'],['fact','정답률'],['stu','학생 정보']])
     +seg('수업 · 설정',[['coop','협동 목표'],['boss','반 보스전'],['grade','등급 기준'],['tl','모드 잠금']]);
   el('tTabs').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ tTab=b.dataset.k; tOpen=null; tSave(); paintTeacher(); });
-  const showT=!(tTab==='tl'||tTab==='cls'||tTab==='coop'||tTab==='boss'||tTab==='grade'||(tTab==='rank'&&!RKK[tRk].topic)), showC=!(tTab==='tl'||tTab==='cls'||tTab==='coop'||tTab==='boss'||tTab==='grade');
+  const showT=!(tTab==='live'||tTab==='tl'||tTab==='cls'||tTab==='coop'||tTab==='boss'||tTab==='grade'||(tTab==='rank'&&!RKK[tRk].topic)), showC=!(tTab==='tl'||tTab==='cls'||tTab==='coop'||tTab==='boss'||tTab==='grade');
   el('tTopicBar').style.display=showT?'':'none';
   el('tClassBar').style.display=showC?'':'none';
   el('tTopicBar').parentNode.style.display=(showT||showC)?'':'none';
@@ -13520,7 +13533,8 @@ function paintTeacher(){
   el('tClassBar').querySelectorAll('.pk').forEach(b=>b.onclick=()=>{ tClass=b.dataset.c; tOpen=null; paintTeacher(); });
   /* 고른 칩이 옆으로 밀려 안 보이면 보이게 */
   hscShow(el('s-teach'));
-  if(tTab==='rank') paintTRank(teacherRows(tTopic,true));
+  if(tTab==='live') paintTLive();
+  else if(tTab==='rank') paintTRank(teacherRows(tTopic,true));
   else if(tTab==='cls') paintTClass();
   else if(tTab==='coop') paintTCoop();
   else if(tTab==='boss') paintTBoss();
@@ -15327,6 +15341,7 @@ const show=id=>{ document.querySelectorAll('.screen').forEach(s=>s.classList.rem
   if(typeof btGuard==='function') btGuard(id);
   if(id!=='s-gate'&&id!=='s-teach') paintMe();
   if(typeof paintTestQr==='function') paintTestQr(id);
+  if(typeof livePing==='function'&&ME&&!isTeacher) setTimeout(()=>livePing(),300);
   if(typeof SND!=='undefined'){ SND.alarm(false); if(id==='s-end') SND.end(); setTimeout(SND.sync,0); } };
 const close_=id=>el(id).classList.remove('on');
 /* 시험용 계정(000… · 선생님 제외)으로 전자칠판·컴퓨터에서 보여 줄 때 — 왼쪽 아래에 접속 QR을 늘 띄워
@@ -16287,6 +16302,157 @@ const sndIcon=()=>{ const c=SND.cfg(); return c.bgm&&c.sfx?'🔊':c.sfx?'🔉':'
 const sndTitle=()=>{ const c=SND.cfg(); return c.bgm&&c.sfx?'소리: 배경음악·효과음 켬':c.sfx?'소리: 효과음만':'소리: 모두 끔'; };
 function sndCycle(){ const c=SND.cfg(); if(c.bgm&&c.sfx) SND.set('bgm',false); else if(c.sfx){ SND.set('sfx',false); } else { SND.set('sfx',true); SND.set('bgm',true); } toast(sndTitle()); }
 function paintSndBtns(){ document.querySelectorAll('.sndbtn').forEach(b=>{ b.textContent=sndIcon(); b.title=sndTitle(); b.setAttribute('aria-label',sndTitle()); }); }
+
+/* ═══ 선생님 ↔ 학생 실시간 (11-30) ═══
+   live/{학번}  : 접속 표시 {at, s(지금 하는 것)} — 25초마다 · 화면을 바꿀 때 · 창을 닫으면 지워져요
+   chat/{학번}/{id} : 대화 {f:'t'선생님|'s'학생, x, at}
+   mir/{학번}   : 선생님이 화면 보기를 켠 시각 {on}   mirv/{학번} : 학생 화면 사진(HTML) — 화면 보기가 켜졌을 때만 1초마다 */
+const LIVE={sid:'', t:null, offs:[], last:'', at:0, mirT:null, mirOn:false, mirLast:'', seen:0};
+const SCR_LAB={'s-home':'처음 화면','s-school':'학교 고르기','s-stage':'단계 고르기','s-book':'정리 노트','s-mine':'마이페이지','s-rank':'랭킹','s-shop':'상점',
+  's-battle':'친구와 대전 (대기실)','s-boss':'보스전 (대기실)','s-clear':'스테이지 클리어','s-end':'실전 결과','s-note':'오답노트'};
+function liveLabel(){
+  const on=document.querySelector('.screen.on'), id=on?on.id:'';
+  if(id==='s-play'&&G){ const T=topicOf(G.t);
+    if(G.mode==='practice') return `연습 · ${T.n} ${G.st||''}단계`;
+    if(G.mode==='real') return `1분 실전 · ${T.n}`;
+    if(G.mode==='note') return `오답노트 · ${T.n}`;
+    if(G.mode==='battle') return `대전 중 · ${typeof BT!=='undefined'&&BT.room?btTName(BT.room):T.n}`;
+    if(G.mode==='boss') return `보스전 중 · ${T.n}`;
+    return T.n; }
+  return SCR_LAB[id]||'앱 사용 중';
+}
+async function livePing(force){
+  if(!ME||isTeacher) return; const s=liveLabel(), now=Date.now();
+  if(!force&&s===LIVE.last&&now-LIVE.at<24000) return;
+  LIVE.last=s; LIVE.at=now;
+  dbSet('live/'+ME.sid,{at:serverNow(),s,nk:ME.nk||''});
+}
+async function liveStart(){
+  liveStop(); if(!ME||isTeacher) return; LIVE.sid=ME.sid;
+  try{ const db=await fbInit(); if(db) db.ref(ROOT+'/live/'+ME.sid).onDisconnect().remove(); }catch(e){}
+  livePing(true); LIVE.t=setInterval(()=>livePing(),5000);
+  try{ LIVE.seen=+LS.get('calcMaster_chatSeen_'+ME.sid,0)||0; }catch(e){}
+  LIVE.offs.push(await dbOn('chat/'+ME.sid,v=>stuChat(v)));
+  LIVE.offs.push(await dbOn('mir/'+ME.sid,v=>stuMirror(v)));
+}
+function liveStop(){
+  clearInterval(LIVE.t); LIVE.t=null; LIVE.offs.forEach(f=>{ try{ f&&f(); }catch(e){} }); LIVE.offs=[];
+  stuMirror(null); if(LIVE.sid){ dbSet('live/'+LIVE.sid,null); LIVE.sid=''; }
+  if(el('ovChat')) el('ovChat').classList.remove('on');
+}
+const chatList=v=>Object.entries(v||{}).map(([id,m])=>Object.assign({id},m||{})).filter(m=>m.x).sort((a,b)=>(a.at||0)-(b.at||0));
+const chatHTML=(L,me)=>L.slice(-30).map(m=>`<div class="cbub ${m.f===me?'mine':''}"><span>${esc(m.x)}</span><small>${m.f==='t'?'선생님':esc(m.sid||'학생')} · ${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')||'<div class="cempty">아직 대화가 없어요</div>';
+function chatBox(id,title){
+  let o=el(id); if(o) return o;
+  o=document.createElement('div'); o.className='overlay'; o.id=id;
+  o.innerHTML=`<div class="modal chatmodal"><h3 class="ctit"></h3><div class="cthread"></div>
+    <form class="crow"><input class="cin" maxlength="200" placeholder="메시지를 써요" autocomplete="off"><button class="btn primary" type="submit">보내기</button></form>
+    <div class="row"><button class="btn" type="button" data-x>닫기</button></div></div>`;
+  o.querySelector('[data-x]').onclick=()=>o.classList.remove('on');
+  document.body.appendChild(o); return o;
+}
+async function chatSend(sid,f,x){ x=String(x||'').trim(); if(!x) return false;
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const ok=await dbSet(`chat/${sid}/${id}`,{f,x,at:serverNow(),sid});
+  if(!ok&&FB_READY) toast('보내지 못했어요 — 인터넷 연결이나 Firebase 규칙(chat)을 확인해 주세요');
+  return ok; }
+/* 학생 — 선생님 메시지가 오면 바로 팝업 */
+function stuChat(v){
+  if(!ME) return; const L=chatList(v), o=chatBox('ovChat');
+  o.querySelector('.ctit').textContent='💬 선생님과 대화';
+  const th=o.querySelector('.cthread'); th.innerHTML=chatHTML(L,'s'); th.scrollTop=th.scrollHeight;
+  o.querySelector('form').onsubmit=async e=>{ e.preventDefault(); const i=o.querySelector('.cin'); if(await chatSend(ME.sid,'s',i.value)||!FB_READY) i.value=''; };
+  const newest=L.filter(m=>m.f==='t').map(m=>m.at||0).pop()||0;
+  if(newest>LIVE.seen){ LIVE.seen=newest; try{ LS.set('calcMaster_chatSeen_'+ME.sid,newest); }catch(e){}
+    o.classList.add('on'); if(typeof SND!=='undefined') SND.coin(); }
+}
+/* 학생 — 화면 보기 */
+function stuMirror(v){
+  const on=!!(v&&v.on&&serverNow()-v.on<20*60e3&&ME);
+  if(on===LIVE.mirOn) return; LIVE.mirOn=on;
+  clearInterval(LIVE.mirT); LIVE.mirT=null; LIVE.mirLast='';
+  let pill=el('mirPill');
+  if(!on){ if(pill) pill.remove(); return; }
+  if(!pill){ pill=document.createElement('div'); pill.id='mirPill'; pill.textContent='📺 선생님이 내 화면을 보고 있어요'; document.body.appendChild(pill); }
+  const snap=()=>{ if(!ME) return; const scr=document.querySelector('.screen.on'); if(!scr) return;
+    const ov=[...document.querySelectorAll('.overlay.on')].map(o=>o.outerHTML).join('');
+    let html=scr.outerHTML+ov; html=html.replace(/<script[\s\S]*?<\/script>/g,'');
+    if(html.length>160000) html=html.replace(/<svg[\s\S]*?<\/svg>/g,'<span style="display:inline-block;width:24px;height:24px;background:#eee;border-radius:6px"></span>');
+    if(html.length>160000) html=html.slice(0,160000);
+    const pack=JSON.stringify([html,innerWidth,innerHeight]);
+    if(pack===LIVE.mirLast) return; LIVE.mirLast=pack;
+    dbSet('mirv/'+ME.sid,{at:serverNow(),html,w:innerWidth,h:innerHeight,bc:document.body.className||''}); };
+  snap(); LIVE.mirT=setInterval(snap,1000);
+}
+/* ── 선생님 — '지금 접속' 탭 ── */
+let TLIVE={v:{}, off:null, chatOff:null, allOff:null, mirOff:null, seenS:+LS.get('calcMaster_tChatSeen',0)||0, unread:{}};
+const liveOn=x=>x&&x.at&&serverNow()-x.at<75000;
+async function tLiveWatch(){
+  if(TLIVE.off) return;
+  TLIVE.off=await dbOn('live',v=>{ TLIVE.v=v||{}; if(isTeacher&&tTab==='live') paintTLive(); });
+  TLIVE.allOff=await dbOn('chat',v=>{ const all=v||{}; let fresh=0;
+    Object.entries(all).forEach(([sid,th])=>chatList(th).forEach(m=>{ if(m.f==='s'&&(m.at||0)>TLIVE.seenS){ TLIVE.unread[sid]=1; fresh=Math.max(fresh,m.at); } }));
+    if(fresh){ TLIVE.seenS=fresh; LS.set('calcMaster_tChatSeen',fresh); toast('💬 학생이 답장을 보냈어요'); if(typeof SND!=='undefined') SND.coin(); }
+    if(isTeacher&&tTab==='live') paintTLive(); });
+}
+function tLiveStop(){ [TLIVE.off,TLIVE.allOff,TLIVE.chatOff,TLIVE.mirOff].forEach(f=>{ try{ f&&f(); }catch(e){} }); TLIVE.off=TLIVE.allOff=TLIVE.chatOff=TLIVE.mirOff=null; }
+function paintTLive(){
+  const box=el('tBody'); if(!box) return; tLiveWatch();
+  const d=todayKey(), live=TLIVE.v||{};
+  const onIds=Object.keys(live).filter(s=>liveOn(live[s])&&!isTestSid(s)||liveOn(live[s])&&tTestU&&tTestU[s]).sort();
+  const U=Object.assign({},tTestU||{},tUsers);
+  const today=Object.keys(U).filter(s=>(U[s].att||{}).d===d||liveOn(live[s])).filter(s=>!tClass||classOf(s)===tClass).sort();
+  const games=u=>Object.values((u&&u.R)||{}).reduce((n,r)=>n+((r&&Array.isArray(r.hist)?r.hist:Object.values((r&&r.hist)||{})).filter(h=>h&&h.d===d).length),0);
+  const ago=at=>{ const s=Math.max(0,Math.round((serverNow()-at)/1000)); return s<60?`${s}초 전`:`${Math.round(s/60)}분 전`; };
+  const row=(sid,on)=>{ const u=U[sid]||{}, x=live[sid]||{};
+    return `<div class="lvrow${on?' on':''}"><span class="lvdot"></span><b>${esc(sid)}</b>${u.nk?`<small class="nsid">${esc(u.nk)}</small>`:''}
+      <span class="lvs">${on?esc(x.s||'접속 중')+` <i>${ago(x.at)}</i>`:`오늘 실전 ${games(u)}판`}</span>
+      ${on?`<button class="btn sm" data-chat="${esc(sid)}">💬 대화${TLIVE.unread[sid]?' <em class="lvnew">새 답장</em>':''}</button><button class="btn sm" data-mir="${esc(sid)}">📺 화면 보기</button>`:''}</div>`; };
+  const onF=onIds.filter(s=>!tClass||classOf(s)===tClass);
+  box.innerHTML=`<div class="lvwrap">
+    <div class="btlab">🟢 지금 접속 중 <b>${onF.length}명</b> <small>· 25초마다 새로 고쳐져요</small></div>
+    ${onF.map(s=>row(s,true)).join('')||'<div class="cempty">지금 접속한 학생이 없어요</div>'}
+    <div class="btlab" style="margin-top:16px">📅 오늘 들어온 학생 <b>${today.length}명</b></div>
+    ${today.map(s=>row(s,liveOn(live[s]))).join('')||'<div class="cempty">오늘 들어온 학생이 아직 없어요</div>'}
+    ${FB_READY?'':'<div class="btkhelp">Firebase 가 연결되지 않아 이 기기 안에서만 보여요.</div>'}</div>`;
+  box.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>tOpenChat(b.dataset.chat));
+  box.querySelectorAll('[data-mir]').forEach(b=>b.onclick=()=>tOpenMirror(b.dataset.mir));
+}
+async function tOpenChat(sid){
+  const o=chatBox('ovTChat'); o.querySelector('.ctit').textContent=`💬 ${sid} 학생과 대화`;
+  delete TLIVE.unread[sid];
+  if(TLIVE.chatOff){ try{ TLIVE.chatOff(); }catch(e){} }
+  TLIVE.chatOff=await dbOn('chat/'+sid,v=>{ const th=o.querySelector('.cthread'); th.innerHTML=chatHTML(chatList(v),'t'); th.scrollTop=th.scrollHeight; });
+  o.querySelector('form').onsubmit=async e=>{ e.preventDefault(); const i=o.querySelector('.cin'); if(await chatSend(sid,'t',i.value)||!FB_READY) i.value=''; };
+  o.querySelector('[data-x]').onclick=()=>{ o.classList.remove('on'); if(TLIVE.chatOff){ TLIVE.chatOff(); TLIVE.chatOff=null; } if(tTab==='live') paintTLive(); };
+  o.classList.add('on'); setTimeout(()=>o.querySelector('.cin').focus(),50);
+}
+let TMIR={sid:'', keep:null, css:''};
+async function tOpenMirror(sid){
+  let o=el('ovTMir');
+  if(!o){ o=document.createElement('div'); o.className='overlay'; o.id='ovTMir';
+    o.innerHTML=`<div class="modal mirmodal"><h3 class="mtit"></h3><div class="mirbox"><iframe sandbox="allow-same-origin" title="학생 화면"></iframe><div class="mirwait">학생 화면을 불러오는 중…</div></div>
+      <p class="mirinfo"></p><div class="row"><button class="btn" data-chat>💬 대화</button><button class="btn primary" data-x>닫기</button></div></div>`;
+    document.body.appendChild(o); }
+  if(!TMIR.css) TMIR.css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n')+[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>`@import url("${l.href}");`).join('');
+  TMIR.sid=sid; o.querySelector('.mtit').textContent=`📺 ${sid} 학생 화면`;
+  o.querySelector('.mirwait').style.display='';
+  const fr=o.querySelector('iframe');
+  const stop=()=>{ o.classList.remove('on'); clearInterval(TMIR.keep); if(TLIVE.mirOff){ TLIVE.mirOff(); TLIVE.mirOff=null; } if(TMIR.sid) dbSet('mir/'+TMIR.sid,null); TMIR.sid=''; };
+  o.querySelector('[data-x]').onclick=stop; o.querySelector('[data-chat]').onclick=()=>tOpenChat(sid);
+  if(TLIVE.mirOff) TLIVE.mirOff();
+  const ok=await dbSet('mir/'+sid,{on:serverNow()});
+  if(!ok&&FB_READY) toast('화면 보기를 켜지 못했어요 — Firebase 규칙(mir·mirv)을 확인해 주세요');
+  clearInterval(TMIR.keep); TMIR.keep=setInterval(()=>{ if(TMIR.sid) dbSet('mir/'+TMIR.sid,{on:serverNow()}); },5*60e3);
+  TLIVE.mirOff=await dbOn('mirv/'+sid,v=>{ if(!v||!v.html) return; o.querySelector('.mirwait').style.display='none';
+    const W=v.w||390, H=v.h||844, box=o.querySelector('.mirbox'), bw=Math.min(box.clientWidth||420,W>700?760:420), sc=Math.min(1,bw/W, (window.innerHeight*.68)/H);
+    fr.style.width=W+'px'; fr.style.height=H+'px'; fr.style.transform=`scale(${sc})`; box.style.height=Math.round(H*sc)+'px'; box.style.width=Math.round(W*sc)+'px';
+    const D=fr.dataset.ready==='1'&&fr.contentDocument;
+    if(D&&D.body){ D.body.className=v.bc||''; D.body.innerHTML=v.html; }
+    else { fr.onload=()=>{ fr.dataset.ready='1'; }; fr.srcdoc=`<!DOCTYPE html><html><head><meta charset="utf-8"><style>${TMIR.css}</style><style>.screen{display:none}.screen.on{display:block}body{pointer-events:none}</style></head><body class="${esc(v.bc)}">${v.html}</body></html>`; }
+    o.querySelector('.mirinfo').textContent=`${new Date(v.at).toLocaleTimeString('ko-KR')} 화면 · 학생 화면 ${W}×${H} · 1초마다 바뀌어요 · 학생 화면에는 '선생님이 보고 있어요' 표시가 떠요`; });
+  o.classList.add('on');
+}
 
 /* ═══ 화면 높이에 맞추기 (11-28) ═══
    가로로 놓은 태블릿·노트북에서 대전 막대나 팀 레이스 판이 위에 붙으면 숫자판 아래쪽(− · 0 · 확인)이
@@ -18295,9 +18461,11 @@ function applyFreeze(f){
 async function startFreezeWatch(){
   stopFreezeWatch();
   if(isTeacher) return;
+  if(typeof liveStart==='function') liveStart();
   try{ FREEZE_OFF=await dbOn('config/freeze',v=>applyFreeze(v)); }catch(e){}
 }
 function stopFreezeWatch(){
+  if(typeof liveStop==='function') liveStop();
   if(FREEZE_OFF){ try{ FREEZE_OFF(); }catch(e){} FREEZE_OFF=null; }
   clearInterval(FREEZE_CD); FREEZE_CUR=false;
   if(el('ovFreeze')) el('ovFreeze').classList.remove('on');
@@ -19064,6 +19232,7 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(!G||!el('s-play').classList.contains('on')) return;
+  if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;   /* 대화창에 글을 쓸 때는 문제 입력으로 가지 않게 */
   if(document.querySelector('.overlay.on')) return;
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   const k=e.key;
