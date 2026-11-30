@@ -1027,6 +1027,10 @@ kbd{border:1px solid var(--line);border-bottom-width:2px}
 .mirbox iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0;background:#f4f4f4}.mirwait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#888;font-size:14px}
 .mirinfo{font-size:12px;color:#777;text-align:center;margin:4px 0}
 #mirPill{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9998;background:rgba(20,24,40,.82);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;pointer-events:none}
+.frhide{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:14px;margin:6px 0}.frhide small{font-weight:400;color:#888}
+.frnote{font-size:12px;color:#777;margin:0 0 8px}.frbody{max-height:58vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.dmlogs{display:flex;flex-direction:column;gap:4px;max-height:320px;overflow:auto}.dmlog{background:#fff;border:1px solid #eceff5;border-radius:10px;padding:6px 10px;font-size:13px}
+.dmlog span{margin-left:6px}.dmlog small{float:right;color:#999}
 /* 시험용 계정 — 화면 한쪽에 접속 QR (11-30) */
 #testQr{position:fixed;left:14px;bottom:14px;z-index:900;background:#fff;border-radius:16px;box-shadow:0 8px 26px rgba(20,30,60,.18);padding:10px 10px 8px;width:170px;text-align:center;cursor:pointer;border:2px solid #2f5bea}
 #testQr svg{width:150px;height:150px;display:block;margin:0 auto}
@@ -2482,7 +2486,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='11.30 19:40';
+const APP_VER='11.30 20:30';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -15861,6 +15865,7 @@ function meBarHTML(){
     </button>
     <button class="mnbtn" onclick="openMine()">마이페이지</button>
     <button class="mnbtn" onclick="openRank()">랭킹</button>
+    ${ME&&!ME.guest&&!DM.off?'<button class="mnbtn frbtn" onclick="openFriends()">👥 친구</button>':''}
     <button class="mnbtn sndbtn" onclick="sndCycle()" title="${sndTitle()}" aria-label="${sndTitle()}">${sndIcon()}</button>`;
 }
 let PLAY_MOOD='', PLAY_MOOD_T=null, LAST_COMBO=-1;
@@ -16325,7 +16330,7 @@ async function livePing(force){
   if(!ME||isTeacher) return; const s=liveLabel(), now=Date.now();
   if(!force&&s===LIVE.last&&now-LIVE.at<24000) return;
   LIVE.last=s; LIVE.at=now;
-  dbSet('live/'+ME.sid,{at:serverNow(),s,nk:ME.nk||''});
+  dbSet('live/'+ME.sid,{at:serverNow(),s,nk:ME.nk||'',h:DM.hide?1:0});
 }
 async function liveStart(){
   liveStop(); if(!ME||isTeacher) return; LIVE.sid=ME.sid;
@@ -16334,8 +16339,10 @@ async function liveStart(){
   try{ LIVE.seen=+LS.get('calcMaster_chatSeen_'+ME.sid,0)||0; }catch(e){}
   LIVE.offs.push(await dbOn('chat/'+ME.sid,v=>stuChat(v)));
   LIVE.offs.push(await dbOn('mir/'+ME.sid,v=>stuMirror(v)));
+  dmStart();
 }
 function liveStop(){
+  if(typeof dmStop==='function') dmStop();
   clearInterval(LIVE.t); LIVE.t=null; LIVE.offs.forEach(f=>{ try{ f&&f(); }catch(e){} }); LIVE.offs=[];
   stuMirror(null); if(LIVE.sid){ dbSet('live/'+LIVE.sid,null); LIVE.sid=''; }
   if(el('ovChat')) el('ovChat').classList.remove('on');
@@ -16395,7 +16402,7 @@ async function tLiveWatch(){
     if(fresh){ TLIVE.seenS=fresh; LS.set('calcMaster_tChatSeen',fresh); toast('💬 학생이 답장을 보냈어요'); if(typeof SND!=='undefined') SND.coin(); }
     if(isTeacher&&tTab==='live') paintTLive(); });
 }
-function tLiveStop(){ [TLIVE.off,TLIVE.allOff,TLIVE.chatOff,TLIVE.mirOff].forEach(f=>{ try{ f&&f(); }catch(e){} }); TLIVE.off=TLIVE.allOff=TLIVE.chatOff=TLIVE.mirOff=null; }
+function tLiveStop(){ [TDM.offW,TDM.vOff].forEach(f=>{ try{ f&&f(); }catch(e){} }); TDM.offW=TDM.vOff=null; [TLIVE.off,TLIVE.allOff,TLIVE.chatOff,TLIVE.mirOff].forEach(f=>{ try{ f&&f(); }catch(e){} }); TLIVE.off=TLIVE.allOff=TLIVE.chatOff=TLIVE.mirOff=null; }
 function paintTLive(){
   const box=el('tBody'); if(!box) return; tLiveWatch();
   const d=todayKey(), live=TLIVE.v||{};
@@ -16406,7 +16413,7 @@ function paintTLive(){
   const ago=at=>{ const s=Math.max(0,Math.round((serverNow()-at)/1000)); return s<60?`${s}초 전`:`${Math.round(s/60)}분 전`; };
   const row=(sid,on)=>{ const u=U[sid]||{}, x=live[sid]||{};
     return `<div class="lvrow${on?' on':''}"><span class="lvdot"></span><b>${esc(sid)}</b>${u.nk?`<small class="nsid">${esc(u.nk)}</small>`:''}
-      <span class="lvs">${on?esc(x.s||'접속 중')+` <i>${ago(x.at)}</i>`:`오늘 실전 ${games(u)}판`}</span>
+      <span class="lvs">${on?esc(x.s||'접속 중')+` <i>${ago(x.at)}</i>`+(x.h?' <i>· 친구에게 숨김</i>':''):`오늘 실전 ${games(u)}판`}</span>
       ${on?`<button class="btn sm" data-chat="${esc(sid)}">💬 대화${TLIVE.unread[sid]?' <em class="lvnew">새 답장</em>':''}</button><button class="btn sm" data-mir="${esc(sid)}">📺 화면 보기</button>`:''}</div>`; };
   const onF=onIds.filter(s=>!tClass||classOf(s)===tClass);
   box.innerHTML=`<div class="lvwrap">
@@ -16414,7 +16421,12 @@ function paintTLive(){
     ${onF.map(s=>row(s,true)).join('')||'<div class="cempty">지금 접속한 학생이 없어요</div>'}
     <div class="btlab" style="margin-top:16px">📅 오늘 들어온 학생 <b>${today.length}명</b></div>
     ${today.map(s=>row(s,liveOn(live[s]))).join('')||'<div class="cempty">오늘 들어온 학생이 아직 없어요</div>'}
+    <div class="btlab" style="margin-top:16px">👥 학생끼리 대화 <button class="btn sm" id="tDmTog">${TDM.off?'꺼져 있어요 · 켜기':'켜져 있어요 · 끄기'}</button></div>
+    <div class="btkhelp">학생들은 '👥 친구'에서 접속한 친구에게 말을 걸고 대전을 신청할 수 있어요. 험한 말은 ○○ 로 가려지고, 아래에서 최근 대화를 볼 수 있어요.</div>
+    <div id="tDmLog" class="dmlogs"></div>
     ${FB_READY?'':'<div class="btkhelp">Firebase 가 연결되지 않아 이 기기 안에서만 보여요.</div>'}</div>`;
+  tDmWatch(); paintTDmLog();
+  el('tDmTog').onclick=async()=>{ await dbSet('config/dmOff',TDM.off?null:true); toast(TDM.off?'학생끼리 대화를 켰어요':'학생끼리 대화를 껐어요'); };
   box.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>tOpenChat(b.dataset.chat));
   box.querySelectorAll('[data-mir]').forEach(b=>b.onclick=()=>tOpenMirror(b.dataset.mir));
 }
@@ -16452,6 +16464,124 @@ async function tOpenMirror(sid){
     else { fr.onload=()=>{ fr.dataset.ready='1'; }; fr.srcdoc=`<!DOCTYPE html><html><head><meta charset="utf-8"><style>${TMIR.css}</style><style>.screen{display:none}.screen.on{display:block}body{pointer-events:none}</style></head><body class="${esc(v.bc)}">${v.html}</body></html>`; }
     o.querySelector('.mirinfo').textContent=`${new Date(v.at).toLocaleTimeString('ko-KR')} 화면 · 학생 화면 ${W}×${H} · 1초마다 바뀌어요 · 학생 화면에는 '선생님이 보고 있어요' 표시가 떠요`; });
   o.classList.add('on');
+}
+
+/* ═══ 친구끼리 대화 · 대전 신청 (11-30) ═══
+   live/{학번}.h=1 이면 친구 목록에 안 보여요(숨김 · 선생님에게는 보여요)
+   dm/{작은학번_큰학번}/{id} : 대화 {f, x, at, k('bt' 대전 신청), code}
+   dmi/{받는 학번}/{보낸 학번} : 새 메시지 알림 {at, x}
+   config/dmOff : 선생님이 학생끼리 대화를 끈 상태 — 그동안은 목록·대화가 닫혀요
+   학생 대화는 선생님 모드에서 볼 수 있다고 학생에게 알려 줘요. 험한 말은 ○○ 로 가려요. */
+const DM={hide:false, live:{}, liveOff:null, inOff:null, offCfg:null, off:false, seen:{}, cur:'', curOff:null, lastSend:0};
+try{ DM.hide=LS.get('calcMaster_hide',false)===true; }catch(e){}
+const dmKey=(a,b)=>[String(a),String(b)].sort().join('_');
+const dmList=v=>Object.entries(v||{}).map(([id,m])=>Object.assign({id},m||{})).filter(m=>m.x||m.k).sort((a,b)=>(a.at||0)-(b.at||0));
+const BAD_W=['씨발','시발','ㅅㅂ','ㅆㅂ','병신','ㅂㅅ','개새','지랄','ㅈㄹ','좆','존나','졸라','닥쳐','꺼져','미친놈','미친년','fuck','shit','새끼','느금','니애미','애미','애비'];
+const dmClean=x=>{ let s=String(x||'').slice(0,200); BAD_W.forEach(w=>{ s=s.split(w).join('○'.repeat(w.length)); s=s.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'○'.repeat(w.length)); }); return s; };
+async function dmStart(){
+  dmStop(); if(!ME||isTeacher||ME.guest) return;
+  DM.offCfg=await dbOn('config/dmOff',v=>{ DM.off=!!v; paintFriendBtn(); if(DM.off&&el('ovDM')) el('ovDM').classList.remove('on'); if(el('ovFr')&&el('ovFr').classList.contains('on')) paintFriends(); });
+  try{ DM.seen=LS.get('calcMaster_dmSeen_'+ME.sid,{})||{}; }catch(e){ DM.seen={}; }
+  DM.inOff=await dbOn('dmi/'+ME.sid,v=>dmInbox(v||{}));
+}
+function dmStop(){ [DM.liveOff,DM.inOff,DM.offCfg,DM.curOff].forEach(f=>{ try{ f&&f(); }catch(e){} }); DM.liveOff=DM.inOff=DM.offCfg=DM.curOff=null; DM.cur='';
+  ['ovDM','ovFr'].forEach(id=>{ if(el(id)) el(id).classList.remove('on'); }); }
+function dmInbox(v){
+  if(DM.off) return; let pop=null;
+  Object.entries(v).forEach(([from,m])=>{ if(m&&m.at>(DM.seen[from]||0)){ if(!pop||m.at>pop.at) pop={from,at:m.at,k:m.k}; } });
+  paintFriendBtn(Object.entries(v).filter(([f,m])=>m&&m.at>(DM.seen[f]||0)).length);
+  if(pop&&DM.cur!==pop.from){ dmOpen(pop.from); if(typeof SND!=='undefined') SND.coin(); }
+  else if(pop&&DM.cur===pop.from) dmMarkSeen(pop.from,pop.at);
+}
+function dmMarkSeen(sid,at){ DM.seen[sid]=Math.max(DM.seen[sid]||0,at||serverNow()); try{ LS.set('calcMaster_dmSeen_'+ME.sid,DM.seen); }catch(e){} }
+function paintFriendBtn(n){ document.querySelectorAll('.frbtn').forEach(b=>{ b.style.display=DM.off?'none':''; b.innerHTML='👥 친구'+(n?` <em class="lvnew">${n}</em>`:''); }); }
+/* 친구 목록 */
+async function openFriends(){
+  if(!ME||ME.guest) return toast('학번으로 로그인하면 친구와 이야기할 수 있어요');
+  if(DM.off) return toast('지금은 선생님이 친구 대화를 쉬게 했어요');
+  let o=el('ovFr');
+  if(!o){ o=document.createElement('div'); o.className='overlay'; o.id='ovFr'; o.onclick=e=>{ if(e.target===o) closeFriends(); };
+    o.innerHTML=`<div class="modal chatmodal"><h3>👥 지금 접속한 친구</h3><div class="frbody"></div><div class="row"><button class="btn" data-x>닫기</button></div></div>`;
+    o.querySelector('[data-x]').onclick=closeFriends; document.body.appendChild(o); }
+  if(!DM.liveOff) DM.liveOff=await dbOn('live',v=>{ DM.live=v||{}; if(el('ovFr').classList.contains('on')) paintFriends(); });
+  paintFriends(); o.classList.add('on');
+}
+function closeFriends(){ el('ovFr').classList.remove('on'); if(DM.liveOff){ DM.liveOff(); DM.liveOff=null; } }
+function paintFriends(){
+  const o=el('ovFr'); if(!o) return; const b=o.querySelector('.frbody'), my=classOf(ME.sid);
+  if(DM.off){ b.innerHTML='<div class="cempty">지금은 선생님이 친구 대화를 쉬게 했어요</div>'; return; }
+  const L=Object.entries(DM.live).filter(([s,x])=>s!==ME.sid&&liveOn(x)&&!x.h&&!isTestSid(s)).map(([s,x])=>({sid:s,x}))
+    .sort((a,c)=>(classOf(a.sid)===my?0:1)-(classOf(c.sid)===my?0:1)||a.sid.localeCompare(c.sid));
+  b.innerHTML=`<label class="frhide"><input type="checkbox" ${DM.hide?'':'checked'}> 내가 접속한 걸 친구들에게 보이기 <small>${DM.hide?'지금 숨김 — 친구 목록에 내가 안 보여요':'지금 보임'}</small></label>
+    <p class="frnote">친구와 나눈 대화는 선생님도 볼 수 있어요. 고운 말로 이야기해요 😊</p>
+    ${L.map(({sid,x})=>`<div class="lvrow on"><span class="lvdot"></span><b>${esc(sid)}</b>${x.nk?`<small class="nsid">${esc(x.nk)}</small>`:''}${classOf(sid)===my?'<small class="nsid" style="color:#12a05c">같은 반</small>':''}
+      <span class="lvs">${esc(x.s||'')}</span><button class="btn sm" data-dm="${esc(sid)}">💬 대화</button><button class="btn sm" data-vs="${esc(sid)}">⚔️ 대전 신청</button></div>`).join('')
+      ||'<div class="cempty">지금 접속한 친구가 없어요</div>'}`;
+  b.querySelector('.frhide input').onchange=e=>{ DM.hide=!e.target.checked; LS.set('calcMaster_hide',DM.hide); LIVE.last=''; livePing(true); paintFriends(); toast(DM.hide?'이제 친구 목록에 내가 안 보여요':'이제 친구들이 나를 볼 수 있어요'); };
+  b.querySelectorAll('[data-dm]').forEach(x=>x.onclick=()=>dmOpen(x.dataset.dm));
+  b.querySelectorAll('[data-vs]').forEach(x=>x.onclick=()=>dmBattle(x.dataset.vs));
+}
+/* 1:1 대화 창 */
+async function dmOpen(sid){
+  if(DM.off) return;
+  const o=chatBox('ovDM'); o.querySelector('.ctit').innerHTML=`💬 ${esc(sid)} 친구와 대화`;
+  let vs=o.querySelector('[data-vs]'); if(!vs){ vs=document.createElement('button'); vs.className='btn'; vs.type='button'; vs.dataset.vs='1'; vs.textContent='⚔️ 대전 신청'; o.querySelector('.row').prepend(vs); }
+  vs.onclick=()=>dmBattle(DM.cur);
+  if(DM.curOff){ try{ DM.curOff(); }catch(e){} }
+  DM.cur=sid;
+  DM.curOff=await dbOn('dm/'+dmKey(ME.sid,sid),v=>{ const L=dmList(v), th=o.querySelector('.cthread');
+    th.innerHTML=L.slice(-40).map(m=>m.k==='bt'
+      ?`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>⚔️ ${m.f===ME.sid?'대전을 신청했어요':'대전 신청이 왔어요!'} (방 ${esc(m.code)})</span>${m.f!==ME.sid?`<button class="btn sm primary" data-join="${esc(m.code)}" style="margin-top:6px">들어가기</button>`:''}<small>${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`
+      :`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>${esc(m.x)}</span><small>${m.f===ME.sid?'나':esc(m.f)} · ${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')||'<div class="cempty">첫 인사를 건네 보세요</div>';
+    th.scrollTop=th.scrollHeight;
+    th.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>dmJoin(b.dataset.join));
+    const last=L.filter(m=>m.f!==ME.sid).map(m=>m.at||0).pop(); if(last) dmMarkSeen(sid,last); });
+  o.querySelector('form').onsubmit=async e=>{ e.preventDefault(); const i=o.querySelector('.cin'); if(await dmSend(sid,{x:i.value})) i.value=''; };
+  o.querySelector('[data-x]').onclick=()=>{ o.classList.remove('on'); if(DM.curOff){ DM.curOff(); DM.curOff=null; } DM.cur=''; };
+  o.classList.add('on');
+}
+async function dmSend(to,m){
+  if(DM.off) return toast('지금은 친구 대화를 쉬는 시간이에요'),false;
+  if(Date.now()-DM.lastSend<1200) return toast('조금 천천히 보내요'),false;
+  const x=m.k?'':dmClean(m.x).trim(); if(!m.k&&!x) return false;
+  DM.lastSend=Date.now();
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6), at=serverNow();
+  const ok=await dbSet(`dm/${dmKey(ME.sid,to)}/${id}`,Object.assign({f:ME.sid,at},m.k?{k:m.k,code:m.code}:{x}));
+  dbSet(`dmi/${to}/${ME.sid}`,{at,x:m.k?'⚔️ 대전 신청':x.slice(0,40),k:m.k||''});
+  if(!ok&&FB_READY) toast('보내지 못했어요 — 인터넷 연결이나 Firebase 규칙(dm)을 확인해 주세요');
+  return true;
+}
+/* 대전 신청 — 내가 방을 만들고(이미 대기실이면 그 방으로) 방 번호를 보내요 */
+async function dmBattle(to){
+  if(!to) return;
+  if(!(typeof BT!=='undefined'&&BT.code&&BT.room&&BT.room.st==='wait')){
+    openBattle(); await new Promise(r=>setTimeout(r,350));
+    if(el('btMake')) await btMake();
+  }
+  for(let i=0;i<20&&!(BT.code&&BT.room);i++) await new Promise(r=>setTimeout(r,150));
+  if(!BT.code) return toast('대전 방을 만들지 못했어요');
+  DM.lastSend=0; await dmSend(to,{k:'bt',code:BT.code});
+  ['ovDM','ovFr'].forEach(id=>{ if(el(id)) el(id).classList.remove('on'); });
+  toast(`${to} 친구에게 대전을 신청했어요 — 방 ${BT.code}에서 기다려요`);
+}
+async function dmJoin(code){
+  ['ovDM','ovFr'].forEach(id=>{ if(el(id)) el(id).classList.remove('on'); });
+  if(typeof G!=='undefined'&&G&&!G.over&&(G.mode==='battle'||G.mode==='boss')) return toast('지금 하는 판을 끝내고 들어가 주세요');
+  openBattle(); await new Promise(r=>setTimeout(r,350)); btJoin(String(code));
+}
+/* ── 선생님 — 학생끼리 대화 켜고 끄기 · 최근 대화 보기 ── */
+let TDM={off:false, offW:null, v:{}, vOff:null};
+async function tDmWatch(){
+  if(TDM.offW) return;
+  TDM.offW=await dbOn('config/dmOff',v=>{ TDM.off=!!v; if(isTeacher&&tTab==='live') paintTLive(); });
+  TDM.vOff=await dbOn('dm',v=>{ TDM.v=v||{}; if(isTeacher&&tTab==='live'&&el('tDmLog')) paintTDmLog(); });
+}
+function paintTDmLog(){
+  const box=el('tDmLog'); if(!box) return;
+  const all=[]; Object.entries(TDM.v).forEach(([k,th])=>dmList(th).forEach(m=>all.push(Object.assign({pair:k},m))));
+  const L=all.sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,40);
+  box.innerHTML=L.map(m=>{ const other=m.pair.split('_').find(s=>s!==m.f)||'';
+    return `<div class="dmlog"><b>${esc(m.f)}</b> → ${esc(other)} <span>${m.k==='bt'?'⚔️ 대전 신청':esc(m.x)}</span><small>${new Date(m.at||0).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`; }).join('')||'<div class="cempty">아직 학생끼리 나눈 대화가 없어요</div>';
 }
 
 /* ═══ 화면 높이에 맞추기 (11-28) ═══
