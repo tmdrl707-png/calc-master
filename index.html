@@ -2486,7 +2486,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='11.30 20:40';
+const APP_VER='11.30 20:55';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -15554,6 +15554,7 @@ function saveMe(){
       hu:ME.hu||0,bt:ME.bt||null,bw:ME.bw||0,bp:ME.bp||0,bh:(ME.bh||[]).slice(-30),cu:ME.cu||{},
       att:ME.att||null,ms:ME.ms||null,gw:ME.gw||null,wk:ME.wk||{},pq:ME.pq||{},nk:ME.nk||'',nkt:ME.nkt||0,
       ach:ME.ach||{},ttl:ME.ttl||'',coopC:ME.coopC||{},nbSeen:ME.nbSeen||[],noteN:ME.noteN||0,nmN:ME.nmN||0,bossW:ME.bossW||0,gwN:ME.gwN||0,
+      la:Date.now(),   /* 마지막으로 기록이 저장된 시각 — 선생님 '지금 접속'의 최근 순서에 써요 */
       h:ME.h||((LS.get(MEKEY,{})||{}).h)||''})));
   });
   return SAVEQ;
@@ -16409,12 +16410,17 @@ function paintTLive(){
   const onIds=Object.keys(live).filter(s=>liveOn(live[s])&&!isTestSid(s)||liveOn(live[s])&&tTestU&&tTestU[s]).sort();
   const U=Object.assign({},tTestU||{},tUsers);
   /* 접속 중이 아닌 학생 — 마지막으로 들어온 때가 최근인 순서 (정확한 시각이 없으면 출석한 날짜로) */
-  const lastAt=s=>{ const x=live[s]; if(x&&(x.off||x.at)) return Math.max(x.off||0,x.at||0); const a=(U[s].att||{}).d; return a?new Date(a+'T00:00:00').getTime():0; };
+  /* 정확한 시각: 접속 표시(live)·마지막 저장(la)·실전 기록 시각(hist.ts) 가운데 가장 늦은 것. 없으면 출석 날짜 */
+  const exactAt=s=>{ const x=live[s]||{}, u=U[s]||{}; let t=Math.max(x.off||0,x.at||0,+u.la||0);
+    Object.values(u.R||{}).forEach(r=>{ const h=r&&(Array.isArray(r.hist)?r.hist:Object.values(r.hist||{})); (h||[]).forEach(e=>{ if(e&&e.ts>t) t=e.ts; }); }); return t; };
+  const LA={}; Object.keys(U).forEach(s=>{ LA[s]=exactAt(s); });
+  const lastAt=s=>{ if(LA[s]) return LA[s]; const a=(U[s].att||{}).d; return a?new Date(a+'T00:00:00').getTime():0; };
   const today=Object.keys(U).filter(s=>!liveOn(live[s])).filter(s=>!tClass||classOf(s)===tClass).sort((a,b)=>lastAt(b)-lastAt(a)||a.localeCompare(b));
   const nToday=Object.keys(U).filter(s=>((U[s].att||{}).d===d||lastAt(s)>=new Date(d+'T00:00:00').getTime())&&(!tClass||classOf(s)===tClass)).length;
-  const whenTx=s=>{ const t=lastAt(s); if(!t) return '들어온 기록 없음'; const D=new Date(t), x=live[s], exact=x&&(x.off||x.at);
-    const sameDay=todayKey()===D.getFullYear()+'-'+String(D.getMonth()+1).padStart(2,'0')+'-'+String(D.getDate()).padStart(2,'0');
-    return (sameDay?'오늘':`${D.getMonth()+1}/${D.getDate()}`)+(exact?' '+D.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):''); };
+  const whenTx=s=>{ const t=lastAt(s); if(!t) return '들어온 기록 없음';
+    if(!LA[s]){ const days=Math.round((new Date(d+'T00:00:00')-t)/864e5); return days<=0?'오늘':days===1?'어제':`${days}일 전`; }
+    const m=Math.max(0,Math.floor((serverNow()-t)/60000));
+    return m<1?'방금 전':m<60?`${m}분 전`:m<60*24?`${Math.floor(m/60)}시간 전`:`${Math.floor(m/1440)}일 전`; };
   const games=u=>Object.values((u&&u.R)||{}).reduce((n,r)=>n+((r&&Array.isArray(r.hist)?r.hist:Object.values((r&&r.hist)||{})).filter(h=>h&&h.d===d).length),0);
   const ago=at=>{ const s=Math.max(0,Math.round((serverNow()-at)/1000)); return s<60?`${s}초 전`:`${Math.round(s/60)}분 전`; };
   const row=(sid,on)=>{ const u=U[sid]||{}, x=live[sid]||{};
