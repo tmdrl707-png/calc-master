@@ -1014,6 +1014,14 @@ kbd{border:1px solid var(--line);border-bottom-width:2px}
 .chip.chlock{opacity:.5;display:inline-flex;align-items:center;gap:5px;cursor:not-allowed}
 .chip.chlock svg{width:12px;height:12px}
 
+/* 시험용 계정 — 화면 한쪽에 접속 QR (11-30) */
+#testQr{position:fixed;left:14px;bottom:14px;z-index:900;background:#fff;border-radius:16px;box-shadow:0 8px 26px rgba(20,30,60,.18);padding:10px 10px 8px;width:170px;text-align:center;cursor:pointer;border:2px solid #2f5bea}
+#testQr svg{width:150px;height:150px;display:block;margin:0 auto}
+#testQr b{display:block;font-size:13px;margin-top:6px;color:#2f5bea}
+#testQr small{display:block;font-size:11px;color:#666;line-height:1.35}
+#testQr .x{position:absolute;right:4px;top:2px;border:0;background:none;font-size:16px;color:#999;cursor:pointer;padding:2px 6px}
+#testQr.mini,#testQr.auto-mini{width:auto!important;padding:8px 12px}#testQr.mini svg,#testQr.mini small,#testQr.mini .x,#testQr.auto-mini svg,#testQr.auto-mini small,#testQr.auto-mini .x{display:none}#testQr.mini b,#testQr.auto-mini b{margin:0}
+@media (max-width:759px){#testQr{display:none!important}}
 /* QR · 모드별 잠금 */
 .qrcard{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:18px;cursor:pointer;text-align:left;font:inherit;color:inherit}
 .qrcard .qrimg{width:104px;height:104px;flex:none;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
@@ -2461,7 +2469,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='11.30 13:55';
+const APP_VER='11.30 14:15';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -15318,8 +15326,37 @@ const show=id=>{ document.querySelectorAll('.screen').forEach(s=>s.classList.rem
   if(id!=='s-shop') endTry();
   if(typeof btGuard==='function') btGuard(id);
   if(id!=='s-gate'&&id!=='s-teach') paintMe();
+  if(typeof paintTestQr==='function') paintTestQr(id);
   if(typeof SND!=='undefined'){ SND.alarm(false); if(id==='s-end') SND.end(); setTimeout(SND.sync,0); } };
 const close_=id=>el(id).classList.remove('on');
+/* 시험용 계정(000… · 선생님 제외)으로 전자칠판·컴퓨터에서 보여 줄 때 — 왼쪽 아래에 접속 QR을 늘 띄워
+   학생들이 찍고 들어와 자기 휴대폰으로 계속 연습하게 해요. 누르면 크게, × 로 작게 접어요(좁은 화면에서는 숨김) */
+function paintTestQr(id){
+  let b=el('testQr'); const want=ME&&!isTeacher&&typeof isTestSid==='function'&&isTestSid(ME.sid)&&(id||'')!=='s-gate';
+  if(!want){ if(b) b.remove(); return; }
+  if(b){ placeTestQr(); return; }
+  const svg=(document.querySelector('#ovQr .qrbig svg')||{}).outerHTML||'';
+  b=document.createElement('div'); b.id='testQr'; let mini=false; try{ mini=localStorage.getItem('calcMaster_tqr')==='mini'; }catch(e){}
+  if(mini) b.classList.add('mini');
+  b.innerHTML=`<button class="x" type="button" aria-label="작게 접기">×</button>${svg}<b>📱 QR로 들어와 계속 연습!</b><small>휴대폰 카메라로 찍으세요<br>누르면 크게 보여요</small>`;
+  b.onclick=e=>{ if(e.target.closest('.x')){ b.classList.add('mini'); try{ localStorage.setItem('calcMaster_tqr','mini'); }catch(_){} return; }
+    if(b.classList.contains('mini')){ b.classList.remove('mini'); try{ localStorage.removeItem('calcMaster_tqr'); }catch(_){} return; }
+    openM('ovQr'); };
+  document.body.appendChild(b); placeTestQr();
+}
+/* 문제 화면에서는 숫자판을 가리지 않게 — 오른쪽 내 정보 칸 아래로 옮겨요. 자리가 모자라면 작게 접힌 모양으로 */
+function placeTestQr(){
+  const b=el('testQr'); if(!b) return;
+  b.style.left=b.style.top=b.style.right=b.style.bottom=b.style.width=''; b.classList.remove('auto-mini');
+  const play=el('s-play'), side=el('pSide');
+  if(play&&play.classList.contains('on')){
+    const r=side&&side.offsetParent?side.getBoundingClientRect():null;
+    if(r&&r.width>120){ b.style.left=r.left+'px'; b.style.top=(r.bottom+12)+'px'; b.style.bottom='auto'; b.style.width=r.width+'px';
+      if(r.bottom+12+b.offsetHeight>window.innerHeight-8) b.classList.add('auto-mini'); }
+    else b.classList.add('auto-mini');
+  }
+}
+window.addEventListener('resize',()=>{ if(el('testQr')) placeTestQr(); });
 const openM=id=>el(id).classList.add('on');
 let toastT=null;
 function toast(msg){ const t=el('toast'); t.textContent=msg; t.classList.add('on');
@@ -16275,7 +16312,7 @@ function fitPlay(){
   /* 단추가 너무 작아지면 팀 레이스 판의 덧붙은 줄(친구 칩·소식)을 접고 단추를 다시 키워요 */
   S.classList.add('tight'); setK();
 }
-const fitPlaySoon=()=>{ if(!FP_RAF) FP_RAF=requestAnimationFrame(fitPlay); };
+const fitPlaySoon=()=>{ if(!FP_RAF) FP_RAF=requestAnimationFrame(()=>{ fitPlay(); if(typeof placeTestQr==='function') placeTestQr(); }); };
 /* 대전 막대는 자주 다시 그려지니, 높이가 바뀐 때만 다시 맞춰요 */
 function fitPlayIfBar(){
   const a=el('bLive'), b=el('bTot'), c=el('bsHud'), sig=[a,b,c].map(x=>x&&x.style.display!=='none'?x.offsetHeight:0).join(',');
