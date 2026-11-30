@@ -2461,7 +2461,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='11.30 12:10';
+const APP_VER='11.30 13:55';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -14464,7 +14464,7 @@ function btVerCheck(room){
     const d=document.createElement('div'); d.id='btVerBar';
     d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;background:#e5484d;color:#fff;font-weight:800;padding:10px 14px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;max-width:94vw;font-size:14px';
     d.innerHTML='이 기기는 예전 화면이에요 — 새로고침해야 친구들과 같은 문제가 나와요 <button style="background:#fff;color:#e5484d;border:0;border-radius:10px;padding:6px 10px;font-weight:900">새로고침</button>';
-    d.querySelector('button').onclick=()=>location.reload(); document.body.appendChild(d);
+    d.querySelector('button').onclick=()=>{ LEAVE_OK=true; location.reload(); }; document.body.appendChild(d);
   }
 }
 function btPaintRoom(){
@@ -17385,26 +17385,31 @@ async function voteClassText(k){
    들어올 때 기록을 하나 더 쌓아 두고, 뒤로 가기가 오면 화면만 바꾼 뒤 다시 쌓아요.
    · 창(모달)이 떠 있으면 창만 닫아요  · 대전 중이면 자리를 지켜요(나가려면 '그만하기'·'나가기')
    · 이미 메인이면 한 번 더 누를 때 나가요  · 로그인 화면에서는 그대로 나가요                         */
-let BACK_ARM=0;
-const backGuard=()=>{ try{ history.pushState({cm:1},''); }catch(e){} };
-/* 폰 크롬은 화면을 만지지 않고 쌓은 기록을 뒤로 가기에서 건너뛰어요 — 그래서 화면을 처음 만질 때(와 뒤로 간 다음 만질 때) 한 번 더 쌓아 둬요 */
-const ensureGuard=()=>{ try{ if(!(history.state&&history.state.cm===1)) history.pushState({cm:1},''); }catch(e){} };
+let BACK_ARM=0, GUARD_OK=false;
+/* 11-30: 폰 크롬은 '화면을 만지지 않고' 쌓은 기록을 뒤로 가기에서 건너뛰어요.
+   뒤로 가기를 처리하며 쌓은 기록(backGuard)은 그런 기록이라, 다음 뒤로 가기 한 번에 사이트를 나가 버렸어요.
+   → 그런 기록을 쌓았으면 GUARD_OK=false 로 두고, 다음 터치 때 새 기록을 하나 더 쌓아 둬요(터치로 쌓은 기록은 건너뛰지 않아요). */
+const backGuard=()=>{ try{ history.pushState({cm:1},''); }catch(e){} GUARD_OK=false; };
+const ensureGuard=()=>{ try{ if(!GUARD_OK||!(history.state&&history.state.cm===1)){ history.pushState({cm:1},''); GUARD_OK=true; } }catch(e){} };
 ['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,ensureGuard,{capture:true,passive:true}));
 function onBack(){
   if(el('ovFreeze')&&el('ovFreeze').classList.contains('on')){ backGuard(); return; }
   const on=document.querySelector('.screen.on'), id=on?on.id:'';
-  if(id==='s-gate'){ if(Date.now()-BACK_ARM<2500){ history.back(); return; } BACK_ARM=Date.now(); backGuard(); toast('한 번 더 누르면 나가요'); return; }
+  if(id==='s-gate'){ if(Date.now()-BACK_ARM<2500){ LEAVE_OK=true; history.back(); return; } BACK_ARM=Date.now(); backGuard(); toast('한 번 더 누르면 나가요'); return; }
   const ov=[...document.querySelectorAll('.overlay.on')].filter(o=>o.id!=='ovFreeze');
   if(ov.length){ ov.forEach(o=>o.classList.remove('on')); backGuard(); return; }
   const inBattle=(G&&(G.mode==='battle'||G.mode==='boss')&&!G.over)||(typeof BT!=='undefined'&&BT.code&&id==='s-battle')||(typeof BOSS!=='undefined'&&BOSS.code&&id==='s-boss');
   if(inBattle){ backGuard(); toast(G&&(G.mode==='battle'||G.mode==='boss')&&!G.over?'진행 중이에요 — 나가려면 위의 [그만하기]를 눌러요':'대기실이에요 — 나가려면 [나가기]를 눌러요'); return; }
   const main=isTeacher?'s-teach':'s-school';
-  if(id===main){ if(Date.now()-BACK_ARM<2500){ history.back(); return; } BACK_ARM=Date.now(); backGuard(); toast('한 번 더 누르면 나가요'); return; }
+  if(id===main){ if(Date.now()-BACK_ARM<2500){ LEAVE_OK=true; history.back(); return; } BACK_ARM=Date.now(); backGuard(); toast('한 번 더 누르면 나가요'); return; }
   backGuard();
   if(isTeacher){ show('s-teach'); return; }
   if(ME) openSchool(); else show('s-gate');
 }
 window.addEventListener('popstate',onBack);
+/* 그래도 사이트를 떠나게 되면(뒤로 가기 연타 등) 브라우저가 '나가시겠어요?'를 한 번 물어요 — 로그인한 뒤에만 */
+let LEAVE_OK=false;
+window.addEventListener('beforeunload',e=>{ if(LEAVE_OK||!ME) return; e.preventDefault(); e.returnValue=''; });
 
 /* ═══════════════════ 확장 모듈 (정리 노트 2.0 · 업적/칭호 · 집중 멈춤 · 협동 목표 · 반 전체 보스전) ═══════════════════ */
 
