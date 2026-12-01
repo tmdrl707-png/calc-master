@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>계산 마스터</title>
-<meta name="description" content="초·중·고 42개 주제 암산 계산대결 게임 — 연습 스테이지, 1분 실전, 오답노트, 친구 대전, 반 전체 협동 보스전">
+<meta name="description" content="초·중·고 41개 주제 암산 계산대결 게임 — 연습 스테이지, 1분 실전, 오답노트, 친구 대전, 반 전체 협동 보스전">
 <meta name="theme-color" content="#2f5bea">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="계산 마스터">
@@ -1571,14 +1571,26 @@ kbd{border:1px solid var(--line);border-bottom-width:2px}
 .smt em{font-style:normal;font-size:10.5px;font-weight:800}
 .smt.on{box-shadow:0 0 0 2px var(--ink) inset}
 .lv0{background:var(--soft)}.lv0 b{color:var(--dim);font-weight:700}
-.lv1{background:#ffe3ea}.lv1 em{color:#c2255c}
-.lv2{background:#fff4e2}.lv2 em{color:#a86400}
-.lv3{background:#e3f5ea}.lv3 em{color:#1f7a45}
-.lv4{background:linear-gradient(135deg,#fff3c4,#ffe08a)}.lv4 em{color:#8a6100}
+/* 12.01 빨강(다지는 중) · 노랑(연습 중) · 초록(익숙해요) · 파랑(마스터) — 한눈에 구분되게 진하게 */
+.lv1{background:#ffd6d6}.lv1 em{color:#c92a2a}
+.lv2{background:#fff0a6}.lv2 em{color:#946200}
+.lv3{background:#c8f0d2}.lv3 em{color:#1f7a45}
+.lv4{background:#cfe0ff}.lv4 em{color:#1c4fd8}
+.smt.lv1{border-color:#f03e3e;border-left:5px solid #f03e3e}
+.smt.lv2{border-color:#f5b700;border-left:5px solid #f5b700}
+.smt.lv3{border-color:#2f9e44;border-left:5px solid #2f9e44}
+.smt.lv4{border-color:#1c64f2;border-left:5px solid #1c64f2}
+.smt.lv0{border-color:var(--line)}
+div.smt{cursor:default}
 .smleg{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;font-size:11px;color:var(--dim);font-weight:700}
 .smleg span{display:flex;align-items:center;gap:4px;background:none}
 .smleg i{width:11px;height:11px;border-radius:4px;display:inline-block}
-.smleg .lv0 i{background:var(--soft2)}.smleg .lv1 i{background:#ffc9d6}.smleg .lv2 i{background:#ffe0a8}.smleg .lv3 i{background:#bfe8cf}.smleg .lv4 i{background:#ffd54a}
+.smleg .lv0 i{background:var(--soft2)}.smleg .lv1 i{background:#f03e3e}.smleg .lv2 i{background:#f5b700}.smleg .lv3 i{background:#2f9e44}.smleg .lv4 i{background:#1c64f2}
+.tmap{margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.tmap>summary{cursor:pointer;font-weight:900;font-size:14px;list-style:none}
+.tmap>summary::-webkit-details-marker{display:none}
+.tmap>summary small{font-weight:700;color:var(--dim);margin-left:6px}
+.tmap .smrow:first-of-type{margin-top:10px}
 .mpsec{font-size:16px;font-weight:900;margin:24px 0 2px;padding-top:14px;border-top:1px solid var(--line)}
 .wkc,.mpsec,.smt{scroll-margin-top:12px}
 /* 선생님 — 학생의 오늘 미션 */
@@ -2600,7 +2612,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.01 22:00';
+const APP_VER='12.01 22:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -10490,7 +10502,7 @@ function currNote(t,fromHint){
    수는 모두 1000배 한 정수(천분의 일 단위)로 다뤄서 소수 계산 오차가 없게 하고, 열쇠에도 점(.)이 들어가지 않게 해요.
    열쇠 : DCa_가_나 (덧셈) · DCs_가_나 (뺄셈) · DCb형_□_수 (빈칸) · DCm_가_나 (곱셈) · DCd_가_나 (나눗셈)            */
 
-const DEC=['dadd','dmul'];
+const DEC=['dadd'];
 const DS=1000;
 const dvl=x=>+(x/DS).toFixed(3);                       /* 1000배 정수 → 소수 */
 const dst=x=>String(dvl(x));                           /* 글자 (끝자리 0 없이) */
@@ -10738,12 +10750,6 @@ function decPreview(t,n){
     if(n===3) return H(dcAS('s',5200,2700),'뺄 수 없으면 바로 윗자리에서 받아내려요. 받아내린 1은 아랫자리의 10이에요.');
     return H(dcB(1,800,400),'덧셈과 뺄셈은 서로 거꾸로예요. □가 어디 있는지 먼저 봐요.');
   }
-  if(t==='dmul'){
-    if(n===1) return H(dcM(1200,3000),'소수점을 떼고 자연수처럼 곱한 뒤, 곱하는 소수의 자릿수만큼 소수점을 찍어요.');
-    if(n===2) return H(dcM(300,400),'두 소수의 소수점 아래 자릿수를 더한 만큼 소수점을 왼쪽으로 옮겨요.');
-    if(n===3) return H(dcD(2400,3000),'0.1이 몇 개인지 생각하면 자연수 나눗셈과 같아요.');
-    return H(dcD(2400,600),'나누는 수가 자연수가 되도록 두 수에 똑같이 10, 100을 곱해요.');
-  }
   return null;
 }
 
@@ -10777,30 +10783,6 @@ function decNote(t,fromHint){
           {w:'3 − 1.25 = 2.25', r:'1.75', y:'3을 3.00으로 보고 빼요. 소수 부분 0.25를 빼려면 일의 자리에서 1을 받아내려야 해요.'},
           {w:'1.3 + 0.7 = 2.0', r:'2', y:'소수점 아래 끝자리의 0은 쓰지 않아요. 답은 2예요.'},
           {w:'□ + 0.4 = 1.2 → □ = 1.6', r:'□ = 0.8', y:'덧셈식의 □는 빼서 구해요: 1.2 − 0.4 = 0.8.'}]};
-  if(t==='dmul') return {
-    sub:'(소수) × (자연수) · (소수) × (소수) · (소수) ÷ (자연수) · (소수) ÷ (소수) · 소수점의 위치',
-    memo:[
-      {h:'소수의 곱셈 — 소수점의 위치', html:`<div class="kcp">소수점을 떼고 자연수처럼 곱한 뒤, 곱하는 두 수의 <b>소수점 아래 자릿수를 더한 만큼</b> 오른쪽에서부터 세어 소수점을 찍어요.</div>
-        <table class="kct"><thead><tr><th>식</th><th>자연수처럼</th><th>소수점 아래</th><th>곱</th></tr></thead><tbody>
-        <tr><td>1.2 × 3</td><td>12 × 3 = 36</td><td>1자리</td><td><b>3.6</b></td></tr>
-        <tr><td>0.3 × 0.4</td><td>3 × 4 = 12</td><td>1 + 1 = 2자리</td><td><b>0.12</b></td></tr>
-        <tr><td>0.25 × 0.4</td><td>25 × 4 = 100</td><td>2 + 1 = 3자리</td><td><b>0.1</b></td></tr></tbody></table>`},
-      {h:'소수의 나눗셈', html:`<div class="kcvs">
-        <div class="kcv add"><em>(소수) ÷ (자연수)</em><b>몫의 소수점은 그대로</b><span>나뉘는 수의 소수점 위치에 몫의 소수점을 찍어요</span><strong style="font-size:18px">2.4 ÷ 3 = 0.8</strong></div>
-        <div class="kcv mul"><em>(소수) ÷ (소수)</em><b>나누는 수를 자연수로</b><span>두 수에 똑같이 10, 100을 곱해도 몫은 같아요</span><strong style="font-size:18px">2.4 ÷ 0.6 = 24 ÷ 6 = 4</strong></div></div>`},
-      {h:'곱과 몫의 크기 어림하기', html:chipList(['1보다 작은 수를 곱하면 처음 수보다 작아져요 — 8 × 0.5 = 4','1보다 작은 수로 나누면 처음 수보다 커져요 — 2 ÷ 0.5 = 4','0.1 = 1/10 · 0.01 = 1/100'])}
-    ],
-    ways:[W('(소수) × (자연수)',dcM(1200,3000)),
-          W('(소수) × (소수) — 소수점 아래 자릿수 더하기',dcM(300,400)),
-          W('자리가 모자라면 0을 채우기',dcM(300,200)),
-          W('(소수) ÷ (자연수) — 0.1이 몇 개',dcD(2400,3000)),
-          W('(소수) ÷ (소수) — 두 수에 똑같이 10을 곱하기',dcD(2400,600)),
-          W('(소수) ÷ (소수) — 100을 곱하기',dcD(480,80))],
-    miss:[{w:'0.3 × 0.4 = 1.2', r:'0.12', y:'소수점 아래 자릿수가 1 + 1 = 2자리예요. 12에서 소수점을 왼쪽으로 두 칸 옮겨 0.12.'},
-          {w:'1.2 × 3 = 36', r:'3.6', y:'자연수처럼 곱한 뒤 소수점을 찍어야 해요. 1.2는 소수 한 자리 수라 3.6.'},
-          {w:'0.3 × 0.2 = 0.6', r:'0.06', y:'3 × 2 = 6에 소수점 아래 두 자리가 필요해요. 모자란 자리는 0을 채워 0.06.'},
-          {w:'2.4 ÷ 3 = 8', r:'0.8', y:'몫의 소수점은 나뉘는 수의 소수점 위치에 찍어요. 0.1이 24개 ÷ 3 = 0.1이 8개.'},
-          {w:'2.4 ÷ 0.6 = 0.4', r:'4', y:'나누는 수 0.6을 자연수로 만들려면 두 수에 10을 곱해요: 24 ÷ 6 = 4.'}]};
   return null;
 }
 
@@ -10821,27 +10803,12 @@ Object.assign(TOPICS,{
       {n:4, name:'두 자리 소수 · 빈칸', gen:genDA5}
     ],
     cats:[['DAs'],['DAd'],['DAc'],['DSs'],['DSd'],['DSc'],['DBa'],['DBs']]},
-  dmul:{k:'dmul', n:'소수의 곱셈과 나눗셈', sym:'0.1×', school:'e', dec:true, col:'#2f5bea', soft:'#eef2fe', lit:'#2f5bea',
-    desc:'(소수) × (자연수) · (소수) × (소수) · (소수) ÷ (자연수) · (소수) ÷ (소수)',
-    stages:[
-      {n:1, name:'(소수) × (자연수)', ex:'1.2 × 3',   gen:()=>genDM1(1), take:12},
-      {n:2, name:'(소수) × (소수)',   ex:'0.3 × 0.4', gen:()=>genDM2(1), take:12},
-      {n:3, name:'(소수) ÷ (자연수)', ex:'2.4 ÷ 3',   gen:()=>genDM3(1), take:10},
-      {n:4, name:'(소수) ÷ (소수)',   ex:'2.4 ÷ 0.6', gen:()=>genDM4(1), take:10}
-    ],
-    realStages:[
-      {n:1, name:'(소수) × (자연수)', gen:()=>genDM1(1)},
-      {n:2, name:'(소수) × (소수)',   gen:()=>genDM2(2)},
-      {n:3, name:'(소수) ÷ (자연수)', gen:()=>genDM3(2)},
-      {n:4, name:'(소수) ÷ (소수)',   gen:()=>genDM4(2)}
-    ],
-    cats:[['DMn'],['DMd'],['DDn'],['DDd']]}
 });
-Object.assign(TOPIC_SYMH,{dadd:'<span style="font-size:.6em;letter-spacing:-.5px">0.1+</span>', dmul:'<span style="font-size:.6em;letter-spacing:-.5px">0.1×</span>'});
+Object.assign(TOPIC_SYMH,{dadd:'<span style="font-size:.6em;letter-spacing:-.5px">0.1+</span>'});
 
 /* 초등학교 — 분수의 곱셈과 나눗셈 바로 뒤에 */
 { const E=SCHOOLS.find(s=>s.k==='e');
-  if(E&&!E.topics.includes('dadd')){ const i=E.topics.indexOf('fmul'); E.topics.splice(i<0?E.topics.length:i+1,0,'dadd','dmul');
+  if(E&&!E.topics.includes('dadd')){ const i=E.topics.indexOf('fmul'); E.topics.splice(i<0?E.topics.length:i+1,0,'dadd');
     E.sub=(E.sub||'').replace('분수의 계산','분수의 계산 · 소수의 계산'); if(!/소수/.test(E.sub)) E.sub+=' · 소수의 계산'; }
   DEC.forEach(k=>{ TOPICS[k].gr='고학년 · 4~6학년'; });
   TOPIC_ORDER.length=0;
@@ -11392,9 +11359,8 @@ G2T.forEach(t=>{ const T=TOPICS[t], g=T.stages.map(s=>s.gen);
    · 정수의 사칙연산 5·6단계 — 유리수의 계산 [9수01-05] · 혼합 계산
    · 지수법칙 2단계에 aᵐ ÷ aⁿ (m ≤ n) · 5단계 단항식의 곱셈과 나눗셈 [9수02-08 해설]
    · 제곱근 4·5단계 — 근호의 덧셈·뺄셈 · 분모의 유리화 [9수01-10]
-   · 비와 비례식 4단계 — 비율과 백분율
    실전 모드와 고등 열쇠(int · expo · root)는 기록을 비교할 수 있게 예전 단계 그대로 둬요.      */
-const KM_T=['int','expo','root','ratio'];
+const KM_T=['int','expo','root'];
 const KSP='⁰¹²³⁴⁵⁶⁷⁸⁹', kSup=e=>String(e).split('').map(c=>KSP[+c]||c).join('');
 const kB=v=>`<b>${MI(v)}</b>`, kTip=s=>`<span class="tip">${s}</span>`;
 const kFr=(n,d)=>d===1?MI(n):`${n<0?'−':''}${Math.abs(n)}/${d}`;
@@ -11603,11 +11569,6 @@ const kmVariant=f=>({KiQd:genIQ,KiQf:genIQ,KiX:genIX,KeE:genEE,KeF:genEE,KeU:gen
   Q.stages=Q.stages.concat(qAdd);
   Q.realStages=Q.realStages.concat(qAdd.map(s=>({n:s.n, name:s.name, gen:s.gen})));
   Q.cats=(Q.cats||[]).concat([['근호의 덧셈·뺄셈',sk=>sk==='qA'],['분모의 유리화',sk=>sk==='qR']]);
-  const R=TOPICS.ratio;
-  R.desc='비의 성질 · 비례식 · 비례배분 · 비율과 백분율';
-  R.stages=R.stages.concat([{n:R.stages.length+1, name:'비율과 백분율', ex:'20에 대한 5의 비율 → 25%', gen:genRP, take:10}]);
-  R.cats=(R.cats||[]).concat([['rP']]);
-  if(R.realStages) R.realStages=R.realStages.concat([{n:R.realStages.length+1, name:'비율과 백분율', gen:genRP}]);
 }
 /* 미리보기 · 정리 노트 */
 function kmPreview(t,n){
@@ -11617,7 +11578,6 @@ function kmPreview(t,n){
   if(t==='expo'&&n===5) return H(eU('m','a',3,2,4,3),'계수는 계수끼리, 문자는 지수법칙으로 계산해요.');
   if(t==='root'&&n===4) return H(kqA('A',2,2,3),'근호 안을 가장 작은 자연수로 만든 뒤, √ 안이 같은 것끼리 계수를 더하거나 빼요.');
   if(t==='root'&&n===5) return H(qR(1,3,2),'분모에 √ 가 있으면 분모와 분자에 같은 √ 를 곱해 분모를 자연수로 만들어요.');
-  if(t==='ratio'&&n===TOPICS.ratio.stages.length) return H(rP('r',5,20,0),'비율 = (비교하는 양) ÷ (기준량), 백분율 = 비율 × 100.');
   return null;
 }
 const KM_NOTE={
@@ -11627,9 +11587,7 @@ const KM_NOTE={
   expo:fh=>({sub:' · 단항식의 곱셈과 나눗셈', ways:[fh('aᵐ ÷ aⁿ — 분모의 지수가 더 클 때','a² ÷ a⁵',eF('a',2,5)),fh('단항식의 곱셈','3a² × 4a³',eU('m','a',3,2,4,3)),fh('단항식의 나눗셈','12x⁵ ÷ 4x²',eU('d','x',12,5,4,2))],
     miss:[{w:'3a² × 4a³ = 12a⁶', r:'12a⁵', y:'계수는 곱하고 지수는 더해요: 2 + 3 = 5.'}]}),
   root:fh=>({sub:' · 근호의 덧셈·뺄셈 · 분모의 유리화', ways:[fh('근호의 덧셈 — √ 안을 같게','√8 + √18',kqA('A',2,2,3)),fh('분모의 유리화','12/√3',qR(1,3,4)),fh('유리화 + 덧셈','6/√3 + √3',qR(3,3,2))],
-    miss:[{w:'√2 + √3 = √5', r:'그대로 둬요', y:'√ 안이 다르면 더할 수 없어요. √ 안끼리 더하는 것은 틀린 계산이에요.'}]}),
-  ratio:fh=>({sub:' · 비율과 백분율', ways:[fh('비율을 백분율로','기준량 20, 비교하는 양 5',rP('r',5,20,0)),fh('할인율','정가 5000원, 1000원 할인',rP('d',1000,5000,0))],
-    miss:[{w:'20에 대한 5의 비율 → 400%', r:'25%', y:'기준량은 20이에요. 5 ÷ 20 = 0.25, × 100 = 25%.'}]})
+    miss:[{w:'√2 + √3 = √5', r:'그대로 둬요', y:'√ 안이 다르면 더할 수 없어요. √ 안끼리 더하는 것은 틀린 계산이에요.'}]})
 };
 { const f0=extFact, v0=extVariant, h0=extHint, p0=extPreview, n0=extNote;
   extFact=k=>kmFact(k)||f0(k);
@@ -12331,7 +12289,7 @@ function mmNote(t,fh){
   extNote=(t,fh)=>MM_T.includes(t)?mmNote(t,fh):n0(t,fh);
   const sc=k=>SCHOOLS.find(s=>s.k===k);
   const E=sc('e'), M=sc('m'), H=sc('h');
-  E.topics=['addsub','gugu','div','boxq','mix','fadd','fmul','dadd','dmul','ratio','unit'];
+  E.topics=['addsub','gugu','div','boxq','mix','fadd','fmul','dadd','ratio','unit'];
   E.sub='덧셈·뺄셈 · 빠른 암산 · 구구단 · 나눗셈 · □ 구하기 · 혼합계산 · 분수 · 소수 · 비와 비율 · 단위 변환';
   M.topics=['pfac','int','power','alg','lineq','angle','expo','ineq','sys','linf','simr','pyth','root','factor','quad','trig'];
   M.sub='소인수분해 · 정수 · 제곱수 · 문자식 · 일차방정식 · 각 · 지수 · 부등식 · 연립 · 함수 · 닮음 · 피타고라스 · 제곱근 · 인수분해 · 이차 · 삼각비';
@@ -12341,7 +12299,7 @@ function mmNote(t,fh){
   }
   const GR={
     addsub:'저학년 · 1~3학년', gugu:'저학년 · 1~3학년', div:'저학년 · 1~3학년', boxq:'저학년 · 1~3학년',
-    mix:'고학년 · 4~6학년', fadd:'고학년 · 4~6학년', fmul:'고학년 · 4~6학년', dadd:'고학년 · 4~6학년', dmul:'고학년 · 4~6학년', ratio:'고학년 · 4~6학년', unit:'고학년 · 4~6학년',
+    mix:'고학년 · 4~6학년', fadd:'고학년 · 4~6학년', fmul:'고학년 · 4~6학년', dadd:'고학년 · 4~6학년', ratio:'고학년 · 4~6학년', unit:'고학년 · 4~6학년',
     pfac:'1학년', int:'1학년', power:'1학년', alg:'1학년', lineq:'1학년', angle:'1학년',
     expo:'2학년', ineq:'2학년', sys:'2학년', linf:'2학년', simr:'2학년', pyth:'2학년',
     root:'3학년', factor:'3학년', quad:'3학년', trig:'3학년',
@@ -12866,7 +12824,7 @@ function rvNote(t,N,fh){
   E.sub='덧셈·뺄셈 · 구구단 · □ 구하기 · 나눗셈 · 소수 · 단위 변환 · 혼합계산 · 분수 · 비와 비율';
   const GR={addsub:'1~2학년', gugu:'1~2학년', boxq:'1~2학년',
             div:'3~4학년', dadd:'3~4학년', unit:'3~4학년',
-            mix:'5~6학년', fadd:'5~6학년', fmul:'5~6학년', dmul:'5~6학년', ratio:'5~6학년'};
+            mix:'5~6학년', fadd:'5~6학년', fmul:'5~6학년', ratio:'5~6학년'};
   Object.keys(GR).forEach(k=>{ if(TOPICS[k]) TOPICS[k].gr=GR[k]; });
   const ord=Object.keys(GR); E.topics.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));
   TOPIC_ORDER.length=0; TOPIC_ORDER.push(...SCHOOLS.flatMap(s=>s.topics));
@@ -13987,7 +13945,7 @@ function paintTStu(rows){
   const val=r=>tSort==='today'?`오늘 <em class="tsb">${r.today}개</em>`:tSort==='effort'?`푼 문제 <em class="tsb">${cn(r.solved)}개</em>`
     :tSort==='prac'?`연습 <em class="tsb">${r.prac}단계</em>`:tSort==='coin'?`모은 코인 <em class="tsb">${cn(r.coin)}</em>`
     :tSort==='battle'?`대전 <em class="tsb">${r.bw}승 ${r.bl}패</em>`:`${T.n} 최고 <em class="tsb">${r.best}개</em>`;
-  el('tBody').innerHTML=bar+(filt.length?filt.map((r,ri)=>{
+  el('tBody').innerHTML=bar+tAvgMap(filt,tClass?classShort(tClass):'표시 학생 전체')+(filt.length?filt.map((r,ri)=>{
     const open=tOpen===r.sid, u=r.u, fs=u.fs||{};
     const nRec=TOPIC_ORDER.filter(k=>(((u.R||{})[k]||{}).best||0)>0).length;
     const wk=open?weakList(fs,tTopic,8):[], cu=coinUse(u,r.sid,tClasses);
@@ -14010,6 +13968,7 @@ function paintTStu(rows){
           <div><b>${cn(cu.tg)}</b><span>선생님이 준 코인(순위 제외)</span></div>
         </div>
         ${tMsHTML(u)}
+        ${tSkillMap(u)}
         <div class="chartlab" style="margin:10px 0 6px;text-align:left">주제별 한눈에 — 연습 등급은 스테이지 최고 시간, 실전 등급은 1분 최고 기록</div>
         ${tOverview(u)}
         <div class="chartlab" style="margin:16px 0 6px;text-align:left">${T.n} 자세히 (위 주제 버튼으로 바꿀 수 있어요)</div>
@@ -14066,6 +14025,7 @@ function paintTStu(rows){
   el('tBody').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteStudent(b.dataset.del));
   el('tBody').querySelectorAll('[data-nkdel]').forEach(b=>b.onclick=()=>clearNick(b.dataset.nkdel));
   el('tBody').querySelectorAll('[data-nkedit]').forEach(b=>b.onclick=()=>editNick(b.dataset.nkedit));
+  { const d=el('tAvgMap'); if(d) d.ontoggle=()=>{ tAvgOpen=d.open; }; }
   el('tBody').querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{ const sid=b.dataset.sid, raw=((el('gcn_'+sid)||{}).value||'').replace(/\D/g,'');
     tSetCoin(sid,b.dataset.cm,raw===''?NaN:+raw); });
 }
@@ -15289,10 +15249,9 @@ const PREQ={
   'addsub:3':[['addsub',1]], 'addsub:4':[['addsub',2]], 'addsub:5':[['addsub',3],['addsub',4]],
   'gugu:2':[['gugu',1]], 'gugu:3':[['gugu',2]], 'gugu:4':[['gugu',3]], 'gugu:5':[['gugu',4],['gugu',3]],
   'boxq:1':[['addsub',3],['addsub',4]], 'boxq:2':[['gugu',5]], 'boxq:3':[['boxq',1],['boxq',2]],
-  'fadd:1':[['addsub',1]], 'fadd:2':[['gugu',5]], 'fadd:3':[['fadd',2]], 'int:5':[['int',4],['int',3]], 'expo:5':[['expo',2],['expo',3]], 'root:4':[['root',2]], 'root:5':[['root',2],['root',3]], 'ratio:4':[['ratio',1]],
+  'fadd:1':[['addsub',1]], 'fadd:2':[['gugu',5]], 'fadd:3':[['fadd',2]], 'int:5':[['int',4],['int',3]], 'expo:5':[['expo',2],['expo',3]], 'root:4':[['root',2]], 'root:5':[['root',2],['root',3]],
   'fmul:1':[['gugu',5]], 'fmul:2':[['fadd',2]], 'fmul:3':[['fmul',1]], 'fmul:4':[['fmul',2],['fmul',3]],
   'dadd:1':[['addsub',1],['addsub',2]], 'dadd:2':[['dadd',1]], 'dadd:3':[['addsub',3],['addsub',4]], 'dadd:4':[['boxq',1]],
-  'dmul:1':[['gugu',5]], 'dmul:2':[['dmul',1]], 'dmul:3':[['gugu',5]], 'dmul:4':[['dmul',3]],
   'ratio:1':[['gugu',5],['fadd',2]], 'ratio:2':[['gugu',5],['boxq',2]], 'ratio:3':[['ratio',1],['fmul',1]],
   'int:1':[['addsub',3],['addsub',4]], 'int:2':[['int',1]], 'int:3':[['gugu',5]], 'int:4':[['int',3],['power',1]],
   'power:1':[['gugu',5]], 'power:2':[['power',1]], 'power:3':[['power',1]],
@@ -15311,7 +15270,7 @@ const PREQ={
   'comb:1':[['gugu',5]], 'comb:2':[['comb',1]], 'comb:3':[['comb',2]], 'comb:4':[['comb',2],['comb',3]], 'comb:5':[['comb',2],['comb',3]],
   'div:1':[['gugu',5]], 'div:2':[['div',1]], 'div:3':[['div',2]],
   'mix:1':[['gugu',5],['div',1]], 'mix:2':[['mix',1]], 'mix:3':[['mix',2]],
-  'unit:1':[['dmul',1]], 'unit:2':[['gugu',3],['addsub',3]], 'unit:3':[['dmul',1]],
+  'unit:1':[['dadd',2]], 'unit:2':[['gugu',3],['addsub',3]], 'unit:3':[['dadd',2]],
   'alg:1':[['int',1]], 'alg:2':[['int',3],['alg',1]], 'alg:3':[['alg',2]],
   'ineq:1':[['lineq',1]], 'ineq:2':[['lineq',2],['ineq',1]], 'ineq:3':[['int',3],['ineq',2]],
   'sys:1':[['int',1]], 'sys:2':[['sys',1],['alg',3]], 'sys:3':[['sys',2],['lineq',2]],
@@ -15490,8 +15449,13 @@ function closeMissions(){ close_('ovMs'); if(ME&&ME.ms&&!ME.ms.x){ ME.ms.x=1; sa
 /* ═══ ⑧ 마이페이지 진단 ═══ */
 /* 주제마다 실력 단계 — 0 기록 없음 · 1 다지는 중(정답률 70% 아래) · 2 연습 중 · 3 익숙함 · 4 마스터 */
 const LV_NAME=['기록 없음','다지는 중','연습 중','익숙해요','마스터'];
-function topicLevel(t){
-  const fs=ME.fs||{}, T=TOPICS[t], p=prog(t), r=rec(t);
+function topicLevel(t){ return topicLevelOf(ME,t,prog(t),rec(t)); }
+/* 학생 기록 u 로 실력 단계 — 선생님 화면에서도 같은 기준으로 봐요 */
+function topicLevelOf(u,t,p,r){
+  const fs=(u&&u.fs)||{}, T=TOPICS[t];
+  if(!p){ p=progNorm(t,((u&&u.P)||{})[t]); }
+  const pc=arr(p&&p.c).filter(n=>T.stages.some(s=>s.n===n)); p={c:pc};
+  if(!r){ r=((u&&u.R)||{})[t]||{}; }
   let c=0, ok=0; T.stages.forEach(s=>{ const st=stageStat(fs,t,s.n); c+=st.c; ok+=st.ok; });
   const acc=c?ok/c:0, cl=p.c.length, all=cl>=T.stages.length, g=gradeOfRec(t,r.best||0);
   if(!c&&!cl&&!(r.best>0)) return {lv:0,acc,c,cl};
@@ -15501,15 +15465,33 @@ function topicLevel(t){
   if(lv===3&&all&&top) lv=4;
   return {lv,acc,c,cl,g};
 }
-function skillMapHTML(){
-  const sch=SCHOOLS.filter(s=>s.k!=='h'||hsOpen());
-  return sch.map(s=>{ const L=s.topics.filter(t=>topicSeen(t)&&(topicOpen(t)||topicLevel(t).lv));
+function skillMapHTML(o){
+  o=o||{}; const lvOf=o.lv||topicLevel;
+  const sch=SCHOOLS.filter(s=>o.all||s.k!=='h'||hsOpen());
+  return sch.map(s=>{ const L=s.topics.filter(t=>TOPICS[t]&&(o.all?(topicOpen(t)||lvOf(t).lv):topicSeen(t)&&(topicOpen(t)||lvOf(t).lv)));
     if(!L.length) return '';
-    return `<div class="smrow"><span class="tlab">${({e:'초등',m:'중등',h:'고등'})[s.k]||s.n}</span><div class="smgrid">${L.map(t=>{ const x=topicLevel(t), T=TOPICS[t];
-      return `<button class="smt lv${x.lv}${MP.topic===t?' on':''}" data-t="${t}" title="${LV_NAME[x.lv]}"><b>${T.n}</b>
-        <small>${x.lv?`${x.cl}/${T.stages.length}단계${x.c?` · ${Math.round(x.acc*100)}%`:''}`:'—'}</small></button>`; }).join('')}</div></div>`; }).join('')+
+    return `<div class="smrow"><span class="tlab">${({e:'초등',m:'중등',h:'고등'})[s.k]||s.n}</span><div class="smgrid">${L.map(t=>{ const x=lvOf(t), T=TOPICS[t];
+      const sub=x.txt!=null?x.txt:x.lv?`${x.cl}/${T.stages.length}단계${x.c?` · ${Math.round(x.acc*100)}%`:''}`:'—';
+      return o.all?`<div class="smt lv${x.lv}" title="${LV_NAME[x.lv]}"><b>${T.n}</b><small>${sub}</small></div>`
+        :`<button class="smt lv${x.lv}${MP.topic===t?' on':''}" data-t="${t}" title="${LV_NAME[x.lv]}"><b>${T.n}</b>
+        <small>${sub}</small></button>`; }).join('')}</div></div>`; }).join('')+
     `<div class="smleg">${LV_NAME.map((n,i)=>`<span class="lv${i}"><i></i>${n}</span>`).join('')}</div>`;
 }
+/* 선생님 — 학생 한 명의 실력 지도 · 반(또는 표시 학생) 평균 실력 지도 */
+function tSkillMap(u){ return `<div class="chartlab" style="margin:12px 0 6px;text-align:left">실력 지도 — 학생 화면과 같은 기준 (빨강 다지는 중 · 노랑 연습 중 · 초록 익숙해요 · 파랑 마스터)</div>
+  <div class="tmapin">${skillMapHTML({all:1, lv:t=>topicLevelOf(u,t)})}</div>`; }
+function tAvgMap(rows,label){
+  const U=rows.filter(r=>!isTestSid(r.sid)&&r.sid!==TEACHER_ID).map(r=>r.u||{});
+  const cache={};
+  const lvOf=t=>{ if(cache[t]) return cache[t];
+    const L=U.map(u=>topicLevelOf(u,t)).filter(x=>x.lv>0);
+    if(!L.length) return cache[t]={lv:0,txt:'기록 없음'};
+    const avg=L.reduce((a,x)=>a+x.lv,0)/L.length, c=L.reduce((a,x)=>a+x.c,0), acc=c?L.reduce((a,x)=>a+x.acc*x.c,0)/c:0, low=L.filter(x=>x.lv===1).length;
+    return cache[t]={lv:Math.max(1,Math.min(4,Math.round(avg))), txt:`${L.length}명 · 평균 ${avg.toFixed(1)}${c?` · ${Math.round(acc*100)}%`:''}${low?` · 다지는 중 ${low}명`:''}`}; };
+  return `<details class="tmap"${tAvgOpen?' open':''} id="tAvgMap"><summary>📊 ${esc(label)} 평균 실력 지도<small>학생 ${U.length}명 · 기록 있는 학생만 평균 (단계 1~4의 평균을 반올림한 색)</small></summary>
+    ${U.length?skillMapHTML({all:1, lv:lvOf}):'<div class="cempty">학생이 없어요</div>'}</details>`;
+}
+let tAvgOpen=false;
 function weekCmpHTML(){
   const w=weekOf(todayKey()), pw=addDay(w,-7), W=ME.wk||{}, a=W[w]||[0,0,0], b=W[pw]||[0,0,0];
   const acc=x=>x[0]?Math.round(x[1]/x[0]*100):null, sec=x=>x[0]?x[2]/10/x[0]:null;
@@ -15653,13 +15635,17 @@ function nickErr(s){ s=String(s||'').trim();
   return ''; }
 /* 불러올 때 — 단계를 다시 짠 주제의 예전 판 기록만 바로 새 단계로 옮겨요(나머지는 그대로) */
 function migP(P){ const o=Object.assign({},P||{});
-  Object.keys(o).forEach(t=>{ const T=TOPICS[t], p=o[t]; if(T&&T.mig&&p&&p.v===T.mig.from) o[t]=progNorm(t,p); }); return o; }
+  Object.keys(o).forEach(t=>{ const T=TOPICS[t], p=o[t]; if(T&&T.mig&&p&&p.v===T.mig.from) o[t]=progNorm(t,p); });
+  Object.keys(o).forEach(t=>{ const T=TOPICS[t], p=o[t]; if(T&&p&&Array.isArray(p.c)) p.c=p.c.filter(n=>T.stages.some(s=>s.n===n)); });   /* 빠진 단계(비와 비례식 4단계 등)는 클리어 수에서 빼요 */
+  return o; }
+/* 빠진 단계(비율과 백분율)의 오답은 오답노트에서 지워요 */
+function wDrop(W){ const o=Object.assign({},W||{}); if(Array.isArray(o.ratio)) o.ratio=o.ratio.filter(k=>!/^KrP/.test(String(k))); delete o.dmul; return o; }
 function meFrom(sid,u){
   const ownS=arr(u.ownS).filter(k=>CH_SHAPES.some(x=>x.k===k));
   const ownC=arr(u.ownC).filter(k=>CH_COLORS.some(x=>x.k===k));
   return {sid, ch:Object.assign(cleanCh(u.ch),{cl:shortCls(sid)}), coin:u.coin||0, own:arr(u.own).filter(id=>ITEM(id)),
           ownS:ownS.length?ownS:null, ownC:ownC.length?ownC:null,
-          sc:u.sc||'', boxN:u.boxN||0, R:u.R||{}, P:migP(u.P), pc:u.pc||null, W:u.W||{}, fs:u.fs||{},
+          sc:u.sc||'', boxN:u.boxN||0, R:u.R||{}, P:migP(u.P), pc:u.pc||null, W:wDrop(u.W), fs:u.fs||{},
           hu:u.hu||0, bt:u.bt||null, bw:u.bw||0, bp:u.bp||0, bh:arr(u.bh), h:u.h||'', cu:Object.assign({},u.cu||{}),
           att:u.att||null, ms:u.ms||null, gw:u.gw||null, wk:u.wk||{}, pq:u.pq||{}, nk:nkOf(sid,u), nkt:u.nkt||0,
           ach:Object.assign({},u.ach||{}), ttl:u.ttl||'', coopC:Object.assign({},u.coopC||{}),
@@ -15931,7 +15917,7 @@ function logout(){
    SS : 계산을 아주 잘하는 친구 · SSS : SS 실력에 운까지 더해져야 닿는 기록(SS × 1.12)
    절대평가 — 학생 기록에 맞추지 않고, 등급별 실력(생각 속도)을 정해 둔 풀이 시간 모의실험으로 정했어요(주제·단계별 생각 시간 + 휴대폰 입력 시간 + 문장은 숫자 위주로 훑어 읽는 시간).
    B 기준에 못 미치면 C 등급이에요(11.25). (11.23 저녁 — 34개 주제 전체를 바뀐 문제로 다시 모의실험, 밤에 개편한 7개 주제 다시 모의실험) 선생님 모드 '등급 기준' 탭에서 학생 기록을 참고로 보고 직접 고칠 수 있어요(config/gcut). */
-const GRADE_CUT={addsub:[28,25,21,17,11], gugu:[54,48,42,33,22], fadd:[16,14,12,10,8], fmul:[21,19,15,12,7], ratio:[18,16,13,10,7], factor:[17,15,13,12,7], power:[28,25,20,14,9], pyth:[18,16,13,10,7], lineq:[19,17,14,11,8], boxq:[16,14,12,10,8], pfac:[20,18,15,12,8], linf:[18,16,14,11,6], angle:[20,18,14,10,7], simr:[19,17,12,9,5], dadd:[22,20,16,12,8], dmul:[22,20,15,11,7], int:[25,22,18,14,8], expo:[29,26,22,17,12], root:[22,20,17,13,9], trig:[26,23,17,11,8], logx:[21,19,15,11,6], tfn:[15,13,12,9,8], comb:[20,18,14,11,7], div:[29,26,21,16,11],  mix:[19,17,14,11,7], unit:[26,23,19,15,9], alg:[21,19,15,12,9], ineq:[17,15,13,11,8], sys:[18,16,12,9,6], quad:[19,17,14,12,9], cplx:[21,19,15,12,8], rem:[16,14,11,8,6], seq:[19,17,13,10,7], solid:[22,20,16,12,8], circ:[23,20,16,12,8], disc:[18,16,13,10,6], abs:[21,19,15,11,7], mat:[19,17,13,10,6], fn:[18,16,13,10,6], lim:[20,18,14,11,7], diff:[21,19,15,12,8], integ:[20,18,14,11,7]};
+const GRADE_CUT={addsub:[28,25,21,17,11], gugu:[54,48,42,33,22], fadd:[16,14,12,10,8], fmul:[21,19,15,12,7], ratio:[18,16,13,10,7], factor:[17,15,13,12,7], power:[28,25,20,14,9], pyth:[18,16,13,10,7], lineq:[19,17,14,11,8], boxq:[16,14,12,10,8], pfac:[20,18,15,12,8], linf:[18,16,14,11,6], angle:[20,18,14,10,7], simr:[19,17,12,9,5], dadd:[22,20,16,12,8], int:[25,22,18,14,8], expo:[29,26,22,17,12], root:[22,20,17,13,9], trig:[26,23,17,11,8], logx:[21,19,15,11,6], tfn:[15,13,12,9,8], comb:[20,18,14,11,7], div:[29,26,21,16,11],  mix:[19,17,14,11,7], unit:[26,23,19,15,9], alg:[21,19,15,12,9], ineq:[17,15,13,11,8], sys:[18,16,12,9,6], quad:[19,17,14,12,9], cplx:[21,19,15,12,8], rem:[16,14,11,8,6], seq:[19,17,13,10,7], solid:[22,20,16,12,8], circ:[23,20,16,12,8], disc:[18,16,13,10,6], abs:[21,19,15,11,7], mat:[19,17,13,10,6], fn:[18,16,13,10,6], lim:[20,18,14,11,7], diff:[21,19,15,12,8], integ:[20,18,14,11,7]};
 const GRADE_DEF=JSON.parse(JSON.stringify(GRADE_CUT));
 function applyGcut(o){ Object.keys(GRADE_DEF).forEach(t=>{ const v=o&&o[t], ok=Array.isArray(v)&&v.length===5&&v.every((x,i)=>x>0&&(i===0||x<v[i-1]));
   GRADE_CUT[t].splice(0,5,...(ok?v.map(Number):GRADE_DEF[t])); }); }
@@ -18053,21 +18039,6 @@ const NOTE_PLUS={
     ],
     miss:[{w:'2.4 + 0.35 = 0.59', r:'2.75', y:'오른쪽 끝을 맞추면 24 + 35처럼 더해 0.59가 돼요. 소수점(.)을 세로로 맞춰 2.40 + 0.35로 계산해요.'}]
   },
-  dmul:{
-    why:[
-      {h:'소수점 위치는 왜 소수 자리 수의 합만큼 이동할까?', tag:'10배 · 1/10 원리',
-       svg:`<svg viewBox="0 0 360 100" width="360" height="100" aria-label="소수 곱셈 소수점 이동">
-         <rect x="12" y="14" width="150" height="32" rx="8" fill="#eef2fe" stroke="#2f5bea"/>
-         <text x="87" y="35" text-anchor="middle" font-size="14" font-weight="800" fill="#111">0.3 × 0.4</text>
-         <text x="180" y="35" text-anchor="middle" font-size="14" font-weight="900" fill="#2f5bea">→</text>
-         <rect x="198" y="14" width="150" height="32" rx="8" fill="#ebfbee" stroke="#12a05c"/>
-         <text x="273" y="35" text-anchor="middle" font-size="14" font-weight="800" fill="#111">(3/10) × (4/10) = 12/100</text>
-         <text x="180" y="74" text-anchor="middle" font-size="14" font-weight="900" fill="#2f5bea">자연수 곱 12 에서 왼쪽으로 1 + 1 = 2칸 → 0.12</text>
-       </svg>`,
-       p:'0.3은 3을 10으로 나눈 수, 0.4는 4를 10으로 나눈 수예요. 둘을 곱하면 분모가 <b>10×10=100</b>이 되므로 자연수처럼 곱한 뒤 <b>총 소수 자리 수만큼 왼쪽</b>으로 찍어요.'}
-    ],
-    miss:[{w:'0.3 × 0.4 = 1.2', r:'0.12', y:'소수 한 자리 × 소수 한 자리는 소수 두 자리예요. 12에서 왼쪽으로 두 칸 이동하면 0.12가 돼요.'}]
-  },
   int:{
     why:[
       {h:'왜 음수를 빼면 더하기가 되고, (−)×(−)는 (+)일까?', tag:'수직선 방향 원리',
@@ -18989,7 +18960,6 @@ const BOSS_LOOK={
   fadd:  {n:'통분의 피자 군주',s:'divide',c:'gold',i:['crown','fBoss','hdPizza','cape','bxRuneFrame']},
   fmul:  {n:'역수 뒤집기 마왕',s:'divide',c:'night',i:['hDemon','fBoss','hdPizza','bkDragon','fxAura']},
   dadd:  {n:'소수점 기사단장',s:'pct',c:'silver',i:['crown','fBoss','hdSaber','shield','nArmor']},
-  dmul:  {n:'소수점 폭군',s:'pct',c:'night',i:['hDemon','fBoss','hdSaber','bkDragon','fxAura']},
   ratio: {n:'황금비 재상',s:'pct',c:'gold',i:['crown','fBoss','ruler','cape','frGold']},
   pfac:  {n:'소인수 분해왕',s:'fact',c:'night',i:['hDemon','fBoss','abacus','bkDragon','fxAura']},
   int:   {n:'음수의 군주',s:'minus',c:'night',i:['hDemon','fBoss','nArmor','bkDragon','fxAura','bxRuneFrame']},
@@ -19082,7 +19052,7 @@ const BOSS_CD=3200;
    공격: 한눈에 암산되는 단계 · 방어: 한두 번 더 생각해야 하는 단계 (7~12초 안에 풀 수 있는 정도) */
 const BOSS_POOL={
   addsub:[[1,2,3],[4,5]], gugu:[[1,2],[3]], boxq:[[1],[3]], div:[[1,2],[3]], dadd:[[1,2],[4]], unit:[[1,3],[2]],
-  mix:[[1],[3]], fadd:[[1],[3]], fmul:[[1,2],[4]], dmul:[[1,3],[2,4]], ratio:[[1],[3,4]],
+  mix:[[1],[3]], fadd:[[1],[3]], fmul:[[1,2],[4]], ratio:[[1],[3]],
   pfac:[[1],[3,4]], power:[[1],[3]], int:[[1,3],[5]], alg:[[1],[3]], lineq:[[1,2],[4]], angle:[[1],[3,4]], solid:[[1],[3,4]],
   expo:[[1,2],[4,5]], ineq:[[1],[2,3]], sys:[[1],[3]], linf:[[1],[3]], simr:[[1],[3]], pyth:[[1],[3]],
   root:[[1],[3,5]], factor:[[1],[5]], quad:[[1,2],[3,4]], trig:[[1],[3,4]], circ:[[1,2],[3,4]],
