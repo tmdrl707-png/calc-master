@@ -1904,7 +1904,7 @@ body.fsxon{overflow:hidden}
 /* 보기 전용 선생님 모드 — 바꾸는 단추는 숨겨요 */
 body.tro #s-teach .admin,body.tro #s-teach #tTestBtn,body.tro #s-teach #tDmTog,body.tro #s-teach [data-chat],body.tro #s-teach [data-mir],
 body.tro #s-teach #tBulkBtn,body.tro #s-teach #tBulkCoin,body.tro #s-teach .tfreeze .tfr,body.tro #s-teach .thead .btn.primary,
-body.tro #s-teach .btn.danger,body.tro #s-teach [data-reset],body.tro #s-teach [data-del],body.tro #s-teach [data-tgset]{display:none!important}
+body.tro #s-teach .btn.danger,body.tro #s-teach [data-reset],body.tro #s-teach [data-del],body.tro #s-teach [data-tgset],body.tro #s-teach [data-nkedit],body.tro #s-teach [data-nkdel]{display:none!important}
 .trohint{font-size:12.5px;font-weight:800;color:#7a4cf0;background:#f4f0ff;border:1px solid #e0d6ff;border-radius:12px;padding:7px 12px;margin-top:8px}
 /* 12.01 대전·보스전 화면 — 맨 위에 늘 보이는 나가기 (아래 단추와 같은 일을 해요) */
 .scrtop{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:40;width:100%;max-width:760px;margin:0 auto 8px;display:flex;pointer-events:none}
@@ -2600,7 +2600,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.01 19:20';
+const APP_VER='12.01 22:00';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -14028,6 +14028,7 @@ function paintTStu(rows){
           <input type="tel" maxlength="4" inputmode="numeric" class="pwin"
                  id="pwn_${esc(r.sid)}" placeholder="새 비밀번호 (비우면 0000)">
           <button class="btn" data-reset="${esc(r.sid)}">비밀번호 초기화</button>
+          <button class="btn" data-nkedit="${esc(r.sid)}">닉네임 바꾸기</button>
           ${u.nk?`<button class="btn" data-nkdel="${esc(r.sid)}">닉네임 지우기</button>`:''}
           <button class="btn danger" data-del="${esc(r.sid)}">계정 삭제</button>
         </div>
@@ -14064,6 +14065,7 @@ function paintTStu(rows){
   el('tBody').querySelectorAll('[data-tgset]').forEach(b=>b.onclick=()=>tSetTg(b.dataset.tgset,(el('tgn_'+b.dataset.tgset)||{}).value));
   el('tBody').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteStudent(b.dataset.del));
   el('tBody').querySelectorAll('[data-nkdel]').forEach(b=>b.onclick=()=>clearNick(b.dataset.nkdel));
+  el('tBody').querySelectorAll('[data-nkedit]').forEach(b=>b.onclick=()=>editNick(b.dataset.nkedit));
   el('tBody').querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{ const sid=b.dataset.sid, raw=((el('gcn_'+sid)||{}).value||'').replace(/\D/g,'');
     tSetCoin(sid,b.dataset.cm,raw===''?NaN:+raw); });
 }
@@ -14079,6 +14081,17 @@ async function clearNick(sid){ const u=tUsers[sid]; if(!u) return;
   if(!confirm(`${sid} 학생의 닉네임 '${u.nk}'을(를) 지울까요?\n학번으로 다시 보여요.`)) return;
   const t=Date.now(); await dbUpdate('users/'+sid,{nk:'',nkt:t}); u.nk=''; u.nkt=t; NKS[sid]='';
   toast('닉네임을 지웠어요'); paintTeacher(); }
+/* 닉네임 바꾸기 — 부적절한 닉네임을 선생님이 바로 고쳐요 (코인은 건드리지 않고, 학생에게는 다음에 들어올 때·바로 반영돼요) */
+async function editNick(sid){ const u=tUsers[sid]; if(!u) return;
+  const raw=prompt(`${sid} 학생의 새 닉네임을 적어 주세요 (1~8글자)\n지금: ${u.nk||'(학번 그대로)'}\n비우면 학번으로 돌아가요.`,u.nk||'');
+  if(raw===null) return;
+  const v=String(raw).trim().replace(/\s+/g,' ');
+  if(v.length>8) return toast('8글자까지만 쓸 수 있어요');
+  if(v===(u.nk||'')) return;
+  const t=Date.now(); const ok=await dbUpdate('users/'+sid,{nk:v,nkt:t});
+  if(ok===false&&FB_READY) return toast('바꾸지 못했어요 — 인터넷 연결이나 권한을 확인해 주세요');
+  u.nk=v; u.nkt=t; NKS[sid]=v; if(tUsers[sid]&&tUsers[sid]!==u){ tUsers[sid].nk=v; tUsers[sid].nkt=t; }   /* 기다리는 사이 목록이 새로 불러와졌어도 맞춰요 */
+  toast(v?`닉네임을 '${v}'(으)로 바꿨어요`:'닉네임을 지웠어요'); paintTeacher(); }
 /* 선생님 플레이 — 00000 계정으로 학생처럼 풀고, 랭킹에 '선생님'으로 보여요. 선생님 모드는 다시 00000 · 비밀번호로 */
 async function teacherPlay(){
   if(!tPwH4) return toast('선생님 비밀번호로 다시 들어와 주세요');
@@ -16709,12 +16722,16 @@ async function dmStart(){
 }
 function dmStop(){ [DM.liveOff,DM.inOff,DM.offCfg,DM.curOff].forEach(f=>{ try{ f&&f(); }catch(e){} }); DM.liveOff=DM.inOff=DM.offCfg=DM.curOff=null; DM.cur='';
   ['ovDM','ovFr'].forEach(id=>{ if(el(id)) el(id).classList.remove('on'); }); }
+const DM_STALE=15*60*1000;   /* 12.01 오래된 알림·대전 신청은 다시 띄우지 않아요 */
 function dmInbox(v){
-  if(DM.off) return; let pop=null;
-  Object.entries(v).forEach(([from,m])=>{ if(m&&m.at>(DM.seen[from]||0)){ if(!pop||m.at>pop.at) pop={from,at:m.at,k:m.k}; } });
-  paintFriendBtn(Object.entries(v).filter(([f,m])=>m&&m.at>(DM.seen[f]||0)).length);
-  if(pop&&DM.cur!==pop.from){ dmOpen(pop.from); if(typeof SND!=='undefined') SND.coin(); }
-  else if(pop&&DM.cur===pop.from) dmMarkSeen(pop.from,pop.at);
+  if(DM.off) return; let pop=null; const now=serverNow();
+  Object.entries(v).forEach(([from,m])=>{ if(!m) return;
+    if(m.at<=(DM.seen[from]||0)) return;
+    if(now-m.at>DM_STALE){ dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null); return; }   /* 오래된 알림은 조용히 정리 */
+    if(!pop||m.at>pop.at) pop={from,at:m.at,k:m.k}; });
+  if(pop){ dmMarkSeen(pop.from,pop.at); dbSet(`dmi/${ME.sid}/${pop.from}`,null);   /* 띄우자마자 읽음 처리 + 서버 알림 지우기 */
+    if(DM.cur!==pop.from){ dmOpen(pop.from); if(typeof SND!=='undefined') SND.coin(); } }
+  paintFriendBtn(Object.entries(v).filter(([f,m])=>m&&m.at>(DM.seen[f]||0)&&now-m.at<=DM_STALE).length);   /* 숫자는 읽음 처리 뒤에 세요 */
 }
 function dmMarkSeen(sid,at){ DM.seen[sid]=Math.max(DM.seen[sid]||0,at||serverNow()); try{ LS.set('calcMaster_dmSeen_'+ME.sid,DM.seen); }catch(e){} }
 function paintFriendBtn(n){ document.querySelectorAll('.frbtn').forEach(b=>{ b.style.display=DM.off?'none':''; b.innerHTML='👥<span class="lx2"> 친구</span>'+(n?` <em class="lvnew">${n}</em>`:''); }); }
@@ -16754,7 +16771,7 @@ async function dmOpen(sid){
   DM.cur=sid;
   DM.curOff=await dbOn('dm/'+dmKey(ME.sid,sid),v=>{ const L=dmList(v), th=o.querySelector('.cthread');
     th.innerHTML=L.slice(-40).map(m=>m.k==='bt'
-      ?`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>⚔️ ${m.f===ME.sid?'대전을 신청했어요':'대전 신청이 왔어요!'} (방 ${esc(m.code)})</span>${m.f!==ME.sid?`<button class="btn sm primary" data-join="${esc(m.code)}" style="margin-top:6px">들어가기</button>`:''}<small>${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`
+      ?`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>⚔️ ${m.f===ME.sid?'대전을 신청했어요':'대전 신청이 왔어요!'} (방 ${esc(m.code)})</span>${m.f!==ME.sid&&serverNow()-(m.at||0)>DM_STALE?'<small>시간이 지나 끝난 신청이에요</small>':m.f!==ME.sid?`<button class="btn sm primary" data-join="${esc(m.code)}" style="margin-top:6px">들어가기</button>`:''}<small>${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`
       :`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>${esc(m.x)}</span><small>${m.f===ME.sid?'나':esc(m.f)} · ${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')||'<div class="cempty">첫 인사를 건네 보세요</div>';
     th.scrollTop=th.scrollHeight;
     th.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>dmJoin(b.dataset.join));
