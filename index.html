@@ -1817,22 +1817,22 @@ body.bsdef .qlab{color:#e11d48;font-weight:900}
 .rn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
 .rn-row select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:inherit}
 /* 전체 화면 중계 */
-#tBody:fullscreen{background:#0f0b2e;padding:2vh 2vw;overflow:auto;display:flex;flex-direction:column;justify-content:center}
-#tBody:fullscreen .bs-board{max-width:none}
-#tBody:fullscreen .raid{min-height:84vh;display:flex;flex-direction:column;justify-content:space-between;padding:2vh 3vw}
-#tBody:fullscreen .raid-top{font-size:2vh}
-#tBody:fullscreen .raid-top b{font-size:3vh}
-#tBody:fullscreen .bsav.huge{width:min(34vh,40vw);height:min(34vh,40vw)}
-#tBody:fullscreen .raid-boss h3{font-size:4vh}
-#tBody:fullscreen .raid-boss .bshp-big{height:4.2vh;max-width:70vw}
-#tBody:fullscreen .raid-boss .bshp-big em{font-size:2.4vh}
-#tBody:fullscreen .raid-atk{font-size:2.8vh}
-#tBody:fullscreen .rp{width:min(130px,11vw)}
-#tBody:fullscreen .rp-av{width:min(90px,8vw);height:min(90px,8vw)}
-#tBody:fullscreen .rp b{font-size:1.6vh}
-#tBody:fullscreen .raid-log{font-size:2vh}
-#tBody:fullscreen .raid-next,#tBody:fullscreen #tbQr,#tBody:fullscreen #tbClose{display:none}
-#tBody:fullscreen > .bs-board > div:not(.raid){margin:1vh 0}
+#tBody:fullscreen,#tBody.fsx{background:#0f0b2e;padding:2vh 2vw;overflow:auto;display:flex;flex-direction:column;justify-content:center}
+#tBody:fullscreen .bs-board,#tBody.fsx .bs-board{max-width:none}
+#tBody:fullscreen .raid,#tBody.fsx .raid{min-height:84vh;display:flex;flex-direction:column;justify-content:space-between;padding:2vh 3vw}
+#tBody:fullscreen .raid-top,#tBody.fsx .raid-top{font-size:2vh}
+#tBody:fullscreen .raid-top b,#tBody.fsx .raid-top b{font-size:3vh}
+#tBody:fullscreen .bsav.huge,#tBody.fsx .bsav.huge{width:min(34vh,40vw);height:min(34vh,40vw)}
+#tBody:fullscreen .raid-boss h3,#tBody.fsx .raid-boss h3{font-size:4vh}
+#tBody:fullscreen .raid-boss .bshp-big,#tBody.fsx .raid-boss .bshp-big{height:4.2vh;max-width:70vw}
+#tBody:fullscreen .raid-boss .bshp-big em,#tBody.fsx .raid-boss .bshp-big em{font-size:2.4vh}
+#tBody:fullscreen .raid-atk,#tBody.fsx .raid-atk{font-size:2.8vh}
+#tBody:fullscreen .rp,#tBody.fsx .rp{width:min(130px,11vw)}
+#tBody:fullscreen .rp-av,#tBody.fsx .rp-av{width:min(90px,8vw);height:min(90px,8vw)}
+#tBody:fullscreen .rp b,#tBody.fsx .rp b{font-size:1.6vh}
+#tBody:fullscreen .raid-log,#tBody.fsx .raid-log{font-size:2vh}
+#tBody:fullscreen .raid-next,#tBody:fullscreen #tbQr,#tBody:fullscreen #tbClose,#tBody.fsx .raid-next,#tBody.fsx #tbQr,#tBody.fsx #tbClose{display:none}
+#tBody:fullscreen > .bs-board > div:not(.raid),#tBody.fsx > .bs-board > div:not(.raid){margin:1vh 0}
 .bs-hud-top{flex-wrap:wrap;row-gap:2px}
 .raid-clr{color:#ffd43b;font-weight:900}
 .raid-boss h3 small.raid-clr{font-size:.65em;margin-left:6px}
@@ -1856,33 +1856,47 @@ body.bsdef .qlab{color:#e11d48;font-weight:900}
   .tseg .tlab{width:auto}
   .tseg .segs{flex-wrap:wrap}
   .tseg .sg{flex:1 0 auto;padding:8px 10px;font-size:13px}
-  #tBody:fullscreen .raid-next{display:flex}
+  #tBody:fullscreen .raid-next,  #tBody.fsx .raid-next{display:flex}
 }
 .raid-next.top{margin:0 0 10px;border-style:solid;border-color:#a5b4fc;background:#eef2ff}
 /* 12.01 전체 화면 중계 — 위가 잘리지 않게 위에서부터 쌓고, 사람이 많으면 크기를 줄여 한 화면에 (남은 시간이 늘 보이게) */
-#tBody:fullscreen{justify-content:flex-start;padding:1.2vh 1.4vw;overflow:hidden}
-#tBody:fullscreen .bs-board{margin:0;padding:0}
-#tBody:fullscreen .raid{box-sizing:border-box;min-height:calc(100vh - 2.4vh - 4px);justify-content:flex-start;gap:.6vh;padding:1.4vh 2vw}
-#tBody:fullscreen .raid-top{font-size:2.2vh;gap:.5vh 2.4vw}
-#tBody:fullscreen .raid-top b{font-size:3vh}
-#tBody:fullscreen .raid-t{background:rgba(0,0,0,.35);border:2px solid rgba(255,212,59,.6);border-radius:99px;padding:.3vh 1.6vw}
-#tBody:fullscreen .raid-t b{font-size:5.2vh;line-height:1.05}
-#tBody:fullscreen .raid.play .raid-t.low{border-color:#ff3d5a;animation:bsBlink .8s infinite}
-#tBody:fullscreen .bsav.huge{width:calc(min(30vh,36vw)*var(--bz,1));height:calc(min(30vh,36vw)*var(--bz,1));margin:0 auto}
-#tBody:fullscreen .raid-boss{margin-top:0}
-#tBody:fullscreen .raid-boss h3{font-size:calc(3.6vh*var(--bz,1));margin:.2vh 0 .4vh}
-#tBody:fullscreen .raid-boss .bshp-big{margin:.4vh auto}
-#tBody:fullscreen .raid-ground{margin:.8vh -2vw}
-#tBody:fullscreen .raid-party{gap:calc(.8vh*var(--rz,1)) calc(1vw*var(--rz,1));align-content:flex-start}
-#tBody:fullscreen .rp{width:calc(min(130px,11vw)*var(--rz,1))}
-#tBody:fullscreen .rp-av{width:calc(min(90px,8vw)*var(--rz,1));height:calc(min(90px,8vw)*var(--rz,1))}
-#tBody:fullscreen .rp b{font-size:calc(1.6vh*max(var(--rz,1),.75))}
-#tBody:fullscreen .rp em{font-size:calc(1.6vh*max(var(--rz,1),.75))}
-#tBody:fullscreen .raid-log{margin-top:.4vh}
-#tBody:fullscreen > .bs-board > div:not(.raid):not(.raid-next){position:fixed;right:1vw;bottom:1vh;margin:0!important;z-index:20;opacity:.4;transition:opacity .2s}
-#tBody:fullscreen > .bs-board > div:not(.raid):not(.raid-next):hover,#tBody:fullscreen > .bs-board > div:has(#tbStart){opacity:1}
-#tBody:fullscreen > .bs-board > div:has(#tbStart){left:0;right:0;bottom:3vh;justify-content:center}
-#tBody:fullscreen #tbStart{font-size:2.6vh;padding:1.4vh 3vw}
+#tBody:fullscreen,#tBody.fsx{justify-content:flex-start;padding:1.2vh 1.4vw;overflow:hidden}
+#tBody:fullscreen .bs-board,#tBody.fsx .bs-board{margin:0;padding:0}
+#tBody:fullscreen .raid,#tBody.fsx .raid{box-sizing:border-box;min-height:calc(100vh - 2.4vh - 4px);justify-content:flex-start;gap:.6vh;padding:1.4vh 2vw}
+#tBody:fullscreen .raid-top,#tBody.fsx .raid-top{font-size:2.2vh;gap:.5vh 2.4vw}
+#tBody:fullscreen .raid-top b,#tBody.fsx .raid-top b{font-size:3vh}
+#tBody:fullscreen .raid-t,#tBody.fsx .raid-t{background:rgba(0,0,0,.35);border:2px solid rgba(255,212,59,.6);border-radius:99px;padding:.3vh 1.6vw}
+#tBody:fullscreen .raid-t b,#tBody.fsx .raid-t b{font-size:5.2vh;line-height:1.05}
+#tBody:fullscreen .raid.play .raid-t.low,#tBody.fsx .raid.play .raid-t.low{border-color:#ff3d5a;animation:bsBlink .8s infinite}
+#tBody:fullscreen .bsav.huge,#tBody.fsx .bsav.huge{width:calc(min(30vh,36vw)*var(--bz,1));height:calc(min(30vh,36vw)*var(--bz,1));margin:0 auto}
+#tBody:fullscreen .raid-boss,#tBody.fsx .raid-boss{margin-top:0}
+#tBody:fullscreen .raid-boss h3,#tBody.fsx .raid-boss h3{font-size:calc(3.6vh*var(--bz,1));margin:.2vh 0 .4vh}
+#tBody:fullscreen .raid-boss .bshp-big,#tBody.fsx .raid-boss .bshp-big{margin:.4vh auto}
+#tBody:fullscreen .raid-ground,#tBody.fsx .raid-ground{margin:.8vh -2vw}
+#tBody:fullscreen .raid-party,#tBody.fsx .raid-party{gap:calc(.8vh*var(--rz,1)) calc(1vw*var(--rz,1));align-content:flex-start}
+#tBody:fullscreen .rp,#tBody.fsx .rp{width:calc(min(130px,11vw)*var(--rz,1))}
+#tBody:fullscreen .rp-av,#tBody.fsx .rp-av{width:calc(min(90px,8vw)*var(--rz,1));height:calc(min(90px,8vw)*var(--rz,1))}
+#tBody:fullscreen .rp b,#tBody.fsx .rp b{font-size:calc(1.6vh*max(var(--rz,1),.75))}
+#tBody:fullscreen .rp em,#tBody.fsx .rp em{font-size:calc(1.6vh*max(var(--rz,1),.75))}
+#tBody:fullscreen .raid-log,#tBody.fsx .raid-log{margin-top:.4vh}
+#tBody:fullscreen > .bs-board > div:not(.raid):not(.raid-next),#tBody.fsx > .bs-board > div:not(.raid):not(.raid-next){position:fixed;right:1vw;bottom:1vh;margin:0!important;z-index:20;opacity:.4;transition:opacity .2s}
+#tBody:fullscreen > .bs-board > div:not(.raid):not(.raid-next):hover,#tBody:fullscreen > .bs-board > div:has(#tbStart),#tBody.fsx > .bs-board > div:not(.raid):not(.raid-next):hover,#tBody.fsx > .bs-board > div:has(#tbStart){opacity:1}
+#tBody:fullscreen > .bs-board > div:has(#tbStart),#tBody.fsx > .bs-board > div:has(#tbStart){left:0;right:0;bottom:3vh;justify-content:center}
+#tBody:fullscreen #tbStart,#tBody.fsx #tbStart{font-size:2.6vh;padding:1.4vh 3vw}
+/* 전체 화면을 지원하지 않는 기기(아이폰·아이패드 사파리 등) — 화면을 꽉 채우는 대체 모드 */
+#tBody.fsx{position:fixed;inset:0;z-index:9000;width:auto;height:auto;margin:0}
+body.fsxon{overflow:hidden}
+.bsq{display:inline-block;font-size:12px;font-weight:900;border-radius:99px;padding:2px 9px;margin-right:4px;vertical-align:1px}
+.bsq.atk{background:#e0f2fe;color:#0369a1}.bsq.def{background:#e11d48;color:#fff}
+.bspool{display:flex;flex-direction:column;gap:4px;align-items:center;margin-top:8px;font-size:12.5px}
+.bspool span{border-radius:99px;padding:3px 12px;font-weight:800}
+.bspool .atk{background:rgba(56,189,248,.22);color:#e0f2fe}.bspool .def{background:rgba(225,29,72,.35);color:#ffe4e6}
+.tbpool{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px;background:var(--paper)}
+.tbpool h5{margin:0 0 6px;font-size:13px}.tbpool h5 small{font-weight:600;color:var(--dim);margin-left:4px}
+.tbpool .pr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tbpool .pc{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:700;color:var(--dim)}
+.tbpool .pa .pc.on{background:#0284c7;border-color:#0284c7;color:#fff}.tbpool .pd .pc.on{background:#e11d48;border-color:#e11d48;color:#fff}
+.tbpool .pex{font-size:12px;color:var(--dim)}
 /* 시작 카운트다운 */
 .bscd{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;
   background:radial-gradient(circle,rgba(20,8,60,.55),rgba(10,4,30,.82));color:#fff}
@@ -2569,7 +2583,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.01 11:30';
+const APP_VER='12.01 12:10';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -6301,7 +6315,7 @@ function realWeights(S,L){
 }
 const isTwoPlusAns=f=>!!(f&&!f.pick&&String(f.ans).replace(/[-.]/g,'').length>=2);
 function realPick(t,n,recent,L,opt){
-  const S=realStagesOf(t), w=realWeights(S,L!=null?L:realLOf(n));
+  const S=realStagesOf(t), w=(opt&&opt.w)||realWeights(S,L!=null?L:realLOf(n));
   const want2=!!(opt&&opt.want2);
   let f=null, best=null;
   const draws=want2?60:30;
@@ -13614,7 +13628,7 @@ function paintTeacher(){
     `<button class="sg${tTab===k?' on':''}" data-k="${k}">${n}</button>`).join('')}</div></div>`;
   el('tTabs').innerHTML=seg('기록',[['live','지금 접속'],['rank','랭킹'],['cls','학급 대항'],['fact','정답률'],['stu','학생 정보']])
     +seg('수업 · 설정',[['coop','협동 목표'],['boss','반 보스전'],['grade','등급 기준'],['tl','모드 잠금']]);
-  el('tTabs').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ tTab=b.dataset.k; tOpen=null; tSave(); paintTeacher(); });
+  el('tTabs').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ if(b.dataset.k!=='boss'&&typeof bossFsOff==='function') bossFsOff(); tTab=b.dataset.k; tOpen=null; tSave(); paintTeacher(); });
   const showT=!(tTab==='live'||tTab==='tl'||tTab==='cls'||tTab==='coop'||tTab==='boss'||tTab==='grade'||(tTab==='rank'&&!RKK[tRk].topic)), showC=!(tTab==='tl'||tTab==='cls'||tTab==='coop'||tTab==='boss'||tTab==='grade');
   el('tTopicBar').style.display=showT?'':'none';
   el('tClassBar').style.display=showC?'':'none';
@@ -15446,7 +15460,7 @@ const close_=id=>el(id).classList.remove('on');
 /* 시험용 계정(000… · 선생님 제외)으로 전자칠판·컴퓨터에서 보여 줄 때 — 왼쪽 아래에 접속 QR을 늘 띄워
    학생들이 찍고 들어와 자기 휴대폰으로 계속 연습하게 해요. 누르면 크게, × 로 작게 접어요(좁은 화면에서는 숨김) */
 function paintTestQr(id){
-  let b=el('testQr'); const want=ME&&!isTeacher&&typeof isTestSid==='function'&&isTestSid(ME.sid)&&(id||'')!=='s-gate';
+  let b=el('testQr'); const want=ME&&!isTeacher&&typeof isTestSid==='function'&&isTestSid(ME.sid)&&(id||'')!=='s-gate'&&(id||'')!=='s-bhost';
   if(!want){ if(b) b.remove(); return; }
   if(b){ placeTestQr(); return; }
   const svg=(document.querySelector('#ovQr .qrbig svg')||{}).outerHTML||'';
@@ -16173,7 +16187,7 @@ function next(){
     return;   /* 친구 대전은 btTick 이 모두 함께 다음 문제로 넘깁니다 */
   }else if(G.mode==='boss'){
     const want2=(G.force2||0)>0; if(want2) G.force2--;
-    const f=realPick(G.t,G.qi+1,G.recent,G.L,{want2}); G.qLv=f._rl||1;
+    const f=G.ak?realPick(G.t,G.qi+1,G.recent,null,{want2,w:bossW(G.t,G.ak,G.score)}):realPick(G.t,G.qi+1,G.recent,G.L,{want2}); G.qLv=f._rl||1;
     G.recent.push(f.key); if(G.recent.length>12) G.recent.shift();
     askQ(f);
   }
@@ -16182,7 +16196,7 @@ function qLabel(){
   if(G.mode==='real'){ const RS=realStagesOf(G.t), S=RS.length, lv=Math.min(S,G.qLv||1);
     return `난이도 ${lv} / ${S} · ${RS[lv-1].name}`; }
   if(G.mode==='boss'){ const RS=realStagesOf(G.t), S=RS.length, lv=Math.min(S,G.qLv||1);
-    return G.def?`⚠ 보스의 반격! 시간 안에 풀어서 막아요 · ${RS[lv-1].name}`:`반 보스전 · ${RS[lv-1].name}`; }
+    return G.def?`<span class="bsq def">🛡 방어 · 어려운 문제</span> 시간 안에 풀어서 막아요 · ${RS[lv-1].name}`:`<span class="bsq atk">⚔ 공격 · 쉬운 문제</span> ${RS[lv-1].name}`; }
   if(G.mode==='battle') return btQLabel();
   if(G.mode==='note') return G.step===2?'확인 문제 — 같은 계산을 다른 모양으로 한 번 더!':'다시 풀기 — 방금 본 풀이대로';
   return `${G.st}단계 · ${stageOf(G.t,G.st).name}`;
@@ -18952,7 +18966,23 @@ const BOSS_GR={
   SS :{ci:1, st:.2,  cap:.55, gain:.18, def:.85, aw:11, gap:26, win:180, fail:54, desc:'도전 · 방어 문제가 어렵고 시간이 짧아요'},
   SSS:{ci:0, st:.3,  cap:.65, gain:.2,  def:1,   aw:10, gap:22, win:240, fail:66, desc:'최고 난이도 · 가장 어려운 방어 문제를 10초 안에!'}};
 const BOSS_ATK_AT=30;
-const BOSS_CD=3200;   /* 시작 카운트다운 (ms) */   /* 남은 시간이 이 초 이하일 때부터 보스가 반격 */
+const BOSS_CD=3200;
+/* 공격 문제(쉬운 단계)와 방어 문제(어려운 단계) — 선생님이 고르지 않으면 아래 절반 단계 · 맨 위 단계로 */
+function bossPoolAuto(t,g){
+  const S=realStagesOf(t).length, gi=Math.max(0,BOSS_GRS.indexOf(g||'S'));
+  if(S<=1) return {ak:[1],dk:[1]};
+  if(S===2) return {ak:[1],dk:[2]};
+  const ak=[]; for(let i=1;i<=Math.max(1,Math.floor(S/2));i++) ak.push(i);
+  const dk=S>=5&&gi<=1?[S-1,S]:[S];
+  return {ak,dk};
+}
+function bossPoolOf(r){ const a=bossPoolAuto(r.t,bossGrOf(r)), S=realStagesOf(r.t).length;
+  const ok=x=>{ const L=Array.isArray(x)?x:x&&typeof x==='object'?Object.values(x):null; return L&&L.length&&L.every(n=>+n>=1&&+n<=S)?L.map(Number).sort((a,b)=>a-b):null; };
+  return {ak:ok(r.ak)||a.ak, dk:ok(r.dk)||a.dk}; }
+const bossStNames=(t,L)=>{ const RS=realStagesOf(t); return L.map(n=>`${n}단계 ${RS[n-1]?RS[n-1].name:''}`).join(' · '); };
+/* 단계 목록 → realPick 가중치 (공격은 처음엔 가장 쉬운 단계 위주, 문제를 풀수록 고르게) */
+function bossW(t,L,ramp){ const S=realStagesOf(t).length; return Array.from({length:S},(_,i)=>{ const j=L.indexOf(i+1); if(j<0) return 0;
+  return j===0||ramp==null?1:Math.min(1,.25+ramp*.06/j); }); }   /* 시작 카운트다운 (ms) */   /* 남은 시간이 이 초 이하일 때부터 보스가 반격 */
 /* 보스 HP 비율에 따른 분노 — gap: 반격과 반격 사이 쉬는 초(등급 기준 30초 분), k: 노리는 인원 비율 */
 const bossRage=ratio=>ratio>.6?{gap:6,k:.3}:ratio>.3?{gap:4,k:.45}:ratio>.15?{gap:2,k:.65}:{gap:.5,k:.9};
 const BOSS_HPX=4, BOSS_HURT=1e13;   /* 1문제 평균 대미지 4 · 부상은 끝까지(사실상 영구) */
@@ -19031,11 +19061,11 @@ async function bossHostLeave(){
   const r=BOSS.room;
   if(BOSS.host&&r){ if(r.state==='play'&&!confirm('진행 중인 보스전 방을 닫고 나갈까요?')) return;
     const c=r.code; bossStopWatch(); BOSS.code=''; BOSS.room=null; BOSS.host=false; await dbSet('bosses/'+c,null); }
-  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
-  bossHostBack(); openSchool();
+  bossFsOff(); bossHostBack(); openSchool();
 }
 function paintTBoss(){
   if(isTeacher) bossHostBack();
+  if(!(BOSS.code&&BOSS.room)) bossFsOff();
   const box=el('tBody'); if(!box) return;
   if(BOSS.code&&BOSS.room){ paintTBossLive(box); return; }
   const topics=SCHOOLS.flatMap(s=>s.topics);
@@ -19050,6 +19080,7 @@ function paintTBoss(){
     <div style="font-size:12.5px;font-weight:800;color:var(--dim);margin-bottom:6px">보스 등급 — 학생이 모이면 인원수에 맞춰 HP가 정해져요</div>
     <div class="segs" id="tbGr" style="margin-bottom:6px">${BOSS_GRS.map(g=>`<button class="sg${g==='S'?' on':''}" data-g="${g}">${g}</button>`).join('')}</div>
     <div id="tbGrInfo" class="hint" style="margin-bottom:12px"></div>
+    <div class="tbpool" id="tbPool"></div>
     <div class="bs-preview" id="tbPrev"></div>
     <button class="btn primary" id="tbOpen" style="width:100%">⚔ 반 보스전 방 만들기</button>
   </div>`;
@@ -19058,9 +19089,21 @@ function paintTBoss(){
     el('tbPrev').innerHTML=`<div class="bsav big">${bossAv(t)}</div><b>${esc(bossLookOf(t).n)}</b><small>${esc(topicOf(t).n)} 보스 · ${gr}등급</small>`;
     el('tbGrInfo').innerHTML=`<b>${gr}등급</b> · ${G_.desc}<br>보스 HP = 참여 인원 × 1인당 HP <b>${per}</b> (실전 1분 ${gr} 기준 ${c[BOSS_GR[gr].ci]}개 × ${BOSS_MIN}분 × 그 속도의 평균 대미지 ${bossDmgAvg(t,60/c[BOSS_GR[gr].ci]*.85).toFixed(1)}) · <b>${gr}등급</b> 실력의 반이 딱 깰 만큼 · 제한 시간 <b>${clock(BOSS_SEC)}</b> (격파하면 걸린 시간도 기록돼요)<br>보스 반격 : <b>HP 70% · 40% · 15% 도달 시</b> 또는 남은 시간 <b>${BOSS_ATK_AT}초</b>부터 발동! → <b>${G_.aw}초</b> 안에 방어 문제를 못 풀면 <b>끝까지 부상(대미지 절반)</b> · 전원이 부상이면 패배<br>격파 보상 <b>${G_.win}코인 + 기여 1문제당 3코인(최대 75)</b> · 실패해도 최대 <b>${G_.fail}코인</b>`;
     el('tbGr').querySelectorAll('.sg').forEach(b=>b.classList.toggle('on',b.dataset.g===gr)); };
-  el('tbTopic').onchange=pv;
-  el('tbGr').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ gr=b.dataset.g; pv(); });
-  pv();
+  /* 공격(쉬움) · 방어(어려움) 문제 단계 — 주제·등급을 바꾸면 기본값으로 */
+  const pp=()=>{ const t=el('tbTopic').value, RS=realStagesOf(t), P=BOSS.pool, box=el('tbPool');
+    const row=(k,cls)=>`<div class="pr ${cls}">${RS.map((st,i)=>`<button class="pc${P[k].includes(i+1)?' on':''}" data-k="${k}" data-n="${i+1}">${i+1}. ${esc(st.name)}</button>`).join('')}</div>`;
+    const ex=L=>L.map(n=>{ try{ const f=realPick(t,1,[],null,{w:bossW(t,[n])}); return f&&f.eq?f.eq.map(x=>typeof x==='object'?'( )':x==='?'?'□':x).join(' '):(f&&f.cond)||''; }catch(e){ return ''; } }).filter(Boolean).slice(0,2).join('  /  ');
+    const same=P.ak.some(n=>P.dk.includes(n));
+    box.innerHTML=`<h5>⚔ 공격 문제 — 쉬운 문제를 빠르게 여러 개<small>보스를 때릴 때</small></h5>${row('ak','pa')}<div class="pex">예) ${esc(ex(P.ak))}</div>
+      <h5 style="margin-top:10px">🛡 방어 문제 — 어려운 문제 한 개<small>보스가 반격할 때 · ${BOSS_GR[gr].aw}초 안에</small></h5>${row('dk','pd')}<div class="pex">예) ${esc(ex(P.dk))}</div>
+      ${RS.length<3?'<div class="pex" style="margin-top:6px;color:#b45309">이 주제는 단계가 적어서 쉬운 문제와 어려운 문제의 차이가 작아요.</div>':same?'<div class="pex" style="margin-top:6px;color:#b45309">공격과 방어에 같은 단계가 들어 있어요.</div>':''}`;
+    box.querySelectorAll('.pc').forEach(b=>b.onclick=()=>{ const k=b.dataset.k, n=+b.dataset.n, L=BOSS.pool[k];
+      if(L.includes(n)){ if(L.length>1) L.splice(L.indexOf(n),1); } else { L.push(n); L.sort((a,b)=>a-b); }
+      pp(); }); };
+  const reset=()=>{ BOSS.pool=bossPoolAuto(el('tbTopic').value,gr); pp(); };
+  el('tbTopic').onchange=()=>{ pv(); reset(); };
+  el('tbGr').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ gr=b.dataset.g; pv(); reset(); });
+  pv(); reset();
   el('tbOpen').onclick=()=>hostBossRoom(gr);
   /* 3시간 지난 보스 방 자동 정리 + 새로고침으로 끊긴 활성 방 복구 배너 표시 */
   bossCleanOld().then(live=>{
@@ -19076,7 +19119,8 @@ async function hostBossRoom(grade){
   let code='';
   for(let i=0;i<8;i++){ const c=String(1000+Math.floor(Math.random()*9000)), ex=await dbGet('bosses/'+c,null); if(!ex||ex.state==='win'||ex.state==='fail'){ code=c; break; } }
   if(!code) return toast('방 번호를 만들지 못했어요 — 다시 눌러 주세요');
-  const room={code, host:isTeacher?TEACHER_ID:ME.sid, t, bossName, grade, per, target, sec, state:'wait', p:{}, createdAt:Date.now()};
+  const P=BOSS.pool||bossPoolAuto(t,grade);
+  const room={code, host:isTeacher?TEACHER_ID:ME.sid, t, bossName, grade, per, target, sec, state:'wait', p:{}, createdAt:Date.now(), ak:P.ak.slice(), dk:P.dk.slice()};
   if(!(await dbSet('bosses/'+code,room))) toast('서버에 방을 저장하지 못했어요 — 이 기기에서만 보여요. 인터넷 연결이나 Firebase 규칙(bosses)을 확인해 주세요');
   BOSS.code=code; BOSS.room=room; BOSS.host=true; BOSS.tSeen=null; BOSS.tN={}; BOSS.tK={}; BOSS.log=[]; BOSS.atkFor=null; BOSS.atkRes=''; BOSS.tAtk='';
   bossStopWatch();
@@ -19133,7 +19177,8 @@ async function bossNextRoom(r,t,g){
   const p={}; Object.entries(r.p||{}).forEach(([sid,x])=>{ p[sid]={nk:x.nk||'',ttl:x.ttl||'',ch:x.ch||{},n:0,d:0,combo:0,at:Date.now()}; });
   const per=bossPerHPof(t,g);
   const hist=(Array.isArray(r.hist)?r.hist:Object.values(r.hist||{})).concat({t:r.t,g:bossGrOf(r),w:r.state==='win'?1:0,c:bossClear(r)||'',n:Object.keys(r.p||{}).length});
-  const room={code:r.code, host:r.host||TEACHER_ID, t, bossName:bossLookOf(t).n, grade:g, per, target:per, sec:BOSS_SEC, state:'wait', p, createdAt:Date.now(), round:(r.round||1)+1, hist};
+  const P=t===r.t?bossPoolOf(r):bossPoolAuto(t,g);   /* 같은 주제면 고른 단계 그대로 */
+  const room={code:r.code, host:r.host||TEACHER_ID, t, bossName:bossLookOf(t).n, grade:g, per, target:per, sec:BOSS_SEC, state:'wait', p, createdAt:Date.now(), round:(r.round||1)+1, hist, ak:P.ak, dk:P.dk};
   Object.assign(BOSS,{tN:{},tK:{},log:[],atkFor:null,atkRes:'',tAtk:'',tBeam:'',tSeen:null,nx:null});
   BOSS.room=room;
   if(!(await dbSet('bosses/'+r.code,room))) toast('서버에 저장하지 못했어요 — 인터넷 연결을 확인해 주세요');
@@ -19149,20 +19194,24 @@ function bossBeams(sids){
     setTimeout(()=>{ o.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height/2-(a.top+a.height/2)}px)`; o.style.opacity='1'; },30+i*90);
     setTimeout(()=>{ o.remove(); to.classList.remove('struck'); void to.offsetWidth; to.classList.add('struck'); },480+i*90); });
 }
+const bossFsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||((el('tBody')&&el('tBody').classList.contains('fsx'))?el('tBody'):null);
+function bossFsOff(){ const tb=el('tBody'); if(tb) tb.classList.remove('fsx'); document.body.classList.remove('fsxon');
+  try{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); else if(document.webkitFullscreenElement) document.webkitExitFullscreen(); }catch(e){} }
+document.addEventListener('webkitfullscreenchange',()=>{ if(bossHostOn()&&BOSS.room) paintTBossLive(el('tBody')); });
 /* 전체 화면 — 한 화면에 다 들어올 때까지 학생 캐릭터(먼저)와 보스를 조금씩 줄여요 */
 function fitBossFs(){
   const tb=el('tBody'); if(!tb) return;
-  if(document.fullscreenElement!==tb){ tb.style.removeProperty('--rz'); tb.style.removeProperty('--bz'); return; }
+  if(bossFsEl()!==tb){ tb.style.removeProperty('--rz'); tb.style.removeProperty('--bz'); return; }
   let z=1, bz=1; tb.style.setProperty('--rz',1); tb.style.setProperty('--bz',1);
   for(let i=0;i<20&&tb.scrollHeight>tb.clientHeight+2;i++){
     if(z>.62) z-=.06; else if(bz>.5) bz-=.08; else z=Math.max(.3,z-.05);
     tb.style.setProperty('--rz',z.toFixed(2)); tb.style.setProperty('--bz',bz.toFixed(2)); }
 }
-addEventListener('resize',()=>{ if(document.fullscreenElement) fitBossFs(); });
+addEventListener('resize',()=>{ if(bossFsEl()) fitBossFs(); });
 /* 3 · 2 · 1 · 시작! — 소리와 함께 (st: 출발 시각) */
 function bossCountdown(st,done){
   document.querySelectorAll('.bscd').forEach(x=>x.remove());
-  const o=document.createElement('div'); o.className='bscd'; (document.fullscreenElement||document.body).appendChild(o);
+  const o=document.createElement('div'); o.className='bscd'; (document.fullscreenElement||document.webkitFullscreenElement||document.body).appendChild(o);
   let last=null;
   const tk=()=>{ const ms=st-serverNow(), n=Math.ceil(ms/1000);
     if(ms<=0){ clearInterval(iv); o.innerHTML='<b class="go">시작!</b><small>빨리 풀수록 큰 대미지!</small>'; try{ SND.go(); }catch(e){}
@@ -19199,6 +19248,7 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
       <div class="bshp-big"><i style="width:${hpPct}%"></i><em>${r.state==='wait'?`HP ${tg}`:`${rem} / ${r.target}`}</em></div>
       <div class="raid-sub">${r.state==='wait'?`${mem.length}명 × 1인당 HP ${bossPerHP(r)} = 보스 HP <b>${tg}</b> · 학생이 더 들어오면 HP가 늘어나요 · 제한 시간 ${clock(r.sec)}`:`풀이 ${mem.reduce((a,m)=>a+(m.n||0),0)}문제 · 남은 HP <b>${rem}</b>`}</div>
     </div>
+    ${r.state==='wait'?(()=>{ const P=bossPoolOf(r); return `<div class="bspool"><span class="atk">⚔ 공격 문제 · ${esc(bossStNames(r.t,P.ak))}</span><span class="def">🛡 방어 문제 · ${esc(bossStNames(r.t,P.dk))}</span></div>`; })():''}
     <div class="raid-ground"></div>
     <div class="raid-party">${party.length?party.map(m=>{ const k=rankOf[m.sid];
       const tgd=A&&aT[m.sid], blk=tgd&&m.blk===A.id, hit=tgd&&m.hit===A.id, hu=+m.hurtUntil||0;
@@ -19212,7 +19262,7 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
   </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0">
       ${r.state==='wait'?`<button class="btn primary" id="tbStart">⚔ 보스전 시작! (${mem.length}명)</button>`:''}
-      <button class="btn" id="tbFs">${document.fullscreenElement?'⤢ 전체 화면 끄기':'⛶ 전체 화면 중계'}</button>
+      <button class="btn" id="tbFs">${bossFsEl()?'⤢ 전체 화면 끄기':'⛶ 전체 화면 중계'}</button>
       <button class="btn" id="tbQr">QR 크게 보기</button>
       ${r.state==='play'?`<button class="btn danger" id="tbStop">⏹ 강제 종료</button>`:''}
       <button class="btn" id="tbClose">방 닫기</button>
@@ -19239,9 +19289,11 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
     await dbUpdate('bosses/'+r.code,{state:'play',startedAt:st,endAt:st+r.sec*1000,target:n*bossPerHP(r),n0:n,atk:null});
   };
   el('tbFs').onclick=()=>{ const tb=el('tBody');
-    if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
-    else if(tb.requestFullscreen) tb.requestFullscreen().catch(()=>toast('이 브라우저는 전체 화면을 지원하지 않아요'));
-    else toast('이 브라우저는 전체 화면을 지원하지 않아요'); };
+    if(bossFsEl()){ const fake=tb.classList.contains('fsx'); bossFsOff(); if(fake) paintTBossLive(tb); return; }
+    const fake=()=>{ tb.classList.add('fsx'); document.body.classList.add('fsxon'); paintTBossLive(tb); };   /* 지원하지 않거나 막히면 화면 꽉 채우기로 */
+    const rq=tb.requestFullscreen||tb.webkitRequestFullscreen;
+    if(!rq) return fake();
+    try{ const pr=rq.call(tb); if(pr&&pr.catch) pr.catch(fake); else setTimeout(()=>{ if(!bossFsEl()) fake(); },400); }catch(e){ fake(); } };
   if(el('tbNext')){
     BOSS.nx=BOSS.nx||{t:r.t,g:gr};
     el('tbNxT').onchange=e=>{ BOSS.nx.t=e.target.value; };
@@ -19326,7 +19378,7 @@ function paintBossLobby(r){
       <div style="font-size:13px;opacity:.85">방 번호 <b>${r.code}</b> · ${esc(topicOf(r.t).n)}</div>
       <div class="bsav huge idle">${bossAv(r.t)}</div>
       <h3>${esc(r.bossName)}</h3>
-      <div style="font-size:14px;opacity:.92">${gBadge(bossGrOf(r))} · 보스 HP <b>${bossTargetNow(r,mem.length)}</b> (참여 인원 × 1인당 HP ${bossPerHP(r)})<br><small>빨리 풀수록 큰 대미지! 보스가 나를 노리면 방어 문제를 시간 안에 풀어요</small> · 제한 시간 <b>${clock(r.sec)}</b></div>
+      <div style="font-size:14px;opacity:.92">${gBadge(bossGrOf(r))} · 보스 HP <b>${bossTargetNow(r,mem.length)}</b> (참여 인원 × 1인당 HP ${bossPerHP(r)})<br><small>⚔ 공격은 <b>쉬운 문제</b>를 빠르게 여러 개! 빨리 풀수록 큰 대미지 · 🛡 보스가 나를 노리면 <b>어려운 문제</b>를 시간 안에 풀어 막아요</small>${(()=>{ const P=bossPoolOf(r); return `<div class="bspool"><span class="atk">⚔ 공격 문제 · ${esc(bossStNames(r.t,P.ak))}</span><span class="def">🛡 방어 문제 · ${esc(bossStNames(r.t,P.dk))}</span></div>`; })()} · 제한 시간 <b>${clock(r.sec)}</b></div>
     </div>
     <div style="text-align:center;font-size:14.5px;font-weight:800;color:var(--blue);margin-bottom:10px">선생님이 시작 버튼을 누르면 다 함께 출발해요! (지금 ${mem.length}명 대기 중)</div>
     <div class="bs-roster">${mem.map(m=>`<div class="bs-mem"><div class="av">${avatarSVG(m.ch||{},{tight:true})}</div><b>${whoHTML(m.sid,m)}</b></div>`).join('')}</div>
@@ -19342,6 +19394,7 @@ function startBossPlay(r){
      phase:'q', typed:'', clean:true, locked:false};
   { const S=realStagesOf(r.t).length, g=BOSS_GR[bossGrOf(r)]; G.L=1+(S-1)*g.st; G.Ltop=Math.max(1.5,1+(S-1)*g.cap+.5); G.gain=g.gain; G.defL=1+(S-1)*g.def+.6; }
   G.dmg=+my.d||0; G.hurtUntil=+my.hurtUntil||0; G.defDone=my.blk||my.hit||'';
+  { const P=bossPoolOf(r); G.ak=P.ak; G.dk=P.dk; }
   setupHUD(); show('s-play');
   paintBossHud(r);
   G.tId=setInterval(()=>{
@@ -19371,7 +19424,7 @@ function bossCheckAtk(r){
   document.body.classList.remove('btpen'); document.body.classList.add('bsdef');
   const hb=document.querySelector('#bsHud .bsav'); if(hb){ hb.classList.remove('cast'); void hb.offsetWidth; hb.classList.add('cast'); }
   bossFlash('def'); bossIncoming();
-  const f=realPick(G.t,G.qi+1,G.recent,G.defL); G.qLv=f._rl||1;
+  const f=G.dk?realPick(G.t,G.qi+1,G.recent,null,{w:bossW(G.t,G.dk)}):realPick(G.t,G.qi+1,G.recent,G.defL); G.qLv=f._rl||1;
   G.recent.push(f.key); if(G.recent.length>12) G.recent.shift();
   askQ(f);
 }
