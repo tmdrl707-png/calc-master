@@ -2583,7 +2583,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.01 12:10';
+const APP_VER='12.01 12:30';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -18961,24 +18961,33 @@ let BOSS={code:'',room:null,off:null,tId:null,host:false,rewarded:''};
 const BOSS_SEC=120, BOSS_GRS=['A','S','SS','SSS'];
 /* 기본 공격 = 쉬운 문제(cap 까지만) · 보스 반격 = 어려운 방어 문제(def) — aw 초 안에 못 막으면 부상(그 판이 끝날 때까지 대미지 절반 · 전원이 부상이면 패배), gap 초마다 반격 */
 const BOSS_GR={
-  A  :{ci:3, st:0,   cap:.35, gain:.12, def:.55, aw:15, gap:34, win:90, fail:30, desc:'가볍게 · 반격이 느리고 방어 문제도 무난해요'},
-  S  :{ci:2, st:.1,  cap:.45, gain:.15, def:.7,  aw:13, gap:30, win:135, fail:42, desc:'보통 · 반격이 조금 더 잦아요'},
-  SS :{ci:1, st:.2,  cap:.55, gain:.18, def:.85, aw:11, gap:26, win:180, fail:54, desc:'도전 · 방어 문제가 어렵고 시간이 짧아요'},
-  SSS:{ci:0, st:.3,  cap:.65, gain:.2,  def:1,   aw:10, gap:22, win:240, fail:66, desc:'최고 난이도 · 가장 어려운 방어 문제를 10초 안에!'}};
+  A  :{ci:3, st:0,   cap:.35, gain:.12, def:.55, aw:12, gap:34, win:90, fail:30, desc:'가볍게 · 반격이 느리고 방어 문제도 무난해요'},
+  S  :{ci:2, st:.1,  cap:.45, gain:.15, def:.7,  aw:10, gap:30, win:135, fail:42, desc:'보통 · 반격이 조금 더 잦아요'},
+  SS :{ci:1, st:.2,  cap:.55, gain:.18, def:.85, aw:8,  gap:26, win:180, fail:54, desc:'도전 · 방어 문제가 어렵고 시간이 짧아요'},
+  SSS:{ci:0, st:.3,  cap:.65, gain:.2,  def:1,   aw:7,  gap:22, win:240, fail:66, desc:'최고 난이도 · 가장 어려운 방어 문제를 7초 안에!'}};
 const BOSS_ATK_AT=30;
 const BOSS_CD=3200;
-/* 공격 문제(쉬운 단계)와 방어 문제(어려운 단계) — 선생님이 고르지 않으면 아래 절반 단계 · 맨 위 단계로 */
+/* 공격 문제(쉬운 단계)와 방어 문제(어려운 단계) — 주제마다 미리 정해 두었어요 [공격, 방어]
+   공격: 한눈에 암산되는 단계 · 방어: 한두 번 더 생각해야 하는 단계 (7~12초 안에 풀 수 있는 정도) */
+const BOSS_POOL={
+  addsub:[[1,2,3],[4,5]], gugu:[[1,2],[3]], boxq:[[1],[3]], div:[[1,2],[3]], dadd:[[1,2],[4]], unit:[[1,3],[2]],
+  mix:[[1],[3]], fadd:[[1],[3]], fmul:[[1,2],[4]], dmul:[[1,3],[2,4]], ratio:[[1],[3,4]],
+  pfac:[[1],[3,4]], power:[[1],[3]], int:[[1,3],[5]], alg:[[1],[3]], lineq:[[1,2],[4]], angle:[[1],[3,4]], solid:[[1],[3,4]],
+  expo:[[1,2],[4,5]], ineq:[[1],[2,3]], sys:[[1],[3]], linf:[[1],[3]], simr:[[1],[3]], pyth:[[1],[3]],
+  root:[[1],[3,5]], factor:[[1],[5]], quad:[[1,2],[3,4]], trig:[[1],[3,4]], circ:[[1,2],[3,4]],
+  rem:[[1],[4]], cplx:[[1,2],[4,5]], disc:[[1],[3,4]], abs:[[1],[3,4]], comb:[[1,2],[4,5]], mat:[[1,2],[3]],
+  fn:[[1],[4]], logx:[[1,3],[4,5]], tfn:[[1,3],[5,6]], seq:[[1],[3,4]], lim:[[1],[4]], diff:[[1],[4]], integ:[[1,2],[3,5]]};
 function bossPoolAuto(t,g){
   const S=realStagesOf(t).length, gi=Math.max(0,BOSS_GRS.indexOf(g||'S'));
+  { const m=BOSS_POOL[t], ok=L=>L&&L.length&&L.every(n=>n>=1&&n<=S);
+    if(m&&ok(m[0])&&ok(m[1])) return {ak:m[0].slice(), dk:m[1].slice()}; }
   if(S<=1) return {ak:[1],dk:[1]};
   if(S===2) return {ak:[1],dk:[2]};
   const ak=[]; for(let i=1;i<=Math.max(1,Math.floor(S/2));i++) ak.push(i);
   const dk=S>=5&&gi<=1?[S-1,S]:[S];
   return {ak,dk};
 }
-function bossPoolOf(r){ const a=bossPoolAuto(r.t,bossGrOf(r)), S=realStagesOf(r.t).length;
-  const ok=x=>{ const L=Array.isArray(x)?x:x&&typeof x==='object'?Object.values(x):null; return L&&L.length&&L.every(n=>+n>=1&&+n<=S)?L.map(Number).sort((a,b)=>a-b):null; };
-  return {ak:ok(r.ak)||a.ak, dk:ok(r.dk)||a.dk}; }
+function bossPoolOf(r){ return bossPoolAuto(r.t,bossGrOf(r)); }
 const bossStNames=(t,L)=>{ const RS=realStagesOf(t); return L.map(n=>`${n}단계 ${RS[n-1]?RS[n-1].name:''}`).join(' · '); };
 /* 단계 목록 → realPick 가중치 (공격은 처음엔 가장 쉬운 단계 위주, 문제를 풀수록 고르게) */
 function bossW(t,L,ramp){ const S=realStagesOf(t).length; return Array.from({length:S},(_,i)=>{ const j=L.indexOf(i+1); if(j<0) return 0;
@@ -19089,21 +19098,14 @@ function paintTBoss(){
     el('tbPrev').innerHTML=`<div class="bsav big">${bossAv(t)}</div><b>${esc(bossLookOf(t).n)}</b><small>${esc(topicOf(t).n)} 보스 · ${gr}등급</small>`;
     el('tbGrInfo').innerHTML=`<b>${gr}등급</b> · ${G_.desc}<br>보스 HP = 참여 인원 × 1인당 HP <b>${per}</b> (실전 1분 ${gr} 기준 ${c[BOSS_GR[gr].ci]}개 × ${BOSS_MIN}분 × 그 속도의 평균 대미지 ${bossDmgAvg(t,60/c[BOSS_GR[gr].ci]*.85).toFixed(1)}) · <b>${gr}등급</b> 실력의 반이 딱 깰 만큼 · 제한 시간 <b>${clock(BOSS_SEC)}</b> (격파하면 걸린 시간도 기록돼요)<br>보스 반격 : <b>HP 70% · 40% · 15% 도달 시</b> 또는 남은 시간 <b>${BOSS_ATK_AT}초</b>부터 발동! → <b>${G_.aw}초</b> 안에 방어 문제를 못 풀면 <b>끝까지 부상(대미지 절반)</b> · 전원이 부상이면 패배<br>격파 보상 <b>${G_.win}코인 + 기여 1문제당 3코인(최대 75)</b> · 실패해도 최대 <b>${G_.fail}코인</b>`;
     el('tbGr').querySelectorAll('.sg').forEach(b=>b.classList.toggle('on',b.dataset.g===gr)); };
-  /* 공격(쉬움) · 방어(어려움) 문제 단계 — 주제·등급을 바꾸면 기본값으로 */
-  const pp=()=>{ const t=el('tbTopic').value, RS=realStagesOf(t), P=BOSS.pool, box=el('tbPool');
-    const row=(k,cls)=>`<div class="pr ${cls}">${RS.map((st,i)=>`<button class="pc${P[k].includes(i+1)?' on':''}" data-k="${k}" data-n="${i+1}">${i+1}. ${esc(st.name)}</button>`).join('')}</div>`;
-    const ex=L=>L.map(n=>{ try{ const f=realPick(t,1,[],null,{w:bossW(t,[n])}); return f&&f.eq?f.eq.map(x=>typeof x==='object'?'( )':x==='?'?'□':x).join(' '):(f&&f.cond)||''; }catch(e){ return ''; } }).filter(Boolean).slice(0,2).join('  /  ');
-    const same=P.ak.some(n=>P.dk.includes(n));
-    box.innerHTML=`<h5>⚔ 공격 문제 — 쉬운 문제를 빠르게 여러 개<small>보스를 때릴 때</small></h5>${row('ak','pa')}<div class="pex">예) ${esc(ex(P.ak))}</div>
-      <h5 style="margin-top:10px">🛡 방어 문제 — 어려운 문제 한 개<small>보스가 반격할 때 · ${BOSS_GR[gr].aw}초 안에</small></h5>${row('dk','pd')}<div class="pex">예) ${esc(ex(P.dk))}</div>
-      ${RS.length<3?'<div class="pex" style="margin-top:6px;color:#b45309">이 주제는 단계가 적어서 쉬운 문제와 어려운 문제의 차이가 작아요.</div>':same?'<div class="pex" style="margin-top:6px;color:#b45309">공격과 방어에 같은 단계가 들어 있어요.</div>':''}`;
-    box.querySelectorAll('.pc').forEach(b=>b.onclick=()=>{ const k=b.dataset.k, n=+b.dataset.n, L=BOSS.pool[k];
-      if(L.includes(n)){ if(L.length>1) L.splice(L.indexOf(n),1); } else { L.push(n); L.sort((a,b)=>a-b); }
-      pp(); }); };
-  const reset=()=>{ BOSS.pool=bossPoolAuto(el('tbTopic').value,gr); pp(); };
-  el('tbTopic').onchange=()=>{ pv(); reset(); };
-  el('tbGr').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ gr=b.dataset.g; pv(); reset(); });
-  pv(); reset();
+  /* 공격(쉬움) · 방어(어려움) 문제 — 주제마다 미리 정해 둔 단계를 보여 주기만 해요 */
+  const pp=()=>{ const t=el('tbTopic').value, P=bossPoolAuto(t,gr), box=el('tbPool');
+    const ex=L=>L.map(n=>{ try{ const f=realPick(t,1,[],null,{w:bossW(t,[n])}); if(!f) return ''; const q=f.eq?f.eq.map(x=>typeof x==='object'?'( )':x==='?'?'□':x).join(' '):''; return f.cond?String(f.cond).replace(/<[^>]+>/g,'')+(q&&q.length>5?' → '+q:''):q; }catch(e){ return ''; } }).filter(Boolean).slice(0,2).join('  /  ');
+    box.innerHTML=`<h5>⚔ 공격 문제 — 쉬운 문제를 빠르게 여러 개<small>보스를 때릴 때</small></h5><div class="pex"><b>${esc(bossStNames(t,P.ak))}</b> · 예) ${esc(ex(P.ak))}</div>
+      <h5 style="margin-top:8px">🛡 방어 문제 — 어려운 문제 한 개<small>보스가 반격할 때 · ${BOSS_GR[gr].aw}초 안에</small></h5><div class="pex"><b>${esc(bossStNames(t,P.dk))}</b> · 예) ${esc(ex(P.dk))}</div>`; };
+  el('tbTopic').onchange=()=>{ pv(); pp(); };
+  el('tbGr').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ gr=b.dataset.g; pv(); pp(); });
+  pv(); pp();
   el('tbOpen').onclick=()=>hostBossRoom(gr);
   /* 3시간 지난 보스 방 자동 정리 + 새로고침으로 끊긴 활성 방 복구 배너 표시 */
   bossCleanOld().then(live=>{
@@ -19119,8 +19121,7 @@ async function hostBossRoom(grade){
   let code='';
   for(let i=0;i<8;i++){ const c=String(1000+Math.floor(Math.random()*9000)), ex=await dbGet('bosses/'+c,null); if(!ex||ex.state==='win'||ex.state==='fail'){ code=c; break; } }
   if(!code) return toast('방 번호를 만들지 못했어요 — 다시 눌러 주세요');
-  const P=BOSS.pool||bossPoolAuto(t,grade);
-  const room={code, host:isTeacher?TEACHER_ID:ME.sid, t, bossName, grade, per, target, sec, state:'wait', p:{}, createdAt:Date.now(), ak:P.ak.slice(), dk:P.dk.slice()};
+  const room={code, host:isTeacher?TEACHER_ID:ME.sid, t, bossName, grade, per, target, sec, state:'wait', p:{}, createdAt:Date.now()};
   if(!(await dbSet('bosses/'+code,room))) toast('서버에 방을 저장하지 못했어요 — 이 기기에서만 보여요. 인터넷 연결이나 Firebase 규칙(bosses)을 확인해 주세요');
   BOSS.code=code; BOSS.room=room; BOSS.host=true; BOSS.tSeen=null; BOSS.tN={}; BOSS.tK={}; BOSS.log=[]; BOSS.atkFor=null; BOSS.atkRes=''; BOSS.tAtk='';
   bossStopWatch();
@@ -19177,8 +19178,7 @@ async function bossNextRoom(r,t,g){
   const p={}; Object.entries(r.p||{}).forEach(([sid,x])=>{ p[sid]={nk:x.nk||'',ttl:x.ttl||'',ch:x.ch||{},n:0,d:0,combo:0,at:Date.now()}; });
   const per=bossPerHPof(t,g);
   const hist=(Array.isArray(r.hist)?r.hist:Object.values(r.hist||{})).concat({t:r.t,g:bossGrOf(r),w:r.state==='win'?1:0,c:bossClear(r)||'',n:Object.keys(r.p||{}).length});
-  const P=t===r.t?bossPoolOf(r):bossPoolAuto(t,g);   /* 같은 주제면 고른 단계 그대로 */
-  const room={code:r.code, host:r.host||TEACHER_ID, t, bossName:bossLookOf(t).n, grade:g, per, target:per, sec:BOSS_SEC, state:'wait', p, createdAt:Date.now(), round:(r.round||1)+1, hist, ak:P.ak, dk:P.dk};
+  const room={code:r.code, host:r.host||TEACHER_ID, t, bossName:bossLookOf(t).n, grade:g, per, target:per, sec:BOSS_SEC, state:'wait', p, createdAt:Date.now(), round:(r.round||1)+1, hist};
   Object.assign(BOSS,{tN:{},tK:{},log:[],atkFor:null,atkRes:'',tAtk:'',tBeam:'',tSeen:null,nx:null});
   BOSS.room=room;
   if(!(await dbSet('bosses/'+r.code,room))) toast('서버에 저장하지 못했어요 — 인터넷 연결을 확인해 주세요');
