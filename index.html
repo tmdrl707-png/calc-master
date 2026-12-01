@@ -828,6 +828,9 @@ kbd{border:1px solid var(--line);border-bottom-width:2px}
 .eq .cond{flex-basis:100%;font-size:19px;font-weight:600;color:var(--dim);letter-spacing:0;margin-bottom:-2px;word-break:keep-all}
 .eq.small .cond{font-size:14px;text-align:left}
 .eq sup{align-self:flex-start}
+.abox.sq,.scr .abox.sq{border:3.5px solid var(--blue);border-radius:10px;background:#fff;color:var(--blue);min-width:1.35em;height:1.35em;padding:0 .14em;margin:0 .06em;box-shadow:inset 0 0 0 2px #eef2fe}
+.abox.sq.ok,.scr .abox.sq.ok{border:3.5px solid var(--o);background:#ecfdf3;color:var(--o)}
+.abox.sq.no,.scr .abox.sq.no{border:3.5px solid var(--x);background:#fff1f2;color:var(--x)}
 .eq sup .abox.esup{font-size:1.25em;min-width:1.15em;height:1.25em;padding:0 .12em;border:2px solid var(--blue);border-radius:7px;margin-left:1px;line-height:1}
 .eq sup .abox.esup.ok{border:2px solid var(--o);color:var(--o)}
 .eq sup .abox.esup.no{border:2px solid var(--x);color:var(--x)}
@@ -1898,6 +1901,11 @@ body.fsxon{overflow:hidden}
 .tbpool .pc{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:700;color:var(--dim)}
 .tbpool .pa .pc.on{background:#0284c7;border-color:#0284c7;color:#fff}.tbpool .pd .pc.on{background:#e11d48;border-color:#e11d48;color:#fff}
 .tbpool .pex{font-size:12px;color:var(--dim)}
+/* 보기 전용 선생님 모드 — 바꾸는 단추는 숨겨요 */
+body.tro #s-teach .admin,body.tro #s-teach #tTestBtn,body.tro #s-teach #tDmTog,body.tro #s-teach [data-chat],body.tro #s-teach [data-mir],
+body.tro #s-teach #tBulkBtn,body.tro #s-teach #tBulkCoin,body.tro #s-teach .tfreeze .tfr,body.tro #s-teach .thead .btn.primary,
+body.tro #s-teach .btn.danger,body.tro #s-teach [data-reset],body.tro #s-teach [data-del],body.tro #s-teach [data-tgset]{display:none!important}
+.trohint{font-size:12.5px;font-weight:800;color:#7a4cf0;background:#f4f0ff;border:1px solid #e0d6ff;border-radius:12px;padding:7px 12px;margin-top:8px}
 /* 12.01 대전·보스전 화면 — 맨 위에 늘 보이는 나가기 (아래 단추와 같은 일을 해요) */
 .scrtop{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:40;width:100%;max-width:760px;margin:0 auto 8px;display:flex;pointer-events:none}
 .scrtop .btn{pointer-events:auto;padding:7px 13px;font-size:13.5px;border-radius:99px;box-shadow:var(--sh1);background:#fff}
@@ -2210,6 +2218,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
         <span class="btt"><b>친구와 대전</b></span></button>
       <button class="btbar bossbtn" onclick="openBossJoin()"><span class="bti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 4 6v6c0 5 3.4 9.2 8 10.5 4.6-1.3 8-5.5 8-10.5V6l-8-3.5z" fill="currentColor" opacity=".2"/><path d="M12 3.6 5.2 6.6V12c0 4.3 2.9 7.9 6.8 9.1 3.9-1.2 6.8-4.8 6.8-9.1V6.6L12 3.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12.2 11.2 14.4 15.5 9.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span class="btt"><b>보스전</b></span></button></div>
+  <div style="text-align:center;margin-top:16px"><button class="btn" id="troBtn" style="display:none" onclick="enterTeacherRO()">🧪 선생님 모드 보기 (시험용 · 보기 전용)</button></div>
   <div class="homebar">
     <button class="link" onclick="logout()">다른 학번으로 들어가기</button>
   </div>
@@ -2591,7 +2600,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.01 15:40';
+const APP_VER='12.01 19:10';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -2713,12 +2722,14 @@ async function dbGetStrict(path){
   }catch(e){ console.warn('엄격 읽기 실패',path,e); return {ok:false, val:null}; }
 }
 async function dbSet(path,val){
+  if(typeof roBlock==='function'&&roBlock(path)) return false;
   try{ const db=await fbInit(); if(db){ await db.ref(ROOT+'/'+path).set(val);
       lset(path,val); return true; } }
   catch(e){ console.warn('쓰기 실패',path,e); }
   lset(path,val); return false;
 }
 async function dbUpdate(path,obj){
+  if(typeof roBlock==='function'&&roBlock(path)) return false;
   try{ const db=await fbInit(); if(db){ await db.ref(ROOT+'/'+path).update(obj);
       lupdate(path,obj); return true; } }
   catch(e){ console.warn('갱신 실패',path,e); }
@@ -2784,6 +2795,7 @@ const serverNow=()=>Date.now()+SRV_OFF;
 
 /* 여러 학생이 동시에 고치는 값(학급 모금)은 트랜잭션으로 — 서로 덮어쓰지 않게 */
 async function dbTx(path,fn){
+  if(typeof roBlock==='function'&&roBlock(path)) return {ok:false,val:undefined,err:'보기 전용'};
   let db0=null;
   try{ const db=await fbInit(); db0=db;
     if(db){ const r=await db.ref(ROOT+'/'+path).transaction(cur=>fn(cur),undefined,false);   /* false : 서버가 확정하기 전에는 내 화면에 미리 보이지 않게 */
@@ -6407,7 +6419,7 @@ function variantOf(f){
 /* ═══ 식 그리기 ═══ */
 function eqHTML(f,typed,state){
   if(f&&f.pick&&typed!=null&&typed!=='') typed=f.pick[+typed-1]||typed;   /* 보기 문항은 고른 말로 */
-  const box=`<span class="abox${state?' '+state:''}">${typed!=null&&typed!==''?esc(String(typed).replace(/^-/,'−')):'&nbsp;'}</span>`;
+  const box=`<span class="abox${f&&f.t==='boxq'?' sq':''}${state?' '+state:''}">${typed!=null&&typed!==''?esc(String(typed).replace(/^-/,'−')):'&nbsp;'}</span>`;
   /* '?' 가 섞인 글자 조각 — '?π' · '−√?' · '?√3' 처럼 빈칸 앞뒤에 글자가 붙은 것 */
   const fill=x=>{ x=String(x);
     if(!x.includes('?')) return `<span class="num">${x}</span>`;
@@ -13605,13 +13617,28 @@ let isTeacher=false, tTab='rank', tTopic='gugu', tOpen=null, tUsers={}, tClass='
 
 /* 선생님 모드도 새로고침해도 유지 — 이 기기에 비밀번호 확인 값과 보던 탭만 저장해요 (나가기를 누르면 지워요) */
 const tSave=()=>{ if(isTeacher&&tPwH4) LS.set(MEKEY,{teacher:1,ph:tPwH4,tab:tTab}); };
+/* 12.01 시험용 계정의 '보기 전용' 선생님 모드 — 누가 가입했는지·지금 접속 중인지·기록을 살펴보기만 해요 */
+let T_RO=false, T_RO_ME=null;
+const T_RO_TABS=['live','rank','cls','fact','stu'];
+function enterTeacherRO(){
+  if(!ME||!isTestSid(ME.sid)||ME.sid===TEACHER_ID) return;
+  T_RO=true; T_RO_ME=ME; document.body.classList.add('tro');
+  enterTeacher('live');
+}
+/* 보기 전용일 때는 서버에 쓰는 일을 막아요 (내 시험용 계정 자리와 접속 표시만 허용) */
+function roBlock(path){ if(!T_RO) return false; const sid=T_RO_ME&&T_RO_ME.sid; const P=String(path||'');
+  if(sid&&(P==='users/'+sid||P.startsWith('users/'+sid+'/')||P==='live/'+sid||P.startsWith('live/'+sid+'/'))) return false;
+  console.warn('보기 전용 — 쓰지 않음',P); return true; }
 async function enterTeacher(tab){
   isTeacher=true; ME=null; G=null;
   if(typeof stopFreezeWatch==='function') stopFreezeWatch();
   tTab=(typeof tab==='string'&&tab)||'rank'; tOpen=null; tSave();
   show('s-teach'); await loadTeacher(); tLiveWatch();
 }
-function leaveTeacher(){ isTeacher=false; LS.del(MEKEY); if(typeof tLiveStop==='function') tLiveStop();
+function leaveTeacher(){
+  if(T_RO){ isTeacher=false; T_RO=false; document.body.classList.remove('tro'); if(typeof tLiveStop==='function') tLiveStop();
+    ME=T_RO_ME; T_RO_ME=null; openSchool(); return; }
+  isTeacher=false; LS.del(MEKEY); if(typeof tLiveStop==='function') tLiveStop();
   if(typeof bossStopWatch==='function') bossStopWatch();
   el('gLogin').style.display=''; el('gNew').style.display='none';
   el('inSid').value=''; el('inPw').value=''; gateErr('gErr',''); show('s-gate'); }
@@ -13652,8 +13679,9 @@ function paintTeacher(){
   /* 보는 것(기록)과 바꾸는 것(설정)을 두 줄로 나눠요 */
   const seg=(lab,arr)=>`<div class="tseg"><span class="tlab">${lab}</span><div class="segs">${arr.map(([k,n])=>
     `<button class="sg${tTab===k?' on':''}" data-k="${k}">${n}</button>`).join('')}</div></div>`;
+  if(T_RO&&!T_RO_TABS.includes(tTab)) tTab='live';
   el('tTabs').innerHTML=seg('기록',[['live','지금 접속'],['rank','랭킹'],['cls','학급 대항'],['fact','정답률'],['stu','학생 정보']])
-    +seg('수업 · 설정',[['coop','협동 목표'],['boss','반 보스전'],['grade','등급 기준'],['tl','모드 잠금']]);
+    +(T_RO?'<div class="trohint">🧪 시험용 계정 — 보기 전용이에요. 코인·비밀번호·설정은 바꿀 수 없어요.</div>':seg('수업 · 설정',[['coop','협동 목표'],['boss','반 보스전'],['grade','등급 기준'],['tl','모드 잠금']]));
   el('tTabs').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ if(b.dataset.k!=='boss'&&typeof bossFsOff==='function') bossFsOff(); tTab=b.dataset.k; tOpen=null; tSave(); paintTeacher(); });
   const showT=!(tTab==='live'||tTab==='tl'||tTab==='cls'||tTab==='coop'||tTab==='boss'||tTab==='grade'||(tTab==='rank'&&!RKK[tRk].topic)), showC=!(tTab==='tl'||tTab==='cls'||tTab==='coop'||tTab==='boss'||tTab==='grade');
   el('tTopicBar').style.display=showT?'':'none';
@@ -15948,6 +15976,7 @@ function topicShut(t){ toast('아직 잠겨 있어요 — 선생님이 열어 �
 const LOCKI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
 /* ═══════════════════ 학교 고르기 ═══════════════════ */
 function openSchool(){
+  { const b=el('troBtn'); if(b) b.style.display=ME&&!ME.guest&&isTestSid(ME.sid)&&ME.sid!==TEACHER_ID?'':'none'; }
   if(!ME) return;
   if(ME.guest){ guestLeave(); return; }
   stopTimer(); G=null;
@@ -16614,12 +16643,13 @@ function paintTLive(){
     ${onF.map(s=>row(s,true)).join('')||'<div class="cempty">지금 접속한 학생이 없어요</div>'}
     <div class="btlab" style="margin-top:16px">📅 나머지 학생 — 최근에 들어온 순 <small>· 오늘 들어온 학생 ${nToday}명</small></div>
     ${today.map(s=>row(s,false)).join('')||'<div class="cempty">학생이 없어요</div>'}
-    <div class="btlab" style="margin-top:16px">👥 학생끼리 대화 <button class="btn sm" id="tDmTog">${TDM.off?'꺼져 있어요 · 켜기':'켜져 있어요 · 끄기'}</button></div>
+    ${T_RO?'':`    <div class="btlab" style="margin-top:16px">👥 학생끼리 대화 <button class="btn sm" id="tDmTog">\${TDM.off?'꺼져 있어요 · 켜기':'켜져 있어요 · 끄기'}</button></div>
     <div class="btkhelp">학생들은 '👥 친구'에서 접속한 친구에게 말을 걸고 대전을 신청할 수 있어요. 험한 말은 ○○ 로 가려지고, 아래에서 최근 대화를 볼 수 있어요.</div>
     <div id="tDmLog" class="dmlogs"></div>
+`}
     ${FB_READY?'':'<div class="btkhelp">Firebase 가 연결되지 않아 이 기기 안에서만 보여요.</div>'}</div>`;
-  tDmWatch(); paintTDmLog();
-  el('tDmTog').onclick=async()=>{ await dbSet('config/dmOff',TDM.off?null:true); toast(TDM.off?'학생끼리 대화를 켰어요':'학생끼리 대화를 껐어요'); };
+  if(!T_RO){ tDmWatch(); paintTDmLog(); }
+  if(el('tDmTog')) el('tDmTog').onclick=async()=>{ await dbSet('config/dmOff',TDM.off?null:true); toast(TDM.off?'학생끼리 대화를 켰어요':'학생끼리 대화를 껐어요'); };
   box.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>tOpenChat(b.dataset.chat));
   box.querySelectorAll('[data-mir]').forEach(b=>b.onclick=()=>tOpenMirror(b.dataset.mir));
 }
