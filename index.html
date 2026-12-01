@@ -1859,6 +1859,72 @@ body.bsdef .qlab{color:#e11d48;font-weight:900}
   #tBody:fullscreen .raid-next{display:flex}
 }
 .raid-next.top{margin:0 0 10px;border-style:solid;border-color:#a5b4fc;background:#eef2ff}
+/* 12.01 전체 화면 중계 — 위가 잘리지 않게 위에서부터 쌓고, 사람이 많으면 크기를 줄여 한 화면에 (남은 시간이 늘 보이게) */
+#tBody:fullscreen{justify-content:flex-start;padding:1.2vh 1.4vw;overflow:hidden}
+#tBody:fullscreen .bs-board{margin:0;padding:0}
+#tBody:fullscreen .raid{box-sizing:border-box;min-height:calc(100vh - 2.4vh - 4px);justify-content:flex-start;gap:.6vh;padding:1.4vh 2vw}
+#tBody:fullscreen .raid-top{font-size:2.2vh;gap:.5vh 2.4vw}
+#tBody:fullscreen .raid-top b{font-size:3vh}
+#tBody:fullscreen .raid-t{background:rgba(0,0,0,.35);border:2px solid rgba(255,212,59,.6);border-radius:99px;padding:.3vh 1.6vw}
+#tBody:fullscreen .raid-t b{font-size:5.2vh;line-height:1.05}
+#tBody:fullscreen .raid.play .raid-t.low{border-color:#ff3d5a;animation:bsBlink .8s infinite}
+#tBody:fullscreen .bsav.huge{width:calc(min(30vh,36vw)*var(--bz,1));height:calc(min(30vh,36vw)*var(--bz,1));margin:0 auto}
+#tBody:fullscreen .raid-boss{margin-top:0}
+#tBody:fullscreen .raid-boss h3{font-size:calc(3.6vh*var(--bz,1));margin:.2vh 0 .4vh}
+#tBody:fullscreen .raid-boss .bshp-big{margin:.4vh auto}
+#tBody:fullscreen .raid-ground{margin:.8vh -2vw}
+#tBody:fullscreen .raid-party{gap:calc(.8vh*var(--rz,1)) calc(1vw*var(--rz,1));align-content:flex-start}
+#tBody:fullscreen .rp{width:calc(min(130px,11vw)*var(--rz,1))}
+#tBody:fullscreen .rp-av{width:calc(min(90px,8vw)*var(--rz,1));height:calc(min(90px,8vw)*var(--rz,1))}
+#tBody:fullscreen .rp b{font-size:calc(1.6vh*max(var(--rz,1),.75))}
+#tBody:fullscreen .rp em{font-size:calc(1.6vh*max(var(--rz,1),.75))}
+#tBody:fullscreen .raid-log{margin-top:.4vh}
+#tBody:fullscreen > .bs-board > div:not(.raid):not(.raid-next){position:fixed;right:1vw;bottom:1vh;margin:0!important;z-index:20;opacity:.4;transition:opacity .2s}
+#tBody:fullscreen > .bs-board > div:not(.raid):not(.raid-next):hover,#tBody:fullscreen > .bs-board > div:has(#tbStart){opacity:1}
+#tBody:fullscreen > .bs-board > div:has(#tbStart){left:0;right:0;bottom:3vh;justify-content:center}
+#tBody:fullscreen #tbStart{font-size:2.6vh;padding:1.4vh 3vw}
+/* 시작 카운트다운 */
+.bscd{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;
+  background:radial-gradient(circle,rgba(20,8,60,.55),rgba(10,4,30,.82));color:#fff}
+.bscd b{font-size:min(38vw,34vh);font-weight:900;line-height:1;text-shadow:0 0 30px #a855f7,0 6px 0 #4c1d95;animation:bsCd 1s ease-out}
+.bscd b.go{font-size:min(20vw,20vh);color:#ffd43b;text-shadow:0 0 30px #ff9f43,0 6px 0 #7c2d12}
+.bscd small{font-size:min(5vw,3.4vh);font-weight:800;opacity:.9;margin-top:1vh}
+@keyframes bsCd{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.8);opacity:.2}}
+/* 공격 세기 — 빠를수록 크고 화려하게 */
+.bsshot.mid{width:26px;height:26px;background:radial-gradient(circle,#fff 0,#7dd3fc 45%,#2563eb 75%,transparent 76%)!important;box-shadow:0 0 14px #38bdf8}
+.bsshot.weak{width:16px;height:16px;opacity:.8}
+.bsdmg.mid{color:#38bdf8;font-size:18px}
+/* 보스의 공격 연출 (학생 화면) */
+.bsclaw{position:fixed;inset:0;z-index:9996;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.bsclaw i{position:absolute;width:12px;height:70vh;border-radius:99px;background:linear-gradient(180deg,transparent,#ff3d5a 30%,#fff 50%,#ff3d5a 70%,transparent);
+  box-shadow:0 0 22px #ff3d5a;transform:rotate(28deg) scaleY(0);animation:bsClaw .55s ease-out forwards}
+.bsclaw i:nth-child(2){margin-left:70px;animation-delay:.06s}.bsclaw i:nth-child(3){margin-left:-70px;animation-delay:.12s}
+@keyframes bsClaw{0%{transform:rotate(28deg) scaleY(0);opacity:1}50%{transform:rotate(28deg) scaleY(1);opacity:1}100%{transform:rotate(28deg) scaleY(1);opacity:0}}
+.bswarn{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:9998;pointer-events:none;background:#e11d48;color:#fff;font-weight:900;
+  font-size:clamp(18px,5vw,30px);padding:10px 22px;border-radius:16px;box-shadow:0 8px 30px rgba(225,29,72,.6);white-space:nowrap;animation:bsWarn 1.4s ease-out forwards}
+@keyframes bsWarn{0%{transform:translateX(-50%) scale(.3);opacity:0}15%{transform:translateX(-50%) scale(1.15);opacity:1}25%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-20px)}}
+body.bsquake #s-play,.raid.bsquake{animation:bsQuake .5s linear}
+@keyframes bsQuake{0%,100%{transform:none}15%{transform:translate(-8px,4px)}30%{transform:translate(7px,-5px)}45%{transform:translate(-6px,-3px)}60%{transform:translate(5px,5px)}75%{transform:translate(-3px,2px)}}
+.bs-hud .bsav.cast{filter:drop-shadow(0 0 10px #ff3d5a)}
+.bsnote{position:absolute;left:50%;transform:translateX(-50%);top:100%;margin-top:4px;font-size:12px;font-weight:900;color:#e11d48;background:#fff1f2;border:1px solid #fecdd3;
+  border-radius:99px;padding:2px 10px;white-space:nowrap;z-index:5;animation:bsWarn 2s ease-out forwards}
+/* 결과 — 내 기여 */
+.bsmy{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 14px;box-shadow:var(--sh1)}
+.bsmy h4{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bsmy h4 em{font-style:normal;font-size:12.5px;font-weight:800;color:#fff;background:var(--blue);border-radius:99px;padding:2px 10px}
+.bsmy-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:480px){.bsmy-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bsmy-g div{background:var(--paper);border-radius:12px;padding:9px 6px;text-align:center}
+.bsmy-g b{display:block;font-size:21px;font-weight:900;color:var(--ink)}
+.bsmy-g small{font-size:12px;color:var(--dim);font-weight:700}
+.bsmy-bar{height:12px;border-radius:99px;background:var(--paper);overflow:hidden;margin:12px 0 4px}
+.bsmy-bar i{display:block;height:100%;background:linear-gradient(90deg,#6366f1,#ec4899);border-radius:99px}
+.bsmy-cap{font-size:12.5px;color:var(--dim);font-weight:700;text-align:center}
+.bsmy-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.bsmy-tags span{font-size:12.5px;font-weight:800;border-radius:99px;padding:3px 10px;background:#eef2ff;color:#4338ca}
+.bs-mem.me{outline:2px solid var(--blue);border-radius:14px}
+/* 시험용 계정의 보스전 방 */
+#s-bhost .rank{padding:14px}
 @media(max-width:520px){
   .tfreeze .tfl b,.tfreeze .tfl small{word-break:keep-all;overflow-wrap:anywhere}
   .tfreeze .tfr{width:100%}
@@ -2247,6 +2313,14 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <section id="s-boss" class="screen">
   <div class="battle" id="bsBody"></div>
 </section>
+<!-- 시험용 계정이 여는 보스전 방 (선생님 화면의 보스전 판을 그대로 빌려 써요) -->
+<section id="s-bhost" class="screen">
+  <div class="rank">
+    <div class="thead"><h2>🛡 보스전 방 (시험용)</h2><button class="btn" onclick="bossHostLeave()">나가기</button></div>
+    <div class="sub">시험용 계정으로 방을 열어요. 다른 기기에서 방 번호로 들어오면 함께 테스트할 수 있어요.</div>
+    <div id="bhSlot"></div>
+  </div>
+</section>
 
 <!-- ═══════════ 마이페이지 ═══════════ -->
 <section id="s-mine" class="screen">
@@ -2475,6 +2549,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
     <input id="bsCodeIn" class="nkin" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="예) 1234" onkeydown="if(event.key==='Enter') joinBossByInput()">
     <div class="err" id="bsJoinErr" style="margin-top:6px;text-align:center"></div>
     <div class="row"><button class="btn" onclick="close_('ovBossJoin')">닫기</button><button class="btn primary" onclick="joinBossByInput()">들어가기</button></div>
+    <button class="btn" id="bsHostBtn" style="display:none;width:100%;margin-top:10px" onclick="bossHostOpen()">🧪 시험용 — 보스전 방 만들기</button>
   </div>
 </div>
 
@@ -2494,7 +2569,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.01 10:20';
+const APP_VER='12.01 11:30';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -16284,7 +16359,7 @@ const SND=(()=>{
     const on=id=>{ const e=document.getElementById(id); return e&&e.classList.contains('on'); };
     if(on('s-play')&&typeof G!=='undefined'&&G&&!G.over){ return G.mode==='boss'?'boss':G.mode==='battle'?'battle':G.mode==='real'?'real':'study'; }
     if(on('s-boss')) return typeof BOSS!=='undefined'&&BOSS.code&&!(BOSS.room&&/win|lose|end/.test(BOSS.room.state||''))?'bossLobby':'';
-    if(on('s-clear')||on('s-end')||on('s-gate')||on('s-teach')) return '';
+    if(on('s-clear')||on('s-end')||on('s-gate')||on('s-teach')||on('s-bhost')) return '';
     if(on('s-battle')) return typeof BT!=='undefined'&&BT.view==='result'?'':'home';
     return 'home';
   }
@@ -16312,7 +16387,20 @@ const SND=(()=>{
       noise(sfxG,t,big?.35:.18,{f:big?700:1500,v:big?.4:.25,ft:'lowpass'}); kick(sfxG,t,big?1:.7);
       tone(sfxG,big?43:50,t,big?.4:.2,{type:'sawtooth',v:.22,slide:-12,lp:1800});
       if(big) [84,89,96].forEach((m,i)=>tone(sfxG,m,t+.05+i*.05,.12,{type:'square',v:.12})); },
-    shoot(){ if(!ok()) return; tone(sfxG,72,T(),.25,{type:'sawtooth',v:.12,slide:19,lp:4000}); },
+    /* 공격 — 빠를수록(tier 3) 크고 화려하게, 같은 단계 안에서도 몇 가지 소리가 번갈아 나요 */
+    shoot(dm,lab,tier){ if(!ok()) return; const t=T(); tier=tier||(lab||dm>=6?3:dm>=4?2:1);
+      const c=Math.min(6,(typeof G!=='undefined'&&G&&G.combo)||0), v=Math.floor(Math.random()*3);
+      if(tier===3){
+        if(v===0){ tone(sfxG,84+c,t,.18,{type:'sawtooth',v:.14,slide:12,lp:6000}); [88,93,100].forEach((m,i)=>tone(sfxG,m+c,t+.04+i*.04,.12,{type:'square',v:.1})); }
+        else if(v===1){ noise(sfxG,t,.25,{f:3000,v:.22,ft:'bandpass'}); tone(sfxG,60+c,t,.3,{type:'square',v:.16,slide:24,lp:5000}); tone(sfxG,96,t+.12,.2,{type:'triangle',v:.12}); }
+        else { [72,79,84,91].forEach((m,i)=>tone(sfxG,m+c,t+i*.03,.16,{type:'sawtooth',v:.1,lp:5000})); noise(sfxG,t+.08,.2,{f:7000,v:.15}); }
+        kick(sfxG,t,.5); }
+      else if(tier===2){
+        if(v===0) tone(sfxG,76+c,t,.2,{type:'square',v:.12,slide:12,lp:4500});
+        else if(v===1){ tone(sfxG,79+c,t,.08,{type:'square',v:.12}); tone(sfxG,86+c,t+.06,.14,{type:'square',v:.11}); }
+        else tone(sfxG,70+c,t,.22,{type:'triangle',v:.16,slide:17}); }
+      else { tone(sfxG,v===0?67:v===1?64:69,t,.18,{type:'triangle',v:.12,slide:7,lp:2500}); } },
+    growl(){ if(!ok()) return; const t=T(); tone(sfxG,40,t,.5,{type:'sawtooth',v:.18,slide:-3,lp:500,a:.04}); noise(sfxG,t,.4,{f:300,v:.12,ft:'lowpass'}); },
     roar(){ if(!ok()) return; const t=T(); tone(sfxG,38,t,.9,{type:'sawtooth',v:.35,slide:-5,lp:600,a:.05}); tone(sfxG,39,t,.9,{type:'sawtooth',v:.25,det:30,lp:500,a:.05});
       noise(sfxG,t,.8,{f:400,v:.25,ft:'lowpass'}); [86,81,86,81].forEach((m,i)=>tone(sfxG,m,t+.2+i*.18,.15,{type:'square',v:.12})); },
     hurt(){ if(!ok()) return; const t=T(); noise(sfxG,t,.4,{f:900,v:.35,ft:'lowpass'}); tone(sfxG,45,t,.5,{type:'square',v:.2,slide:-12,lp:1200}); kick(sfxG,t,1); },
@@ -18816,12 +18904,13 @@ const BOSS_LOOK={
 const bossLookOf=t=>BOSS_LOOK[t]||{n:`${topicOf(t).n} 마왕`,s:'times',c:'night',i:['hDemon','fBoss','bkDragon','nArmor','fxAura']};
 const bossAv=(t,opt)=>avatarSVG({s:bossLookOf(t).s,c:bossLookOf(t).c,items:bossLookOf(t).i},opt||{});
 /* 보스가 맞는 연출 — 데미지 숫자가 떠오르고 보스가 흔들려요 (n: 깎인 HP, who: 'me' 내 공격 · 'team' 친구들) */
-function bossHitFx(box,n,who,lab){
+function bossHitFx(box,n,who,lab,tier){
   if(!box||!(n>0)) return;
   box.classList.remove('hit'); void box.offsetWidth; box.classList.add('hit');
   const d=document.createElement('span'); d.className='bsdmg'+(who==='me'?' me':'');
   d.textContent=who==='me'?(lab?`${lab} −${n}`:`−${n}`):`−${n} 친구들 공격!`;
-  if(lab) d.classList.add('crit');
+  if(lab) d.classList.add('crit'); else if(tier===2) d.classList.add('mid');
+  if(who==='me'&&tier===3) bossQuake();
   d.style.left=(30+Math.random()*40)+'%'; box.appendChild(d); setTimeout(()=>d.remove(),1000);
 }
 /* 내 공격 — 문제 카드에서 보스 쪽으로 빛 구슬이 날아가요 */
@@ -18837,15 +18926,18 @@ function raidAttack(m,d){
   const nm=(m.nk||m.sid||'').toString().slice(0,8); BOSS.log=(BOSS.log||[]).concat(`${esc(nm)} 공격! −${d}${d>=6?' 💥':''}`).slice(-6);
   const lg=el('tbLog'); if(lg) lg.innerHTML=BOSS.log.slice(-3).map(x=>`<span>${x}</span>`).join('');
 }
-function bossShoot(dm,lab){
+const BOSS_LAB3=['⚡ 번개 일격!','💥 치명타!','🔥 불꽃 강타!','🌟 필살기!'], BOSS_LAB2=['빠른 공격!','콤보 공격!','날카롭게!'];
+function bossShoot(dm,lab,tier){
+  tier=tier||(lab||dm>=6?3:dm>=4?2:1);
   const from=el('card'), to=document.querySelector('#bsHud .bsav'); if(!from||!to) return;
+  if(!lab&&tier===3) lab=BOSS_LAB3[Math.floor(Math.random()*BOSS_LAB3.length)];
   const a=from.getBoundingClientRect(), b=to.getBoundingClientRect();
   const o=document.createElement('div'); o.className='bsshot';
   o.style.left=(a.left+a.width/2-11)+'px'; o.style.top=(a.top+a.height*.35-11)+'px';
   document.body.appendChild(o);
   requestAnimationFrame(()=>{ o.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height/2-(a.top+a.height*.35)}px) scale(.6)`; o.style.opacity='.95'; });
-  if(dm>=6||lab) o.classList.add('crit');
-  setTimeout(()=>{ o.remove(); bossHitFx(to,dm||1,'me',lab||(dm>=6?'치명타!':'')); },300);
+  o.classList.add(tier===3?'crit':tier===2?'mid':'weak');
+  setTimeout(()=>{ o.remove(); bossHitFx(to,dm||1,'me',lab||'',tier); },tier===3?240:tier===2?300:380);
 }
 
 let BOSS_INV=(()=>{ try{ const q=new URLSearchParams(location.search), v=(q.get('boss')||'').replace(/\D/g,'').slice(0,4);
@@ -18859,7 +18951,8 @@ const BOSS_GR={
   S  :{ci:2, st:.1,  cap:.45, gain:.15, def:.7,  aw:13, gap:30, win:135, fail:42, desc:'보통 · 반격이 조금 더 잦아요'},
   SS :{ci:1, st:.2,  cap:.55, gain:.18, def:.85, aw:11, gap:26, win:180, fail:54, desc:'도전 · 방어 문제가 어렵고 시간이 짧아요'},
   SSS:{ci:0, st:.3,  cap:.65, gain:.2,  def:1,   aw:10, gap:22, win:240, fail:66, desc:'최고 난이도 · 가장 어려운 방어 문제를 10초 안에!'}};
-const BOSS_ATK_AT=30;   /* 남은 시간이 이 초 이하일 때부터 보스가 반격 */
+const BOSS_ATK_AT=30;
+const BOSS_CD=3200;   /* 시작 카운트다운 (ms) */   /* 남은 시간이 이 초 이하일 때부터 보스가 반격 */
 /* 보스 HP 비율에 따른 분노 — gap: 반격과 반격 사이 쉬는 초(등급 기준 30초 분), k: 노리는 인원 비율 */
 const bossRage=ratio=>ratio>.6?{gap:6,k:.3}:ratio>.3?{gap:4,k:.45}:ratio>.15?{gap:2,k:.65}:{gap:.5,k:.9};
 const BOSS_HPX=4, BOSS_HURT=1e13;   /* 1문제 평균 대미지 4 · 부상은 끝까지(사실상 영구) */
@@ -18904,26 +18997,45 @@ async function attachBossHost(code){
   BOSS.code=code; BOSS.room=room; BOSS.host=true; BOSS.tSeen=null; BOSS.tN={}; BOSS.tK={}; BOSS.log=[]; BOSS.atkFor=null; BOSS.atkRes=''; BOSS.tAtk=''; BOSS.hpPhase=0;
   bossStopWatch();
   BOSS.off=await dbOn('bosses/'+code,r=>{
-    if(!r){ BOSS.code=''; BOSS.room=null; bossStopWatch(); if(isTeacher&&tTab==='boss') paintTBoss(); return; }
+    if(!r){ BOSS.code=''; BOSS.room=null; bossStopWatch(); if(bossHostOn()) paintTBoss(); return; }
     BOSS.room=r;
     if(r.state==='play'){
       const sum=bossSum(r);
       if(sum>=r.target) dbUpdate('bosses/'+code,{state:'win',endedAt:serverNow()});
       else if(bossAllDown(r)) dbUpdate('bosses/'+code,{state:'fail',why:'down',endedAt:serverNow()});
     }
-    if(isTeacher&&tTab==='boss') paintTBossLive(el('tBody'));
+    if(bossHostOn()) paintTBossLive(el('tBody'));
   });
   BOSS.tId=setInterval(()=>{
     if(!BOSS.host||!BOSS.room||BOSS.room.state!=='play') return;
-    const left=Math.max(0,(BOSS.room.endAt-serverNow())/1000);
-    const clk=el('tbClock'); if(clk) clk.textContent=clock(left);
+    const left=Math.min(BOSS.room.sec,Math.max(0,(BOSS.room.endAt-serverNow())/1000));
+    const clk=el('tbClock'); if(clk){ clk.textContent=clock(left); const rt=clk.closest('.raid-t'); if(rt) rt.classList.toggle('low',left<=20); }
     if(left<=0) dbUpdate('bosses/'+BOSS.code,{state:'fail',endedAt:serverNow()});
-    else bossAtkTick(BOSS.room);
+    else if(serverNow()>=(+BOSS.room.startedAt||0)) bossAtkTick(BOSS.room);
   },250);
   paintTBossLive(el('tBody'));
   toast(`방 ${code}에 다시 연결했어요`);
 }
+/* 보스전 판이 지금 보이는지 — 선생님 보스전 탭 또는 시험용 계정의 방 화면 */
+function bossHostOn(){ return (isTeacher&&tTab==='boss')||!!(el('s-bhost')&&el('s-bhost').classList.contains('on')); }
+let BH_HOME=null;
+function bossHostOpen(){
+  if(!ME||!isTestSid(ME.sid)) return;
+  close_('ovBossJoin'); stopTimer(); G=null;
+  const tb=el('tBody'); if(!BH_HOME) BH_HOME={par:tb.parentNode,next:tb.nextSibling};
+  el('bhSlot').appendChild(tb); tb.innerHTML='';
+  show('s-bhost'); paintTBoss();
+}
+function bossHostBack(){ const tb=el('tBody'); if(BH_HOME&&tb.parentNode!==BH_HOME.par){ BH_HOME.par.insertBefore(tb,BH_HOME.next); tb.innerHTML=''; } }
+async function bossHostLeave(){
+  const r=BOSS.room;
+  if(BOSS.host&&r){ if(r.state==='play'&&!confirm('진행 중인 보스전 방을 닫고 나갈까요?')) return;
+    const c=r.code; bossStopWatch(); BOSS.code=''; BOSS.room=null; BOSS.host=false; await dbSet('bosses/'+c,null); }
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  bossHostBack(); openSchool();
+}
 function paintTBoss(){
+  if(isTeacher) bossHostBack();
   const box=el('tBody'); if(!box) return;
   if(BOSS.code&&BOSS.room){ paintTBossLive(box); return; }
   const topics=SCHOOLS.flatMap(s=>s.topics);
@@ -18964,31 +19076,31 @@ async function hostBossRoom(grade){
   let code='';
   for(let i=0;i<8;i++){ const c=String(1000+Math.floor(Math.random()*9000)), ex=await dbGet('bosses/'+c,null); if(!ex||ex.state==='win'||ex.state==='fail'){ code=c; break; } }
   if(!code) return toast('방 번호를 만들지 못했어요 — 다시 눌러 주세요');
-  const room={code, host:TEACHER_ID, t, bossName, grade, per, target, sec, state:'wait', p:{}, createdAt:Date.now()};
+  const room={code, host:isTeacher?TEACHER_ID:ME.sid, t, bossName, grade, per, target, sec, state:'wait', p:{}, createdAt:Date.now()};
   if(!(await dbSet('bosses/'+code,room))) toast('서버에 방을 저장하지 못했어요 — 이 기기에서만 보여요. 인터넷 연결이나 Firebase 규칙(bosses)을 확인해 주세요');
   BOSS.code=code; BOSS.room=room; BOSS.host=true; BOSS.tSeen=null; BOSS.tN={}; BOSS.tK={}; BOSS.log=[]; BOSS.atkFor=null; BOSS.atkRes=''; BOSS.tAtk='';
   bossStopWatch();
   BOSS.off=await dbOn('bosses/'+code,r=>{
-    if(!r){ BOSS.code=''; BOSS.room=null; bossStopWatch(); if(isTeacher&&tTab==='boss') paintTBoss(); return; }
+    if(!r){ BOSS.code=''; BOSS.room=null; bossStopWatch(); if(bossHostOn()) paintTBoss(); return; }
     BOSS.room=r;
     if(r.state==='play'){
       const sum=bossSum(r);
       if(sum>=r.target) dbUpdate('bosses/'+code,{state:'win',endedAt:serverNow()});
       else if(bossAllDown(r)) dbUpdate('bosses/'+code,{state:'fail',why:'down',endedAt:serverNow()});
     }
-    if(isTeacher&&tTab==='boss') paintTBossLive(el('tBody'));
+    if(bossHostOn()) paintTBossLive(el('tBody'));
   });
   BOSS.tId=setInterval(()=>{
     if(!BOSS.host||!BOSS.room||BOSS.room.state!=='play') return;
-    const left=Math.max(0,(BOSS.room.endAt-serverNow())/1000);
-    const clk=el('tbClock'); if(clk) clk.textContent=clock(left);
+    const left=Math.min(BOSS.room.sec,Math.max(0,(BOSS.room.endAt-serverNow())/1000));
+    const clk=el('tbClock'); if(clk){ clk.textContent=clock(left); const rt=clk.closest('.raid-t'); if(rt) rt.classList.toggle('low',left<=20); }
     if(left<=0) dbUpdate('bosses/'+BOSS.code,{state:'fail',endedAt:serverNow()});
-    else bossAtkTick(BOSS.room);
+    else if(serverNow()>=(+BOSS.room.startedAt||0)) bossAtkTick(BOSS.room);
   },250);
   paintTBossLive(el('tBody'));
 }
 /* ── 보스 반격 (선생님 화면이 정해요) — 몇 명을 골라 aw초 안에 방어 문제를 풀게 하고, 못 막으면 부상 ── */
-document.addEventListener('fullscreenchange',()=>{ if(isTeacher&&tTab==='boss'&&BOSS.room) paintTBossLive(el('tBody')); });
+document.addEventListener('fullscreenchange',()=>{ if(bossHostOn()&&BOSS.room) paintTBossLive(el('tBody')); });
 function bossAtkTick(r){
   const now=serverNow(), g=BOSS_GR[bossGrOf(r)], a=r.atk;
   document.querySelectorAll('.raid-party .rp').forEach(e=>e.classList.toggle('hurt',now<+e.dataset.hu));
@@ -19021,7 +19133,7 @@ async function bossNextRoom(r,t,g){
   const p={}; Object.entries(r.p||{}).forEach(([sid,x])=>{ p[sid]={nk:x.nk||'',ttl:x.ttl||'',ch:x.ch||{},n:0,d:0,combo:0,at:Date.now()}; });
   const per=bossPerHPof(t,g);
   const hist=(Array.isArray(r.hist)?r.hist:Object.values(r.hist||{})).concat({t:r.t,g:bossGrOf(r),w:r.state==='win'?1:0,c:bossClear(r)||'',n:Object.keys(r.p||{}).length});
-  const room={code:r.code, host:TEACHER_ID, t, bossName:bossLookOf(t).n, grade:g, per, target:per, sec:BOSS_SEC, state:'wait', p, createdAt:Date.now(), round:(r.round||1)+1, hist};
+  const room={code:r.code, host:r.host||TEACHER_ID, t, bossName:bossLookOf(t).n, grade:g, per, target:per, sec:BOSS_SEC, state:'wait', p, createdAt:Date.now(), round:(r.round||1)+1, hist};
   Object.assign(BOSS,{tN:{},tK:{},log:[],atkFor:null,atkRes:'',tAtk:'',tBeam:'',tSeen:null,nx:null});
   BOSS.room=room;
   if(!(await dbSet('bosses/'+r.code,room))) toast('서버에 저장하지 못했어요 — 인터넷 연결을 확인해 주세요');
@@ -19037,12 +19149,34 @@ function bossBeams(sids){
     setTimeout(()=>{ o.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height/2-(a.top+a.height/2)}px)`; o.style.opacity='1'; },30+i*90);
     setTimeout(()=>{ o.remove(); to.classList.remove('struck'); void to.offsetWidth; to.classList.add('struck'); },480+i*90); });
 }
+/* 전체 화면 — 한 화면에 다 들어올 때까지 학생 캐릭터(먼저)와 보스를 조금씩 줄여요 */
+function fitBossFs(){
+  const tb=el('tBody'); if(!tb) return;
+  if(document.fullscreenElement!==tb){ tb.style.removeProperty('--rz'); tb.style.removeProperty('--bz'); return; }
+  let z=1, bz=1; tb.style.setProperty('--rz',1); tb.style.setProperty('--bz',1);
+  for(let i=0;i<20&&tb.scrollHeight>tb.clientHeight+2;i++){
+    if(z>.62) z-=.06; else if(bz>.5) bz-=.08; else z=Math.max(.3,z-.05);
+    tb.style.setProperty('--rz',z.toFixed(2)); tb.style.setProperty('--bz',bz.toFixed(2)); }
+}
+addEventListener('resize',()=>{ if(document.fullscreenElement) fitBossFs(); });
+/* 3 · 2 · 1 · 시작! — 소리와 함께 (st: 출발 시각) */
+function bossCountdown(st,done){
+  document.querySelectorAll('.bscd').forEach(x=>x.remove());
+  const o=document.createElement('div'); o.className='bscd'; (document.fullscreenElement||document.body).appendChild(o);
+  let last=null;
+  const tk=()=>{ const ms=st-serverNow(), n=Math.ceil(ms/1000);
+    if(ms<=0){ clearInterval(iv); o.innerHTML='<b class="go">시작!</b><small>빨리 풀수록 큰 대미지!</small>'; try{ SND.go(); }catch(e){}
+      setTimeout(()=>o.remove(),700); if(done) done(); return; }
+    if(n!==last){ last=n; o.innerHTML=`<b>${Math.min(3,n)}</b><small>보스전이 곧 시작돼요</small>`; try{ SND.tick(n); }catch(e){} } };
+  const iv=setInterval(tk,80); tk();
+}
 function paintTBossLive(box){
   const r=BOSS.room; if(!r||!box) return;
   if((r.state==='win'||r.state==='fail')&&document.activeElement&&document.activeElement.id==='tbNxT'&&el('tbNxT')) return;   /* 모바일 선택창이 열려 있을 땐 다시 그리지 않아요 */
   if((r.state==='win'||r.state==='fail')&&document.fullscreenElement&&innerWidth<=760&&BOSS.fsOut!==r.createdAt+'_'+(r.round||1)){ BOSS.fsOut=r.createdAt+'_'+(r.round||1); document.exitFullscreen().catch(()=>{}); }
   const mem=bossMembers(r), sum=bossSum(r), tg=bossTargetNow(r,mem.length), rem=Math.max(0,tg-sum), hpPct=Math.max(0,Math.round(rem/Math.max(1,tg)*100)), gr=bossGrOf(r);
-  const left=r.state==='play'?Math.max(0,(r.endAt-serverNow())/1000):r.sec;
+  const left=r.state==='play'?Math.min(r.sec,Math.max(0,(r.endAt-serverNow())/1000)):r.sec;
+  if(r.state==='play'&&serverNow()<(+r.startedAt||0)-300&&BOSS.cdFor!==r.startedAt){ BOSS.cdFor=r.startedAt; bossCountdown(+r.startedAt); }
   const url=location.origin+location.pathname+'?boss='+r.code;
   const party=mem.slice().sort((x,y)=>x.sid<y.sid?-1:1), rankOf={}; mem.forEach((m,i)=>{ if(m.n>0) rankOf[m.sid]=i; });
   const maxN=Math.max(1,...mem.map(m=>bossD(m)));
@@ -19101,7 +19235,8 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
   BOSS.tSeen=sum;
   if(el('tbStart')) el('tbStart').onclick=async()=>{
     const now=serverNow(), n=Math.max(1,bossMembers(BOSS.room||r).length);
-    await dbUpdate('bosses/'+r.code,{state:'play',startedAt:now,endAt:now+r.sec*1000,target:n*bossPerHP(r),n0:n,atk:null});
+    const st=now+BOSS_CD;   /* 3·2·1 카운트다운 뒤에 다 함께 출발 */
+    await dbUpdate('bosses/'+r.code,{state:'play',startedAt:st,endAt:st+r.sec*1000,target:n*bossPerHP(r),n0:n,atk:null});
   };
   el('tbFs').onclick=()=>{ const tb=el('tBody');
     if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
@@ -19113,7 +19248,9 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
     el('tbNxG').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ BOSS.nx.g=b.dataset.g; el('tbNxG').querySelectorAll('.sg').forEach(x=>x.classList.toggle('on',x===b)); });
     el('tbNext').onclick=()=>bossNextRoom(r,BOSS.nx.t||r.t,BOSS.nx.g||gr);
   }
-  if(A&&BOSS.tBeam!==A.id){ BOSS.tBeam=A.id; setTimeout(()=>bossBeams(Object.keys(aT)),60); }
+  if(A&&BOSS.tBeam!==A.id){ BOSS.tBeam=A.id; setTimeout(()=>bossBeams(Object.keys(aT)),60);
+    try{ SND.roar(); }catch(e){} const rd=box.querySelector('.raid'); if(rd){ rd.classList.remove('bsquake'); void rd.offsetWidth; rd.classList.add('bsquake'); } }
+  fitBossFs();
   el('tbQr').onclick=()=>{
     el('bqCode').textContent=r.code;
     el('bqBig').innerHTML=qrSVG(url);
@@ -19130,6 +19267,7 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
 function openBossJoin(){
   if(!ME) return;
   el('bsCodeIn').value=''; el('bsJoinErr').textContent='';
+  { const hb=el('bsHostBtn'); if(hb) hb.style.display=!ME.guest&&isTestSid(ME.sid)?'':'none'; }
   openM('ovBossJoin'); paintBossRooms();
 }
 /* 열려 있는 보스전 방 — 3시간 안에 만들어졌고 아직 끝나지 않은 방 */
@@ -19208,25 +19346,31 @@ function startBossPlay(r){
   paintBossHud(r);
   G.tId=setInterval(()=>{
     if(!G||G.mode!=='boss'||G.over||G.frozen) return;
-    const left=Math.max(0,(G.endAt-serverNow())/1000);
+    const left=Math.min(G.sec,Math.max(0,(G.endAt-serverNow())/1000));
     el('hTime').innerHTML=`남은 시간 <b>${clock(left)}</b>`;
+    if(G.cd) return;
     if(left<=0&&!G.endSent&&BOSS.room&&BOSS.room.state==='play'){ G.endSent=true;
       dbUpdate('bosses/'+G.code,{state:bossSum(BOSS.room)>=BOSS.room.target?'win':'fail',endedAt:serverNow()}); }
     el('tbar').querySelector('i').style.width=(Math.max(0,left/Math.max(1,G.sec))*100)+'%';
     el('tbar').classList.toggle('warn',left<=20);
     bossStTick();
   },200);
+  const wait=(+r.startedAt||0)-serverNow();
+  if(wait>300){ G.cd=true; G.locked=true;
+    bossCountdown(+r.startedAt,()=>{ if(!G||G.mode!=='boss'||G.over) return; G.cd=false; G.locked=false; G._goSnd=1; next(); if(BOSS.room) bossCheckAtk(BOSS.room); });
+    return; }
   next();
   bossCheckAtk(r);
 }
 /* ── 보스 반격 (학생) ── */
 function bossCheckAtk(r){
-  const a=r&&r.atk; if(!a||!a.t||!a.t[ME.sid]||!G||G.mode!=='boss'||G.over) return;
+  const a=r&&r.atk; if(!a||!G||G.mode!=='boss'||G.over||G.cd) return;
+  if(!a.t||!a.t[ME.sid]){ bossOthersHit(r,a); return; }
   if(G.def||G.defDone===a.id||serverNow()>a.until-600) return;
   G.def={id:a.id,until:a.until}; G.defDone=a.id;
   document.body.classList.remove('btpen'); document.body.classList.add('bsdef');
   const hb=document.querySelector('#bsHud .bsav'); if(hb){ hb.classList.remove('cast'); void hb.offsetWidth; hb.classList.add('cast'); }
-  bossFlash('def');
+  bossFlash('def'); bossIncoming();
   const f=realPick(G.t,G.qi+1,G.recent,G.defL); G.qLv=f._rl||1;
   G.recent.push(f.key); if(G.recent.length>12) G.recent.shift();
   askQ(f);
@@ -19238,18 +19382,41 @@ function bossDefEnd(ok){
   if(ok){
     const dm=bossDmg(G.t,0,serverNow()<G.hurtUntil);   /* 막으면 반격 — 가장 큰 대미지 */
     G.dmg+=dm; BOSS.seen=(BOSS.seen||0)+dm;
-    dbUpdate(p,{blk:d.id,d:G.dmg,n:G.score,at:Date.now()});
+    G.blkN=(G.blkN||0)+1;
+    dbUpdate(p,{blk:d.id,d:G.dmg,n:G.score,bk:G.blkN,at:Date.now()});
     bossShoot(dm,'🛡 방어 성공! 반격'); if(BOSS.room) bossHpPaint(BOSS.room,BOSS.seen);
     toast('🛡 방어 성공! 반격으로 −'+dm);
   }else{
     G.hurtUntil=serverNow()+BOSS_HURT; G.combo=0;
     dbUpdate(p,{hit:d.id,hurtUntil:G.hurtUntil,at:Date.now()});
-    bossFlash('hurt'); setPlayMood('miss',1200);
+    bossFlash('hurt'); bossClaw(); bossQuake(); setPlayMood('miss',1200); G.hitN=(G.hitN||0)+1;
     const cd=el('card'); if(cd){ cd.classList.remove('shake'); void cd.offsetWidth; cd.classList.add('shake'); }
     toast('🩹 보스에게 당했어요! 이번 판 내내 대미지가 절반이에요');
   }
   updHUD();
   setTimeout(()=>{ if(G&&G.mode==='boss'&&!G.over&&!G.frozen) next(); },ok?250:700);
+}
+/* 보스가 나를 노릴 때 — 경고 띠, 붉은 탄이 문제 카드로, 화면 흔들림 */
+function bossIncoming(){
+  const w=document.createElement('div'); w.className='bswarn'; w.textContent='⚠ 보스가 나를 노린다! 막아라!'; document.body.appendChild(w); setTimeout(()=>w.remove(),1500);
+  const from=document.querySelector('#bsHud .bsav'), to=el('card');
+  if(from&&to){ const a=from.getBoundingClientRect(), b=to.getBoundingClientRect(), o=document.createElement('div'); o.className='bsshot boss';
+    o.style.left=(a.left+a.width/2-14)+'px'; o.style.top=(a.top+a.height/2-14)+'px'; document.body.appendChild(o);
+    setTimeout(()=>{ o.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height*.4-(a.top+a.height/2)}px) scale(1.6)`; o.style.opacity='1'; },30);
+    setTimeout(()=>{ o.remove(); bossQuake(); },480); }
+  else bossQuake();
+}
+function bossQuake(){ document.body.classList.remove('bsquake'); void document.body.offsetWidth; document.body.classList.add('bsquake'); setTimeout(()=>document.body.classList.remove('bsquake'),550); }
+function bossClaw(){ const o=document.createElement('div'); o.className='bsclaw'; o.innerHTML='<i></i><i></i><i></i>'; document.body.appendChild(o); setTimeout(()=>o.remove(),800); }
+/* 친구가 노림당할 때 — 내 화면의 보스도 기를 모으고 작게 알려 줘요 */
+function bossOthersHit(r,a){
+  if(BOSS.seenAtk===a.id||serverNow()>a.until) return; BOSS.seenAtk=a.id;
+  const hb=document.querySelector('#bsHud .bsav'); if(!hb) return;
+  hb.classList.remove('cast'); void hb.offsetWidth; hb.classList.add('cast'); setTimeout(()=>hb.classList.remove('cast'),1600);
+  const names=Object.keys(a.t||{}).map(sid=>{ const m=(r.p||{})[sid]||{}; return String(m.nk||sid).slice(0,6); });
+  const n=document.createElement('span'); n.className='bsnote'; n.textContent=`👿 보스 반격 → ${names.slice(0,3).join('·')}${names.length>3?` 외 ${names.length-3}명`:''}`;
+  hb.style.position=hb.style.position||'relative'; hb.appendChild(n); setTimeout(()=>n.remove(),2100);
+  try{ SND.growl(); }catch(e){}
 }
 function bossFlash(k){ const o=document.createElement('div'); o.className='bsflash '+k; document.body.appendChild(o); setTimeout(()=>o.remove(),900); }
 function bossStTick(){
@@ -19285,15 +19452,17 @@ function bossAnswer(ok,f){
     flashOk();
     if(G.def){ bossDefEnd(true); return; }
     G.L=Math.min(G.Ltop||4,(G.L||1)+(G.gain||.15));
-    const dm=bossDmg(G.t,sec,serverNow()<G.hurtUntil); G.dmg+=dm;
+    const hurt=serverNow()<G.hurtUntil, dm=bossDmg(G.t,sec,hurt); G.dmg+=dm;
+    const full=hurt?dm*2:dm, tier=full>=6?3:full>=4?2:1;   /* 3 빠름 · 2 보통 · 1 느림 */
+    G.tierN=G.tierN||[0,0,0,0]; G.tierN[tier]++; G.secSum=(G.secSum||0)+sec;
     updHUD();
-    BOSS.seen=(BOSS.seen||0)+dm; bossShoot(dm); if(BOSS.room) bossHpPaint(BOSS.room,BOSS.seen);
-    dbUpdate(`bosses/${G.code}/p/${ME.sid}`,{n:G.score,d:G.dmg,combo:G.best,at:Date.now()});
+    BOSS.seen=(BOSS.seen||0)+dm; bossShoot(dm,'',tier); if(BOSS.room) bossHpPaint(BOSS.room,BOSS.seen);
+    dbUpdate(`bosses/${G.code}/p/${ME.sid}`,{n:G.score,d:G.dmg,combo:G.best,cr:G.tierN[3],at:Date.now()});
     setTimeout(()=>{ if(G&&G.mode==='boss'&&!G.over&&!G.frozen&&!G.def) next(); },180);
     return;
   }
   if(G.def&&f.pick){ bossDefEnd(false); return; }   /* 방어 문제의 보기는 한 번에 */
-  G.combo=0;
+  G.combo=0; G.missN=(G.missN||0)+1;
   const skip=!!f.pick;   /* 보기 문항은 다시 고르게 하지 않고 다음 문제로 — 찍기 방지 */
   paintTyped('no'); setPlayMood('miss',900);
   const cd=el('card'); if(cd){ cd.classList.remove('shake'); void cd.offsetWidth; cd.classList.add('shake'); }
@@ -19326,6 +19495,29 @@ async function finishBossPlay(r){
     await saveMe(); paintMe();
     if(reward) toast(win?`🎉 보스 격파! +${reward}코인`:`보스전 참여 보상 +${reward}코인`);
   }
+  const meP=(r.p||{})[ME.sid]||{}, myD=bossD(meP), rank=mem.findIndex(m=>m.sid===ME.sid)+1;
+  const share=sum>0?Math.round(myD/sum*1000)/10:0, Gb=G&&G.mode==='boss'&&G.code===r.code?G:null;
+  const tries=Gb?(Gb.right||0)+(Gb.missN||0):0, acc=tries?Math.round((Gb.right||0)/tries*100):null;
+  const avgS=Gb&&Gb.right?(Gb.secSum||0)/Math.max(1,Gb.right-(Gb.blkN||0)):null;
+  const fast=Gb&&Gb.tierN?Gb.tierN[3]:(+meP.cr||0), blk=Gb?(Gb.blkN||0):(+meP.bk||0), hit=Gb?(Gb.hitN||0):(meP.hit?1:0);
+  const myBox=myN>0||myD>0?`<div class="bsmy">
+      <h4>📊 나의 기여 ${rank?`<em>${mem.length}명 중 ${rank}등</em>`:''}</h4>
+      <div class="bsmy-g">
+        <div><b>${myN}</b><small>맞힌 문제</small></div>
+        <div><b>${myD}</b><small>내 대미지</small></div>
+        <div><b>${share}%</b><small>보스 HP 기여</small></div>
+        <div><b>${acc!=null?acc+'%':(+meP.combo||0)}</b><small>${acc!=null?'정답률':'최고 연속'}</small></div>
+      </div>
+      <div class="bsmy-bar"><i style="width:${Math.min(100,share)}%"></i></div>
+      <div class="bsmy-cap">반 전체 대미지 ${sum} 중 내가 ${myD} (${share}%)${mem.length?` · 한 사람 평균 ${Math.round(sum/mem.length)}`:''}</div>
+      <div class="bsmy-tags">
+        ${fast?`<span>⚡ 빠른 공격 ${fast}번</span>`:''}
+        ${avgS!=null?`<span>⏱ 한 문제 평균 ${avgS.toFixed(1)}초</span>`:''}
+        ${(+meP.combo||0)>1&&acc!=null?`<span>🔥 최고 연속 ${+meP.combo}</span>`:''}
+        ${blk?`<span>🛡 방어 성공 ${blk}번</span>`:''}
+        ${hit?`<span>🩹 부상 ${hit}번</span>`:''}
+        ${rank===1&&myD>0?'<span>🏆 우리 반 최고 공격수!</span>':''}
+      </div></div>`:'';
   el('bsBody').innerHTML=`<div class="bs-board">
     <div class="bs-hero">
       <div class="bsav huge${win?' dead':' laugh'}">${bossAv(r.t)}</div>
@@ -19333,7 +19525,8 @@ async function finishBossPlay(r){
       ${win?`<div class="raid-clr" style="font-size:16px;margin-bottom:4px">⏱ 격파 시간 <b>${bossClear(r)}</b> / ${clock(r.sec)}</div>`:''}
       <div style="font-size:15px">보스 HP <b>${Math.min(sum,r.target)}</b> / ${r.target} 깎음 · 내 풀이 <b>${myN}문제</b> · 내 대미지 <b>${bossD((r.p||{})[ME.sid])}</b>${reward?` · 보상 <b>+${reward}코인</b>`:''}</div>
     </div>
-    <div class="bs-roster">${mem.map((m,i)=>`<div class="bs-mem">
+    ${myBox}
+    <div class="bs-roster">${mem.map((m,i)=>`<div class="bs-mem${m.sid===ME.sid?' me':''}">
       <div class="av">${avatarSVG(m.ch||{},{tight:true,mood:win?'ok':'idle'})}</div>
       <b>${i<3&&m.n>0?['🥇','🥈','🥉'][i]+' ':''}${whoHTML(m.sid,m)}</b>
       <em>${m.n||0}문제 · 대미지 ${bossD(m)}</em></div>`).join('')}</div>
@@ -19433,8 +19626,8 @@ boot();
   wrap('setPlayMood',m=>{ if(m==='miss') SND.no(); });
   wrap('stageClear',()=>SND.clear());
   wrap('askQ',()=>{ if(G&&(G.mode==='battle'||G.mode==='boss')&&!G._goSnd){ G._goSnd=1; SND.go(); } });
-  wrap('bossHitFx',(box,n,who,lab)=>{ if(n>0) SND.hit(!!lab||n>=6,who!=='me'); });
-  wrap('bossShoot',()=>SND.shoot());
+  wrap('bossHitFx',(box,n,who,lab,tier)=>{ if(n>0) SND.hit(!!lab||tier===3||n>=6,who!=='me'); });
+  wrap('bossShoot',(dm,lab,tier)=>SND.shoot(dm,lab,tier));
   wrap('bossFlash',k=>{ if(k==='def'){ SND.roar(); SND.alarm(true); } else if(k==='hurt') SND.hurt(); });
   wrap('bossDefEnd',ok=>{ SND.alarm(false); if(ok) SND.shield(); });
   wrap('bossHpPaint',(r,sum)=>{ if(r&&r.target) SND.rage(Math.min(sum,r.target)/r.target); });
