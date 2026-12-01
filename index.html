@@ -44,6 +44,7 @@ body{
   color:var(--ink);background:var(--bg);
   font-family:"IBM Plex Sans KR","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   min-height:100vh;display:flex;justify-content:center;padding:16px 16px 40px;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(40px,calc(env(safe-area-inset-bottom) + 24px)) max(16px,env(safe-area-inset-left));
   -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
 }
 /* 모눈종이 — 화면에 고정된 한 겹 (긴 화면에서도 스크롤이 가볍게) */
@@ -372,7 +373,7 @@ input::placeholder{letter-spacing:1px;font-size:15px;color:#b3ad9e;font-weight:6
 .modal h3{font-size:21px;font-weight:900;margin-bottom:6px}
 .modal .sub{margin-bottom:12px}
 .lockrow{border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin-bottom:8px;font-size:20px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;background:var(--paper)}
-.toast{position:fixed;left:0;right:0;bottom:26px;margin:0 auto;width:fit-content;max-width:min(90vw,420px);transform:translateY(12px);
+.toast{position:fixed;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));margin:0 auto;width:fit-content;max-width:min(90vw,420px);transform:translateY(12px);
   background:var(--ink);color:#fff;padding:11px 20px;border-radius:99px;font-size:14.5px;font-weight:800;border:2.5px solid #fff;
   box-shadow:0 8px 24px rgba(31,36,51,.3);opacity:0;pointer-events:none;transition:.22s;z-index:80;text-align:center;word-break:keep-all}
 .toast.on{opacity:1;transform:none}
@@ -1087,7 +1088,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px}
 
 /* ═══ 휴대폰 문제 화면 — 숫자판이 언제나 한 화면 안에 ═══ */
 @media (max-width:520px){
-  body{padding:10px 10px 24px}
+  body{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(24px,calc(env(safe-area-inset-bottom) + 12px)) max(10px,env(safe-area-inset-left))}
   #s-play .hud{flex-wrap:nowrap;gap:5px;margin-bottom:6px;min-width:0}
   #s-play .hud .pill{padding:5px 8px;font-size:12px;white-space:nowrap;box-shadow:none}
   #s-play .hud .pill b{font-size:15px}
@@ -1897,6 +1898,11 @@ body.fsxon{overflow:hidden}
 .tbpool .pc{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:700;color:var(--dim)}
 .tbpool .pa .pc.on{background:#0284c7;border-color:#0284c7;color:#fff}.tbpool .pd .pc.on{background:#e11d48;border-color:#e11d48;color:#fff}
 .tbpool .pex{font-size:12px;color:var(--dim)}
+/* 12.01 대전·보스전 화면 — 맨 위에 늘 보이는 나가기 (아래 단추와 같은 일을 해요) */
+.scrtop{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:40;width:100%;max-width:760px;margin:0 auto 8px;display:flex;pointer-events:none}
+.scrtop .btn{pointer-events:auto;padding:7px 13px;font-size:13.5px;border-radius:99px;box-shadow:var(--sh1);background:#fff}
+section#s-battle,section#s-boss{flex-direction:column;align-items:stretch}
+section#s-battle.on,section#s-boss.on{display:flex}
 /* 시작 카운트다운 */
 .bscd{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;
   background:radial-gradient(circle,rgba(20,8,60,.55),rgba(10,4,30,.82));color:#fff}
@@ -2320,11 +2326,13 @@ body{word-break:keep-all;overflow-wrap:break-word}
 
 <!-- ═══════════ 친구 대전 ═══════════ -->
 <section id="s-battle" class="screen">
+  <div class="scrtop" data-for="btBody"><button class="btn" onclick="topBack(this)">← <span>처음으로</span></button></div>
   <div class="battle" id="btBody"></div>
 </section>
 
 <!-- ═══════════ 반 전체 협동 보스전 ═══════════ -->
 <section id="s-boss" class="screen">
+  <div class="scrtop" data-for="bsBody"><button class="btn" onclick="topBack(this)">← <span>나가기</span></button></div>
   <div class="battle" id="bsBody"></div>
 </section>
 <!-- 시험용 계정이 여는 보스전 방 (선생님 화면의 보스전 판을 그대로 빌려 써요) -->
@@ -2583,7 +2591,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.01 12:30';
+const APP_VER='12.01 15:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -2754,17 +2762,35 @@ async function dbOn(path,cb){
 }
 /* 연결이 끊기면 지울 자리 (대기실에서 창을 닫은 친구를 빼기 위해) */
 /* 기기마다 시계가 조금씩 달라서, 서버 시계에 맞춰 같은 순간에 시작합니다 */
-let SRV_OFF=0;
-async function syncClock(){ try{ const db=await fbInit();
-  if(db) db.ref('.info/serverTimeOffset').on('value',s=>{ SRV_OFF=+s.val()||0; }); }catch(e){} }
+let SRV_OFF=0, CLK_OK=false, CLK_PROBE=null, CLK_ON=false;
+/* 12.01 — 처음 연결이 안 되면 다시 시도해요(전에는 한 번 실패하면 끝까지 기기 시계를 그대로 써서,
+   시계가 몇 초 빠른 기기는 대전 문제를 몇 초 먼저 봤어요) */
+async function syncClock(){ if(CLK_ON) return; try{ const db=await fbInit();
+  if(!db){ setTimeout(syncClock,5000); return; }
+  CLK_ON=true;
+  db.ref('.info/serverTimeOffset').on('value',s=>{ const v=+s.val()||0; if(CLK_PROBE!=null&&Math.abs(v-CLK_PROBE)>1500) return; SRV_OFF=v; });
+  db.ref('.info/connected').on('value',s=>{ if(s.val()) setTimeout(()=>{ CLK_OK=true; },400); });
+ }catch(e){ setTimeout(syncClock,5000); } }
+/* 서버에 시각을 한 번 써 보고 되읽어서, 이 기기 시계가 서버와 얼마나 다른지 직접 재요 (대전·보스전 방에 들어갈 때) */
+async function clockProbe(path){ try{ const db=await fbInit(); if(!db||typeof firebase==='undefined') return;
+  const ref=db.ref(ROOT+'/'+path), t0=Date.now();
+  await ref.set(firebase.database.ServerValue.TIMESTAMP); const t1=Date.now();
+  const snap=await ref.get(); const v=+snap.val(); if(!(v>1e12)||t1-t0>3000) return;
+  const off=Math.round(v-(t0+t1)/2); CLK_PROBE=off;
+  if(Math.abs(off-SRV_OFF)>800) SRV_OFF=off;
+  CLK_OK=true; }catch(e){} }
+const clkGood=()=>CLK_OK||!fbDB;   /* 서버 없이 이 기기 안에서만 할 때는 시계가 하나라 늘 맞아요 */
 const serverNow=()=>Date.now()+SRV_OFF;
 
 /* 여러 학생이 동시에 고치는 값(학급 모금)은 트랜잭션으로 — 서로 덮어쓰지 않게 */
 async function dbTx(path,fn){
-  try{ const db=await fbInit();
+  let db0=null;
+  try{ const db=await fbInit(); db0=db;
     if(db){ const r=await db.ref(ROOT+'/'+path).transaction(cur=>fn(cur),undefined,false);   /* false : 서버가 확정하기 전에는 내 화면에 미리 보이지 않게 */
       const v=r.snapshot.val(); lset(path,v); return {ok:r.committed,val:v}; } }
-  catch(e){ console.warn('트랜잭션 실패',path,e); }
+  catch(e){ console.warn('트랜잭션 실패',path,e);
+    /* 12.01 — 서버가 거절했으면(규칙 등) 이 기기에만 저장하고 '성공'이라 하지 않아요 */
+    if(db0) return {ok:false,val:undefined,err:String(e&&e.message||e)}; }
   const v=fn(lget(path,null)); if(v!==undefined) lset(path,v); return {ok:v!==undefined,val:v};
 }
 
@@ -13760,18 +13786,34 @@ function paintTClass(){
   el('tBody').querySelectorAll('.cbm').forEach(b=>{ b.style.cursor='pointer'; b.onclick=()=>openTStudent(b.dataset.sid); });
 }
 /* 선생님이 코인 주기 — 학생 기록의 coin 을 트랜잭션으로 더하고, 학생이 다음에 들어올 때 알림(gf)으로 보여 줘요 */
+let TG_BAD=false;
 async function tGiveCoins(sids,v,who){
   if(!(v>0)||v>(sids.length===1?999999:5000)) return toast(sids.length===1?'코인 수를 숫자로 넣어 주세요':'코인은 1 ~ 5000 사이로 넣어 주세요');
   if(!sids.length) return toast('줄 학생이 없어요');
   if(!confirm(`${who} ${sids.length}명에게 ${v}코인씩 줄까요?`)) return;
-  const ts=Date.now();
+  const ts=Date.now(); let bad=0; TG_BAD=false;
   for(const sid of sids){
-    try{ await dbTx(`users/${sid}/coin`,cur=>(+cur||0)+v); await dbTx(`users/${sid}/tg`,cur=>(+cur||0)+v); await dbSet(`users/${sid}/gf/${ts}`,{v,m:'선생님이 주신 코인',tg:1});
-      { const uu=tUsers[sid]||tTestU[sid]; if(uu) uu.coin=(+uu.coin||0)+v; } }catch(e){}
+    try{ const a=await dbTx(`users/${sid}/coin`,cur=>(+cur||0)+v); if(a&&a.ok===false){ bad++; continue; }
+      let b=await dbTx(`users/${sid}/tg`,cur=>(+cur||0)+v); if(b&&b.ok===false) b=await dbTx(`users/${sid}/tg`,cur=>(+cur||0)+v);   /* 순위 제외 기록은 한 번 더 시도 */
+      if(b&&b.ok===false) TG_BAD=true;
+      await dbSet(`users/${sid}/gf/${ts}`,{v,m:'선생님이 주신 코인',tg:(b&&b.ok===false)?0:1});   /* 순위 제외 기록이 끝내 안 되면 알림 쪽에서라도 빼요 */
+      { const uu=tUsers[sid]||tTestU[sid]; if(uu){ uu.coin=(+uu.coin||0)+v; if(!(b&&b.ok===false)) uu.tg=(+uu.tg||0)+v; } } }catch(e){ bad++; }
   }
-  toast(`${sids.length}명에게 ${v}코인씩 주었어요`); paintTeacher();
+  toast(bad?`${sids.length-bad}명에게 주었어요 · ${bad}명은 실패했어요(다시 해 주세요)`:`${sids.length}명에게 ${v}코인씩 주었어요`); paintTeacher();
+  if(TG_BAD) setTimeout(()=>toast('코인은 줬지만 순위 제외 기록이 서버에서 막혔어요 — Firebase 규칙에서 users/학번/tg 쓰기를 허용해 주세요'),2600);
 }
 
+/* 순위에서 뺄 코인(tg)만 바로잡기 — 가진 코인은 건드리지 않아요 */
+async function tSetTg(sid,raw){
+  const v=+String(raw||'').replace(/\D/g,'');
+  if(String(raw||'').trim()===''||!Number.isFinite(v)||v>999999) return toast('순위에서 뺄 코인 수를 숫자로 넣어 주세요');
+  const u=tUsers[sid]||tTestU[sid]||{};
+  if(!confirm(`${sid}의 '순위에서 뺄 코인'을 ${v}개로 맞출까요? (지금 ${+u.tg||0}개 · 가진 코인은 그대로예요)`)) return;
+  const ok=await dbSet(`users/${sid}/tg`,v);
+  if(ok||!fbDB){ u.tg=v; toast(`${sid} — 코인 순위에서 ${v}코인을 빼요`); }
+  else toast('서버가 저장을 막았어요 — Firebase 규칙에서 users/학번/tg 쓰기를 허용해야 해요');
+  paintTeacher();
+}
 /* 학생 한 명의 코인 — 주기 · 빼기 · 정한 값으로 맞추기 (서버 값을 바로 고쳐요) */
 async function tSetCoin(sid,mode,v){
   if(!Number.isFinite(v)||v<0||v>999999||(mode!=='set'&&!(v>0))) return toast('코인 수를 숫자로 넣어 주세요');
@@ -13968,6 +14010,11 @@ function paintTStu(rows){
           <button class="btn" data-cm="set" data-sid="${esc(r.sid)}">이 값으로 맞추기</button>
           <span class="hint" style="margin:0">지금 ${cn(+u.coin||0)}코인 · 주면 학생이 다음에 들어올 때 '선생님이 주신 코인' 알림이 떠요</span>
         </div>
+        <div class="admin">
+          <input type="tel" maxlength="6" inputmode="numeric" class="pwin" id="tgn_${esc(r.sid)}" placeholder="순위에서 뺄 코인">
+          <button class="btn" data-tgset="${esc(r.sid)}">순위 제외 코인 맞추기</button>
+          <span class="hint" style="margin:0">지금 ${cn(cu.tg)}코인을 코인 순위에서 빼고 있어요 · 11월 23일 전에 준 코인은 여기에 직접 더해 주세요 (가진 코인은 그대로)</span>
+        </div>
       </div>`:''}
     </div>`;
   }).join(''):`<div class="empty">${qNorm?'검색 결과가 없습니다.':'아직 등록된 학생이 없습니다.'}</div>`);
@@ -13986,6 +14033,7 @@ function paintTStu(rows){
   el('tBody').querySelectorAll('.stuhead').forEach(b=>b.onclick=()=>{
     tOpen=(tOpen===b.dataset.sid)?null:b.dataset.sid; paintTStu(teacherRows(tTopic,true,true)); });
   el('tBody').querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>resetPw(b.dataset.reset));
+  el('tBody').querySelectorAll('[data-tgset]').forEach(b=>b.onclick=()=>tSetTg(b.dataset.tgset,(el('tgn_'+b.dataset.tgset)||{}).value));
   el('tBody').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteStudent(b.dataset.del));
   el('tBody').querySelectorAll('[data-nkdel]').forEach(b=>b.onclick=()=>clearNick(b.dataset.nkdel));
   el('tBody').querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{ const sid=b.dataset.sid, raw=((el('gcn_'+sid)||{}).value||'').replace(/\D/g,'');
@@ -14532,6 +14580,7 @@ async function btEnter(code){
   LS.set(BT_SAVE,{code, sid:ME.sid, at:Date.now()});
   clearInterval(BT.hbT); BT.hbT=setInterval(btBeat,15000); btBeat();
   BT.off=await dbOn('battles/'+code, btOnRoom);
+  syncClock(); clockProbe(`battles/${code}/p/${ME.sid}/ck`);
 }
 function btUnsub(){
   close_('ovBQr');
@@ -14742,7 +14791,7 @@ function btTick(){
   /* 판정 — 첫 정답이 보이고 0.8초 뒤, 걸린 시간이 가장 짧은 사람 */
   if(!win&&Object.keys(A).length){
     if(!G.seen[i]) G.seen[i]=Date.now();
-    if(!G.judged[i]&&Date.now()-G.seen[i]>=BT_JUDGE){ G.judged[i]=1; btJudge(i,A); }
+    if(!G.judged[i]&&btJudgeReady(i,A,cur,room)){ G.judged[i]=1; btJudge(i,A); }
     return;
   }
   if(!win&&G.rev!==i&&left<=0){ G.rev=i; btReveal(null,'아무도 못 맞혔어요',A); btAdvance(i); }
@@ -14796,6 +14845,16 @@ function btTotTick(){
   if(G.phase==='q'&&!G.locked&&Date.now()-G.qAt>BT_RT*1000){
     G.phase='wait'; G.locked=true; G.nextAt=Date.now()+900; paintTyped('');
     const m=el('qmsg'); if(m){ m.className='qmsg bad'; m.innerHTML=`시간 초과 — 정답 <b>${MI(G.ask.ans)}</b> · 다음 문제로`; } }
+}
+/* 판정해도 되나? — 다 맞혔거나, 가장 빠른 기록만큼 + 0.8초가 문제가 뜬 때(cur.at)부터 지났을 때.
+   시계가 안 맞는 기기(서버와 못 맞춘 기기)는 남이 판정하도록 3초 더 기다려요 */
+function btJudgeReady(i,A,cur,room){
+  const since=Date.now()-(G.seen[i]||Date.now()); if(since<BT_JUDGE) return false;
+  const ids=Object.keys(A), all=btRoster(room).length;
+  if(all>0&&ids.length>=all) return true;
+  if(!clkGood()) return since>=BT_JUDGE+3000;
+  const best=Math.min(...ids.map(k=>+A[k]).filter(Number.isFinite));
+  return serverNow()>=(+cur.at||0)+(Number.isFinite(best)?best:0)+BT_JUDGE;
 }
 const btFastest=A=>Object.keys(A).sort((x,y)=>(+A[x])-(+A[y])||x.localeCompare(y))[0];
 async function btJudge(i,A){
@@ -16723,13 +16782,18 @@ function paintTDmLog(){
    화면 밖으로 밀려나 누를 수 없었어요. 숫자판 맨 아래가 화면 안에 들어올 때까지
    ① 문제 칸 높이 → ② 숫자 단추 높이 → ③ 팀 레이스 판의 덧붙은 줄 순서로 줄여요. */
 let FP_RAF=0, FP_SIG='';
+/* 아이폰 아래쪽 홈 표시줄 높이 (없으면 0) */
+let SAB_EL=null;
+function safeBottom(){ try{ if(!SAB_EL){ SAB_EL=document.createElement('div'); SAB_EL.style.cssText='position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom);pointer-events:none;visibility:hidden'; document.body.appendChild(SAB_EL); }
+  return SAB_EL.getBoundingClientRect().height||0; }catch(e){ return 0; } }
+addEventListener('orientationchange',()=>setTimeout(fitPlaySoon,350));
 function fitPlay(){
   FP_RAF=0;
   const S=el('s-play'), card=el('card'), kp=el('keypad');
   if(!S||!S.classList.contains('on')||!card||!kp||kp.style.display==='none'||!kp.children.length) return;
   card.style.minHeight=''; kp.classList.remove('fit'); kp.style.removeProperty('--kbh'); S.classList.remove('tight');
   const H=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
-  const over=()=>kp.getBoundingClientRect().bottom+(window.scrollY||0)+10-H;
+  const over=()=>kp.getBoundingClientRect().bottom+(window.scrollY||0)+10+safeBottom()-H;
   let o=over(); if(o<=0) return;
   const ch=card.getBoundingClientRect().height;
   card.style.minHeight=Math.max(96,Math.round(ch-o))+'px';
@@ -19351,6 +19415,7 @@ async function joinBossRoom(code){
   BOSS.code=code; BOSS.room=room; BOSS.host=false;
   const mine={nk:ME.nk||'', ttl:ME.ttl||'', ch:cleanCh(ME.ch), n:(room.p&&room.p[ME.sid]&&room.p[ME.sid].n)||0, combo:0, at:Date.now()};
   await dbUpdate('bosses/'+code+'/p/'+ME.sid,mine);
+  syncClock(); clockProbe(`bosses/${code}/p/${ME.sid}/ck`);
   bossStopWatch();
   BOSS.off=await dbOn('bosses/'+code,r=>{
     if(!r){ toast('선생님이 보스전 방을 닫았어요'); bossLeave(); return; }
@@ -19588,6 +19653,18 @@ async function finishBossPlay(r){
   </div>`;
   show('s-boss');
 }
+/* 맨 위 나가기 — 지금 화면 아래쪽의 나가기·방 닫기·처음으로 단추를 그대로 눌러요 (확인 창도 같아요) */
+const TOPBACK_RX=/^(←\s*)?(나가기|방 닫기|처음으로|방 나가기|그만하기)$/;
+function topBackTarget(box){ if(!box) return null; const L=[...box.querySelectorAll('button')].filter(b=>b.offsetParent!==null&&TOPBACK_RX.test((b.innerText||'').trim()));
+  return L.length?L[L.length-1]:null; }
+function topBack(btn){ const box=el(btn.closest('.scrtop').dataset.for), t=topBackTarget(box);
+  if(t){ t.click(); return; }
+  if(box&&box.id==='bsBody'&&typeof BOSS!=='undefined'&&BOSS.code) return bossLeave();
+  if(box&&box.id==='btBody'&&typeof BT!=='undefined'&&BT.code) return btLeave();
+  openSchool(); }
+function topBackPaint(){ document.querySelectorAll('.scrtop').forEach(w=>{ const box=el(w.dataset.for), t=topBackTarget(box), sp=w.querySelector('span');
+  if(sp) sp.textContent=t?(t.innerText||'').replace(/^←\s*/,'').trim():(w.dataset.for==='bsBody'?'나가기':'처음으로'); }); }
+['btBody','bsBody'].forEach(id=>{ const b=el(id); if(b&&window.MutationObserver) new MutationObserver(()=>topBackPaint()).observe(b,{childList:true}); });
 function bossLeave(){
   stopTimer(); bossStopWatch(); document.body.classList.remove('btpen','bsdef');
   BOSS.code=''; BOSS.room=null; BOSS.host=false;
