@@ -2600,7 +2600,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.01 19:10';
+const APP_VER='12.01 19:20';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -16733,11 +16733,11 @@ function closeFriends(){ el('ovFr').classList.remove('on'); if(DM.liveOff){ DM.l
 function paintFriends(){
   const o=el('ovFr'); if(!o) return; const b=o.querySelector('.frbody'), my=classOf(ME.sid);
   if(DM.off){ b.innerHTML='<div class="cempty">지금은 선생님이 친구 대화를 쉬게 했어요</div>'; return; }
-  const L=Object.entries(DM.live).filter(([s,x])=>s!==ME.sid&&liveOn(x)&&!x.h&&!isTestSid(s)).map(([s,x])=>({sid:s,x}))
+  const L=Object.entries(DM.live).filter(([s,x])=>s!==ME.sid&&liveOn(x)&&!x.h&&s!==TEACHER_ID).map(([s,x])=>({sid:s,x}))   /* 12.01 시험용 계정도 보여요 (선생님 계정만 빼요) */
     .sort((a,c)=>(classOf(a.sid)===my?0:1)-(classOf(c.sid)===my?0:1)||a.sid.localeCompare(c.sid));
   b.innerHTML=`<label class="frhide"><input type="checkbox" ${DM.hide?'':'checked'}> 내가 접속한 걸 친구들에게 보이기 <small>${DM.hide?'지금 숨김 — 친구 목록에 내가 안 보여요':'지금 보임'}</small></label>
     <p class="frnote">친구와 나눈 대화는 선생님도 볼 수 있어요. 고운 말로 이야기해요 😊</p>
-    ${L.map(({sid,x})=>`<div class="lvrow on"><span class="lvdot"></span><b>${esc(sid)}</b>${x.nk?`<small class="nsid">${esc(x.nk)}</small>`:''}${classOf(sid)===my?'<small class="nsid" style="color:#12a05c">같은 반</small>':''}
+    ${L.map(({sid,x})=>`<div class="lvrow on"><span class="lvdot"></span><b>${esc(sid)}</b>${x.nk?`<small class="nsid">${esc(x.nk)}</small>`:''}${isTestSid(sid)?'<small class="nsid" style="color:#7a4cf0">시험용</small>':classOf(sid)===my?'<small class="nsid" style="color:#12a05c">같은 반</small>':''}
       <span class="lvs">${esc(x.s||'')}</span><button class="btn sm" data-dm="${esc(sid)}">💬 대화</button><button class="btn sm" data-vs="${esc(sid)}">⚔️ 대전 신청</button></div>`).join('')
       ||'<div class="cempty">지금 접속한 친구가 없어요</div>'}`;
   b.querySelector('.frhide input').onchange=e=>{ DM.hide=!e.target.checked; LS.set('calcMaster_hide',DM.hide); LIVE.last=''; livePing(true); paintFriends(); toast(DM.hide?'이제 친구 목록에 내가 안 보여요':'이제 친구들이 나를 볼 수 있어요'); };
