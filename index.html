@@ -2494,7 +2494,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='11.30 22:55';
+const APP_VER='12.01 10:20';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -10376,6 +10376,11 @@ function dCarry(op,a,b){ let c=0;
   for(let p=1;p<=1e6;p*=10){ const x=Math.floor(a/p)%10, y=Math.floor(b/p)%10;
     if(op==='a'){ if(x+y+c>=10) return true; c=0; } else { if(x-c<y) return true; c=0; } }
   return false; }
+/* 받아올림(받아내림)이 몇 번 일어나는지 — 12.01 난이도 낮추기: 3단계는 한 번만 */
+function dCarryN(op,a,b){ let c=0,n=0;
+  for(let p=1;p<=1e6;p*=10){ const x=Math.floor(a/p)%10, y=Math.floor(b/p)%10;
+    if(op==='a'){ c=(x+y+c>=10)?1:0; } else { c=(x-c<y)?1:0; } n+=c; }
+  return n; }
 
 Object.assign(SK_EXT,{
   DAs:{t:'dadd',n:'소수의 덧셈 · 자릿수가 같은 소수'}, DAd:{t:'dadd',n:'소수의 덧셈 · 자릿수가 다른 소수'}, DAc:{t:'dadd',n:'소수의 덧셈 · 받아올림'},
@@ -10419,7 +10424,7 @@ const d2=(lo,hi)=>{ let v; do v=ri(lo,hi)*10; while(v%100===0); return v; };   /
 function genDA1(){
   for(let g=0;g<80;g++){
     const op=Math.random()<.55?'a':'s';
-    let a=d1(1,59), b=d1(1,39); if(a%1000===0||b%1000===0) continue;
+    let a=d1(1,39), b=d1(1,19); if(a%1000===0||b%1000===0) continue;
     if(op==='s'&&a<b) [a,b]=[b,a];
     if(a===b||dCarry(op,a,b)) continue;
     return dcAS(op,a,b);
@@ -10430,10 +10435,10 @@ function genDA1(){
 function genDA2(){
   for(let g=0;g<80;g++){
     const op=Math.random()<.5?'a':'s';
-    let a=d1(1,59), b=d2(5,399); if(a%1000===0) continue;
-    if(Math.random()<.5) [a,b]=[b,a];
-    if(op==='s'&&a<b) [a,b]=[b,a];
-    if(a===b) continue;
+    let a=d1(1,39), b=d2(5,299); if(a%1000===0) continue;
+    if(op==='s'){ [a,b]=[b,a]; if(a<b) continue; }      /* 뺄셈은 2.57 − 0.3 꼴만 (2.5 − 0.37 은 받아내림이 생겨요) */
+    else if(Math.random()<.5) [a,b]=[b,a];
+    if(a===b||dCarry(op,a,b)) continue;
     return dcAS(op,a,b);
   }
   return dcAS('a',2500,370);
@@ -10443,11 +10448,11 @@ function genDA3(){
   for(let g=0;g<120;g++){
     const op=Math.random()<.5?'a':'s', r=Math.random();
     let a,b;
-    if(op==='s'&&r<.2){ a=ri(1,9)*1000; b=Math.random()<.5?d1(1,a/100-1):d2(5,a/10-5); }   /* 3 − 1.25 */
-    else if(r<.55){ a=d1(1,59); b=d1(1,49); }
-    else { a=d2(10,599); b=d2(10,399); }
+    if(op==='s'&&r<.15){ a=ri(2,6)*1000; b=d1(1,9); }   /* 3 − 0.4 (한 번만 받아내림) */
+    else if(r<.8){ a=d1(1,49); b=d1(1,29); }
+    else { a=d2(10,299); b=d2(10,199); }
     if(op==='s'&&a<b) [a,b]=[b,a];
-    if(a===b||a<=0||b<=0||!dCarry(op,a,b)) continue;
+    if(a===b||a<=0||b<=0||dCarryN(op,a,b)!==1) continue;
     return dcAS(op,a,b);
   }
   return dcAS('a',800,500);
@@ -10456,9 +10461,11 @@ function genDA3(){
 function genDA4(big){
   for(let g=0;g<80;g++){
     const form=ri(1,4), two=big||Math.random()<.4;
-    const x=two?d2(5,big?899:299):d1(1,big?99:49), y=Math.random()<.5?d1(1,big?99:49):d2(5,big?599:299);
+    const x=two?d2(5,big?499:199):d1(1,big?59:39), y=Math.random()<.5?d1(1,big?59:29):d2(5,big?399:199);
     if(x===y) continue;
     if(form===3&&x<=y) continue; if(form===4&&y<=x) continue;
+    const opx=form<=2?'a':'s', [pa,pb]=form===4?[y,x]:[x,y];
+    if(dCarryN(opx,pa,pb)>(big?1:0)) continue;           /* 연습: 받아올림·받아내림 없음 · 실전: 많아야 한 번 */
     return dcB(form,x,y);
   }
   return dcB(1,800,400);
@@ -10466,8 +10473,8 @@ function genDA4(big){
 /* 실전 4단계 — 두 자리 소수의 받아올림·받아내림과 빈칸을 섞어서 */
 function genDA5(){
   if(Math.random()<.4) return genDA4(true);
-  for(let g=0;g<80;g++){ const op=Math.random()<.5?'a':'s'; let a=d2(100,1999), b=d2(50,999);
-    if(op==='s'&&a<b) [a,b]=[b,a]; if(a!==b&&dCarry(op,a,b)) return dcAS(op,a,b); }
+  for(let g=0;g<120;g++){ const op=Math.random()<.5?'a':'s'; let a=d2(100,899), b=d2(50,499);
+    if(op==='s'&&a<b) [a,b]=[b,a]; if(a!==b&&dCarryN(op,a,b)===1) return dcAS(op,a,b); }
   return dcAS('s',12300,4560);
 }
 /* 곱셈 1단계 — (소수) × (자연수) · (자연수) × (소수) */
@@ -11537,13 +11544,18 @@ function dv3(w,b,q,r){
   if(w==='r') return F({key:`MD3r_${b}_${q}_${r}`, sk:'MD3', t:'div', k:'dv3', w, a, b, q, r, cond:`${a} ÷ ${b} 의 나머지`, cb:true, eq:['?'], ans:r});
   return F({key:`MD3a_${b}_${q}_${r}`, sk:'MD3', t:'div', k:'dv3', w, a, b, q, r, cond:`□ ÷ ${b} = ${q} … ${r}`, cb:true, eq:['?'], ans:a});
 }
-const genDV1=()=>dv1(ri(2,9),ri(2,9));
-function genDV2(){ for(let g=0;g<40;g++){ const a=ri(2,8), q=ri(11,24); if(a*q<=99) return dv2(a,q); } return dv2(4,16); }
+/* 12.01 난이도 낮추기 — 1단계는 2~6으로 나누기를 더 자주 */
+const genDV1=()=>dv1(Math.random()<.7?ri(2,6):ri(7,9),ri(2,9));
+/* 2단계 — 십의 자리·일의 자리가 각각 나누어떨어지는 수 위주 (84 ÷ 4 = 21). 가끔만 내림이 있는 쉬운 것 (36 ÷ 2) */
+function genDV2(){
+  if(Math.random()<.8){ for(let g=0;g<60;g++){ const a=ri(2,4), t=ri(1,4), u=ri(0,4), q=10*t+u; if(a*t<10&&a*u<10&&q>10) return dv2(a,q); } }
+  for(let g=0;g<40;g++){ const a=ri(2,3), q=ri(12,19); if(a*q<=60&&Math.floor(a*q/10)%a) return dv2(a,q); }
+  return dv2(2,13); }
 function genDV3(){
   const r0=Math.random();
-  if(r0<.4){ const b=ri(3,8), q=ri(11,15), r=ri(1,b-1); if(b*q+r<=99) return dv3('q',b,q,r); }
-  if(r0<.7){ const b=ri(3,9), q=ri(2,9), r=ri(1,b-1); return dv3('r',b,q,r); }
-  const b=ri(3,9), q=ri(3,11), r=ri(1,b-1); return dv3('a',b,q,r);
+  /* 12.01 난이도 낮추기 — 몫은 구구 안(2~9), 나누는 수는 2~6 위주 */
+  const b=Math.random()<.75?ri(2,6):ri(7,9), q=ri(2,9), r=ri(1,b-1);
+  return dv3(r0<.4?'q':r0<.75?'r':'a',b,q,r);
 }
 
 
@@ -12031,8 +12043,8 @@ Object.assign(TOPICS,{
     desc:'나눗셈 구구 · 두 자리 ÷ 한 자리 · 몫과 나머지',
     stages:[
       {n:1, name:'나눗셈 구구', ex:'56 ÷ 7 = □', gen:genDV1, take:12},
-      {n:2, name:'두 자리 ÷ 한 자리', ex:'75 ÷ 5 = □', gen:genDV2, take:12},
-      {n:3, name:'몫과 나머지', ex:'47 ÷ 4 의 몫', gen:genDV3, take:10}
+      {n:2, name:'두 자리 ÷ 한 자리', ex:'84 ÷ 4 = □', gen:genDV2, take:12},
+      {n:3, name:'몫과 나머지', ex:'23 ÷ 4 의 몫', gen:genDV3, take:10}
     ], cats:[['MD1'],['MD2'],['MD3']]},
   mix:{k:'mix', n:'자연수의 혼합계산', sym:'( )', school:'e', gr:'고학년 · 4~6학년', col:'#2f5bea', soft:'#eef2fe', lit:'#2f5bea',
     desc:'곱셈·나눗셈 먼저 · 괄호가 있는 식 · 사칙 혼합 암산',
