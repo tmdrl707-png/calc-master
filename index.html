@@ -2612,7 +2612,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.01 22:40';
+const APP_VER='12.01 22:50';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -14035,7 +14035,7 @@ function tMsLine(u){ const M=tMsToday(u); const a=u&&u.att;
   return (M?` · 미션 ${M.L.filter(m=>m.done).length}/${M.L.length}`:'')+(a&&a.s>1&&a.d>=prevSchoolDay(todayKey())?` · 연속 출석 ${a.s}일`:''); }
 function tMsHTML(u){ const M=tMsToday(u); if(!M) return '<div class="chartlab" style="margin:10px 0 0;text-align:left">오늘의 미션 — 아직 오늘 들어오지 않았어요</div>';
   return `<div class="chartlab" style="margin:10px 0 6px;text-align:left">오늘의 미션 — 학생 기록으로 자동으로 골라요 (약한 곳 → 그 바탕이 되는 곳)</div>
-    <div class="tmsl">${M.L.map(m=>{ const x=missionText(m); return `<div class="tms${m.done?' done':''}"><i>${m.done?'✓':'·'}</i><span><em>${MS_TAG[m.k]}</em> <b>${esc(x.h)}</b><small>${esc(x.w)}</small></span></div>`; }).join('')}</div>`; }
+    <div class="tmsl">${M.L.filter(m=>m&&TOPICS[m.t]&&(!m.ft||TOPICS[m.ft])).map(m=>{ const x=missionText(m); return `<div class="tms${m.done?' done':''}"><i>${m.done?'✓':'·'}</i><span><em>${MS_TAG[m.k]}</em> <b>${esc(x.h)}</b><small>${esc(x.w)}</small></span></div>`; }).join('')}</div>`; }
 /* 닉네임 지우기 — 학번으로 돌아가요 (쓴 코인은 돌려주지 않아요) */
 async function clearNick(sid){ const u=tUsers[sid]; if(!u) return;
   if(!confirm(`${sid} 학생의 닉네임 '${u.nk}'을(를) 지울까요?\n학번으로 다시 보여요.`)) return;
@@ -15371,6 +15371,10 @@ function makeMissions(){
 function ensureMissions(){
   if(!ME||!CFG_OK) return (ME&&ME.ms&&ME.ms.d===todayKey())?ME.ms:null;
   const d=todayKey();
+  if(ME.ms&&Array.isArray(ME.ms.L)&&ME.ms.L.some(m=>m&&m.t&&!m.done&&(!TOPICS[m.t]||(m.n&&!hasStage(m.t,m.n))||(m.ft&&(!TOPICS[m.ft]||(m.fn&&!hasStage(m.ft,m.fn))))))){   /* 12.01 빠진 주제·단계 미션은 다른 것으로 바꿔요 */
+    const keep=ME.ms.L.filter(m=>!(m&&m.t&&!m.done&&(!TOPICS[m.t]||(m.n&&!hasStage(m.t,m.n))||(m.ft&&(!TOPICS[m.ft]||(m.fn&&!hasStage(m.ft,m.fn)))))));
+    const add=makeMissions().filter(m=>!keep.some(k=>k.t===m.t&&k.n===m.n&&k.k===m.k)).slice(0,ME.ms.L.length-keep.length);
+    ME.ms.L=keep.concat(add); saveMe(); }
   if(!ME.ms||ME.ms.d!==d||!Array.isArray(ME.ms.L)||(ME.ms.v!==MS_V&&!ME.ms.L.some(m=>m.done))){
     const L=makeMissions(); if(!L.length) return null;
     ME.ms={d,L,b:0,v:MS_V}; saveMe();
