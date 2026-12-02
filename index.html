@@ -2630,7 +2630,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.02 16:10';
+const APP_VER='12.03 01:10';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -10257,8 +10257,7 @@ function currPreview(t,n){
     return H(nfF('d',[0,3,4],[0,3,8],'f','n'),'나누는 분수의 분자와 분모를 바꾸어 곱해요.');
   }
   if(t==='ratio'){
-    if(n===1) return H(rtP(3,4,1),'비율 = 비교하는 양 ÷ 기준량. 백분율은 비율 × 100.');
-    if(n===2) return H(rtK(3,4,3,'x',3),'비의 앞항과 뒤항에 같은 수를 곱하거나 나누어도 비율은 같아요.');
+    if(n===2) return H(rtK(3,4,3,'x',3),'비의 전항과 후항에 0이 아닌 같은 수를 곱하거나 나누어도 비율은 같아요.');
     if(n===3) return H(rtR(4,6,10,15,3),'비례식에서 외항의 곱과 내항의 곱은 같아요.');
     return H(rtB(0,20,3,2,1),'전체를 비의 합만큼 똑같이 나눈 뒤, 필요한 묶음 수만큼.');
   }
@@ -10395,11 +10394,8 @@ function currNote(t,fromHint){
   if(t==='ratio') return done({
     sub:'비 · 비의 성질 · 간단한 자연수의 비 · 비례식 · 비례배분',
     memo:[
-      {h:'비와 비율', html:`<div class="kcp">두 수를 나눗셈으로 비교하기 위해 기호 : 를 사용하여 나타낸 것을 <b>비</b>라고 해요. 3 : 4에서 기호 : 의 오른쪽에 있는 4가 <b>기준량</b>, 왼쪽에 있는 3이 <b>비교하는 양</b>이에요.</div>
-        <table class="kct"><thead><tr><th style="width:auto;text-align:left">3 : 4 를 읽는 방법</th></tr></thead><tbody><tr><td style="width:auto;text-align:left">3 대 4 · 3과 4의 비 · 4에 대한 3의 비 · 3의 4에 대한 비</td></tr></tbody></table>
-        <div class="kcvs" style="margin-top:10px">
-        <div class="kcv add"><em>비율</em><b>(비교하는 양) ÷ (기준량)</b><span>기준량에 대한 비교하는 양의 크기</span><strong style="font-size:18px">3/4 = 0.75</strong></div>
-        <div class="kcv mul"><em>백분율</em><b>(비율) × 100</b><span>기준량을 100으로 할 때의 비율 · 기호 %</span><strong style="font-size:18px">75%</strong></div></div>`},
+      {h:'비', html:`<div class="kcp">두 수를 나눗셈으로 비교하기 위해 기호 : 를 사용하여 나타낸 것을 <b>비</b>라고 해요. 3 : 4에서 기호 : 의 오른쪽에 있는 4가 <b>기준량</b>, 왼쪽에 있는 3이 <b>비교하는 양</b>이에요.</div>
+        <table class="kct"><thead><tr><th style="width:auto;text-align:left">3 : 4 를 읽는 방법</th></tr></thead><tbody><tr><td style="width:auto;text-align:left">3 대 4 · 3과 4의 비 · 4에 대한 3의 비 · 3의 4에 대한 비</td></tr></tbody></table>`},
       {h:'비례식', html:`<div class="kcp">비율이 같은 두 비를 기호 = 를 사용하여 나타낸 식을 <b>비례식</b>이라고 해요. 비 3 : 4에서 3을 <b>전항</b>, 4를 <b>후항</b>이라 하고, 비례식에서 바깥쪽 두 항을 <b>외항</b>, 안쪽 두 항을 <b>내항</b>이라고 해요.</div>
         ${rtTermSVG(3,4,9,12)}
         <div class="kcp" style="margin-top:4px">비례식에서 <b>외항의 곱과 내항의 곱은 같아요</b>: 3 × 12 = 36, 4 × 9 = 36</div>`},
@@ -10410,8 +10406,7 @@ function currNote(t,fromHint){
     ways:[W('비의 성질 — 같은 수를 곱하기',rtK(3,4,3,'x',3)),
           W('간단한 자연수의 비로 나타내기',rtS(1,1,2,1,3,0)), WS('외항의 곱 = 내항의 곱',rtR(4,6,10,15,3),rtTermSVG(4,6,10,'□')),
           W('문장을 비례식으로',rtW(2,3,4,12)), WS('비례배분',rtB(0,20,3,2,1),rtTapeSVG(20,3,2,'형','동생'))],
-    miss:[          {w:'2 : 5의 비율 = 5/2', r:'2/5', y:'기호 : 의 오른쪽 5가 기준량이에요. 비율은 (비교하는 양) ÷ (기준량) = 2 ÷ 5.'},
-          {w:'3 : 4 = 9 : 10', r:'3 : 4 = 9 : 12', y:'3 → 9는 6을 더한 것이 아니라 × 3이에요. 후항에도 3을 곱해요: 4 × 3 = 12.'},
+    miss:[{w:'3 : 4 = 9 : 10', r:'3 : 4 = 9 : 12', y:'3 → 9는 6을 더한 것이 아니라 × 3이에요. 후항에도 3을 곱해요: 4 × 3 = 12.'},
           {w:'4 : 6 = 10 : □ → □ = 12', r:'□ = 15', y:'외항의 곱 = 내항의 곱: 4 × □ = 6 × 10 = 60, □ = 15.'},
           {w:'사탕 20개를 3 : 2로 → 형 20 × 3/2 = 30개', r:'사탕 20개를 3 : 2로 → 형 20 × 3/5 = 12개', y:'전체를 3 + 2 = 5묶음으로 나눠요. 형은 그 가운데 3묶음이에요.'}]});
   if(t==='cnt') return done({
@@ -10789,19 +10784,19 @@ function decNote(t,fromHint){
         <div class="kcv add"><em>소수점을 맞추어</em><b>같은 자리끼리</b><span>소수점끼리 세로로 맞추어 쓰고 자연수처럼 계산해요</span><strong style="font-size:18px">1.3 + 0.4 = 1.7</strong></div>
         <div class="kcv mul"><em>자릿수가 다르면</em><b>끝에 0을 붙여</b><span>2.5 = 2.50 처럼 자릿수를 맞추어 생각해요</span><strong style="font-size:18px">2.5 + 0.37 = 2.87</strong></div></div>
         <div class="kcp" style="margin-top:8px">답의 소수점은 위의 소수점을 그대로 내려 찍어요. 소수점 아래 끝자리의 0은 쓰지 않아요 (1.30 → 1.3).</div>`},
-      {h:'받아올림과 받아내림', html:chipList(['0.8 + 0.5 = 1.3 — 0.1이 13개','2.35 + 1.78 = 4.13','5.2 − 2.7 = 2.5 — 0.1이 52개 − 27개','3 − 1.25 = 1.75 — 3 = 3.00'])}
+      {h:'받아올림과 받아내림', html:chipList(['0.8 + 0.5 = 1.3 — 0.1이 13개','2.35 + 1.48 = 3.83 — 0.05 + 0.08 = 0.13','5.2 − 2.7 = 2.5 — 0.1이 52개 − 27개','3 − 0.4 = 2.6 — 3 = 3.0'])}
     ],
     ways:[{t:'소수점을 맞추어 세로로', ex:'2.5 + 0.37', svg:decColSVG([2500,370,2870],'a'),
             lines:['소수점끼리 세로로 맞추어 써요', '2.5의 빈 소수 둘째 자리에는 0이 있다고 생각해요', '같은 자리끼리 더해요: <b>2.87</b>',
               '<span class="tip">오른쪽 끝을 맞추면 안 돼요 — 맞추는 것은 소수점이에요.</span>']},
           W('0.1이 몇 개인지 세기',dcAS('a',800,500)),
           W('받아내림이 있는 뺄셈',dcAS('s',5200,2700)),
-          W('자연수에서 소수 빼기 — 3 = 3.00',dcAS('s',3000,1250)),
+          W('자연수에서 소수 빼기 — 3 = 3.0',dcAS('s',3000,400)),
           W('□ 구하기 — 덧셈식은 뺄셈으로',dcB(1,800,400)),
           W('□ 구하기 — 빼는 수 구하기',dcB(4,1300,4500))],
     miss:[{w:'2.5 + 0.37 = 0.62', r:'2.87', y:'오른쪽 끝을 맞추어 더했어요. 소수점을 맞추면 2.50 + 0.37 = 2.87이에요.'},
           {w:'0.8 + 0.5 = 0.13', r:'1.3', y:'0.1이 8개와 5개를 더하면 0.1이 13개, 곧 1.3이에요. 받아올림한 1은 일의 자리로 가요.'},
-          {w:'3 − 1.25 = 2.25', r:'1.75', y:'3을 3.00으로 보고 빼요. 소수 부분 0.25를 빼려면 일의 자리에서 1을 받아내려야 해요.'},
+          {w:'3 − 0.4 = 3.4', r:'2.6', y:'3을 3.0으로 보고 빼요. 소수 첫째 자리 0에서 4를 뺄 수 없어 일의 자리에서 1(= 0.1이 10개)을 받아내려요.'},
           {w:'1.3 + 0.7 = 2.0', r:'2', y:'소수점 아래 끝자리의 0은 쓰지 않아요. 답은 2예요.'},
           {w:'□ + 0.4 = 1.2 → □ = 1.6', r:'□ = 0.8', y:'덧셈식의 □는 빼서 구해요: 1.2 − 0.4 = 0.8.'}]};
   return null;
@@ -12273,7 +12268,7 @@ function mmNote(t,fh){
       memo:[{h:'핵심 공식', html:tb(['<b>동류항</b>: 문자와 차수가 같은 항끼리 계수만 계산','<b>분배법칙</b>: a(b + c) = ab + ac','<b>괄호 앞 −</b>: −(a − b) = −a + b (모든 항 부호 반전)'])}],
       ways:[fh('동류항','7x + 5x',al1('x',7,5,0)),fh('분배법칙','3(4x − 5)',al2('x',3,4,-5,'a')),fh('일차식 뺄셈','(8x−3) − (3x−15)',al3('x','-',8,-3,3,-15,'b'))],
       miss:[{w:'−2(3x − 4) = −6x − 8', r:'−6x + 8', y:'음수 × 음수 = 양수! −2 × (−4) = +8이에요.'}]},
-    ineq:{sub:'일차부등식 풀이 · 음수 나눗셈과 부등호 방향',
+    ineq:{sub:'일차부등식 풀이 · 음수로 나누면 부등호 방향이 바뀌어요 · ax + b > c · 분수·소수 계수',
       memo:[{h:'부등식의 성질', html:tb(['양변에 같은 수를 더하거나 빼도 방향 <b>유지</b>','양변에 <b>양수</b>를 곱하거나 나눠도 방향 <b>유지</b>','양변에 <b>음수</b>를 곱하거나 나누면 방향 <b>반전!</b>'])}],
       ways:[fh('이항','x + 5 > 18',iq1('a',1,5,13)),fh('ax + b > c','2x − 5 > 19',iq2(1,2,-5,12)),fh('음수 나눗셈','−3x > 12',iq3('v',1,-3,0,-4))],
       miss:[{w:'−2x > 10 → x > −5', r:'x < −5', y:'음수(−2)로 나눌 때는 부등호 방향을 반드시 뒤집어야 해요.'}]},
@@ -15528,24 +15523,30 @@ function skillMapHTML(o){
     if(!L.length) return '';
     return `<div class="smrow"><span class="tlab">${({e:'초등',m:'중등',h:'고등'})[s.k]||s.n}</span><div class="smgrid">${L.map(t=>{ const x=lvOf(t), T=TOPICS[t];
       const sub=x.txt!=null?x.txt:x.lv?`${x.cl}/${T.stages.length}단계${x.c?` · ${Math.round(x.acc*100)}%`:''}`:'—';
-      return o.all?`<div class="smt lv${x.lv}" title="${LV_NAME[x.lv]}"><b>${T.n}</b><small>${sub}</small></div>`
+      return o.all?`<div class="smt lv${x.lv}" title="${(o.names||LV_NAME)[x.lv]}"><b>${T.n}</b><small>${sub}</small></div>`
         :`<button class="smt lv${x.lv}${MP.topic===t?' on':''}" data-t="${t}" title="${LV_NAME[x.lv]}"><b>${T.n}</b>
         <small>${sub}</small></button>`; }).join('')}</div></div>`; }).join('')+
-    `<div class="smleg">${LV_NAME.map((n,i)=>`<span class="lv${i}"><i></i>${n}</span>`).join('')}</div>`;
+    `<div class="smleg">${(o.names||LV_NAME).map((n,i)=>`<span class="lv${i}"><i></i>${n}</span>`).join('')}</div>`;
 }
 /* 선생님 — 학생 한 명의 실력 지도 · 반(또는 표시 학생) 평균 실력 지도 */
-function tSkillMap(u){ return `<div class="chartlab" style="margin:12px 0 6px;text-align:left">실력 지도 — 학생 화면과 같은 기준 (빨강 다지는 중 · 노랑 연습 중 · 초록 익숙해요 · 파랑 마스터)</div>
-  <div class="tmapin">${skillMapHTML({all:1, lv:t=>topicLevelOf(u,t)})}</div>`; }
+/* 12.03 선생님 실력 지도는 실전 최고 기록(등급)으로 — 빨강 C(B 미만) · 노랑 B·A · 초록 S · 파랑 SS·SSS */
+const REAL_LV_NAME=['기록 없음','C (B 미만)','B · A','S','SS · SSS'];
+const lvOfGrade=g=>g==='SSS'||g==='SS'?4:g==='S'?3:g==='A'||g==='B'?2:1;
+function realLvOf(u,t){ const r=((u&&u.R)||{})[t]||{}, n=+r.best||0;
+  if(!(n>0)) return {lv:0,txt:'기록 없음'};
+  const g=gradeOfRec(t,n); return {lv:g?lvOfGrade(g):2, n, g, txt:`최고 ${n}개${g?` · ${g}`:''}`}; }
+function tSkillMap(u){ return `<div class="chartlab" style="margin:12px 0 6px;text-align:left">실전 실력 지도 — 주제별 실전 최고 기록과 등급</div>
+  <div class="tmapin">${skillMapHTML({all:1, names:REAL_LV_NAME, lv:t=>realLvOf(u,t)})}</div>`; }
 function tAvgMap(rows,label){
   const U=rows.filter(r=>!isTestSid(r.sid)&&r.sid!==TEACHER_ID).map(r=>r.u||{});
   const cache={};
   const lvOf=t=>{ if(cache[t]) return cache[t];
-    const L=U.map(u=>topicLevelOf(u,t)).filter(x=>x.lv>0);
+    const L=U.map(u=>realLvOf(u,t)).filter(x=>x.lv>0);
     if(!L.length) return cache[t]={lv:0,txt:'기록 없음'};
-    const avg=L.reduce((a,x)=>a+x.lv,0)/L.length, c=L.reduce((a,x)=>a+x.c,0), acc=c?L.reduce((a,x)=>a+x.acc*x.c,0)/c:0, low=L.filter(x=>x.lv===1).length;
-    return cache[t]={lv:Math.max(1,Math.min(4,Math.round(avg))), txt:`${L.length}명 · 평균 ${avg.toFixed(1)}${c?` · ${Math.round(acc*100)}%`:''}${low?` · 다지는 중 ${low}명`:''}`}; };
-  return `<details class="tmap"${tAvgOpen?' open':''} id="tAvgMap"><summary>📊 ${esc(label)} 평균 실력 지도<small>학생 ${U.length}명 · 기록 있는 학생만 평균 (단계 1~4의 평균을 반올림한 색)</small></summary>
-    ${U.length?skillMapHTML({all:1, lv:lvOf}):'<div class="cempty">학생이 없어요</div>'}</details>`;
+    const avg=L.reduce((a,x)=>a+x.n,0)/L.length, g=gradeOfRec(t,Math.round(avg)), low=L.filter(x=>x.lv===1).length;
+    return cache[t]={lv:g?lvOfGrade(g):2, txt:`${L.length}명 · 평균 ${avg.toFixed(1)}개${g?` (${g})`:''}${low?` · C ${low}명`:''}`}; };
+  return `<details class="tmap"${tAvgOpen?' open':''} id="tAvgMap"><summary>📊 ${esc(label)} 평균 실전 실력 지도<small>학생 ${U.length}명 · 실전 기록이 있는 학생의 최고 기록 평균 → 그 등급의 색</small></summary>
+    ${U.length?skillMapHTML({all:1, names:REAL_LV_NAME, lv:lvOf}):'<div class="cempty">학생이 없어요</div>'}</details>`;
 }
 let tAvgOpen=false;
 function weekCmpHTML(){
@@ -15694,6 +15695,15 @@ function migP(P){ const o=Object.assign({},P||{});
   Object.keys(o).forEach(t=>{ const T=TOPICS[t], p=o[t]; if(T&&T.mig&&p&&p.v===T.mig.from) o[t]=progNorm(t,p); });
   Object.keys(o).forEach(t=>{ const T=TOPICS[t], p=o[t]; if(T&&p&&Array.isArray(p.c)) p.c=p.c.filter(n=>T.stages.some(s=>s.n===n)); });   /* 빠진 단계(비와 비례식 4단계 등)는 클리어 수에서 빼요 */
   return o; }
+/* 12.03 단계 미리보기를 지금 단계에 맞춰요 (예전 단계 번호가 다른 주제 설명과 겹치던 곳) */
+(function(){ const pv=(f,tip)=>{ const h=hintOf(f)||{}; return {tip, lines:h.lines||[], svg:h.svg||''}; };
+  const pick=(L,re)=>{ L=L||[]; return L.find(f=>re.test(eqText(f,true)))||L[0]; };
+  const set=(t,n,fn)=>{ const st=TOPICS[t]&&TOPICS[t].stages.find(x=>x.n===n); if(st) st.pvf=()=>{ try{ return fn(); }catch(e){ return null; } }; };
+  set('int',4,()=>pv(pick(IPOW(),/\(−2\)/),'괄호가 있으면 괄호 안 전체를 거듭제곱해요: (−2)³ = −8. 괄호가 없으면 수에만: −3² = −9. 음수를 짝수 번 곱하면 +, 홀수 번이면 −.'));
+  set('int',5,()=>pv(iX(0,3,-4,10),'거듭제곱 → 괄호 → 곱셈·나눗셈 → 덧셈·뺄셈 순서로 계산해요.'));
+  set('root',2,()=>pv(pick(QO(),/12/),'근호 안에서 제곱수(4, 9, 16, 25 …)를 찾아 밖으로 꺼내요. 거꾸로 근호 밖의 수는 제곱해서 안으로 넣어요: 3√2 = √18.'));
+  set('root',3,()=>pv(pick(QM(),/×/),'근호 안의 수끼리 곱하거나 나눠요: √a × √b = √ab, √a ÷ √b = √(a/b). 나온 수가 제곱수이면 √ 를 벗겨요.'));
+})();
 /* 빠진 단계(비율과 백분율)의 오답은 오답노트에서 지워요 */
 function wDrop(W){ const o=Object.assign({},W||{}); if(Array.isArray(o.ratio)) o.ratio=o.ratio.filter(k=>!/^KrP/.test(String(k))); delete o.dmul; return o; }
 function meFrom(sid,u){
@@ -15973,7 +15983,7 @@ function logout(){
    SS : 계산을 아주 잘하는 친구 · SSS : SS 실력에 운까지 더해져야 닿는 기록(SS × 1.12)
    절대평가 — 학생 기록에 맞추지 않고, 등급별 실력(생각 속도)을 정해 둔 풀이 시간 모의실험으로 정했어요(주제·단계별 생각 시간 + 휴대폰 입력 시간 + 문장은 숫자 위주로 훑어 읽는 시간).
    B 기준에 못 미치면 C 등급이에요(11.25). (11.23 저녁 — 34개 주제 전체를 바뀐 문제로 다시 모의실험, 밤에 개편한 7개 주제 다시 모의실험) 선생님 모드 '등급 기준' 탭에서 학생 기록을 참고로 보고 직접 고칠 수 있어요(config/gcut). */
-const GRADE_CUT={addsub:[28,25,21,17,11], gugu:[54,48,42,33,22], fadd:[16,14,12,10,8], fmul:[21,19,15,12,7], ratio:[18,16,13,10,7], factor:[17,15,13,12,7], power:[28,25,20,14,9], pyth:[18,16,13,10,7], lineq:[19,17,14,11,8], boxq:[16,14,12,10,8], pfac:[20,18,15,12,8], linf:[18,16,14,11,6], angle:[20,18,14,10,7], simr:[19,17,12,9,5], dadd:[22,20,16,12,8], int:[25,22,18,14,8], expo:[29,26,22,17,12], root:[22,20,17,13,9], trig:[26,23,17,11,8], logx:[21,19,15,11,6], tfn:[15,13,12,9,8], comb:[20,18,14,11,7], div:[29,26,21,16,11],  mix:[19,17,14,11,7], unit:[26,23,19,15,9], alg:[21,19,15,12,9], ineq:[17,15,13,11,8], sys:[18,16,12,9,6], quad:[19,17,14,12,9], cplx:[21,19,15,12,8], rem:[16,14,11,8,6], seq:[19,17,13,10,7], solid:[22,20,16,12,8], circ:[23,20,16,12,8], disc:[18,16,13,10,6], abs:[21,19,15,11,7], mat:[19,17,13,10,6], fn:[18,16,13,10,6], lim:[20,18,14,11,7], diff:[21,19,15,12,8], integ:[20,18,14,11,7]};
+const GRADE_CUT={addsub:[28,25,21,17,11], gugu:[54,48,42,33,22], fadd:[16,14,12,10,8], fmul:[21,19,15,12,7], ratio:[18,16,13,10,7], factor:[17,15,13,12,7], power:[28,25,20,14,9], pyth:[18,16,13,10,7], lineq:[19,17,14,11,8], boxq:[16,14,12,10,8], pfac:[20,18,15,12,8], linf:[18,16,14,11,6], angle:[20,18,14,10,7], simr:[19,17,12,9,5], dadd:[18,15,12,9,6], int:[25,22,18,14,8], expo:[29,26,22,17,12], root:[22,20,17,13,9], trig:[26,23,17,11,8], logx:[21,19,15,11,6], tfn:[15,13,12,9,8], comb:[20,18,14,11,7], div:[29,26,21,16,11],  mix:[19,17,14,11,7], unit:[26,23,19,15,9], alg:[21,19,15,12,9], ineq:[17,15,13,11,8], sys:[18,16,12,9,6], quad:[19,17,14,12,9], cplx:[21,19,15,12,8], rem:[16,14,11,8,6], seq:[19,17,13,10,7], solid:[22,20,16,12,8], circ:[23,20,16,12,8], disc:[18,16,13,10,6], abs:[21,19,15,11,7], mat:[19,17,13,10,6], fn:[18,16,13,10,6], lim:[20,18,14,11,7], diff:[21,19,15,12,8], integ:[20,18,14,11,7]};
 const GRADE_DEF=JSON.parse(JSON.stringify(GRADE_CUT));
 function applyGcut(o){ Object.keys(GRADE_DEF).forEach(t=>{ const v=o&&o[t], ok=Array.isArray(v)&&v.length===5&&v.every((x,i)=>x>0&&(i===0||x<v[i-1]));
   GRADE_CUT[t].splice(0,5,...(ok?v.map(Number):GRADE_DEF[t])); }); }
@@ -18259,7 +18269,7 @@ const NOTE_PLUS={
         <text x="256" y="58" text-anchor="middle" font-size="13" font-weight="800" fill="#12a05c">내항의 곱: 4 × 9 = 36</text>
         <text x="256" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#495057">전항·후항에 같은 수를 곱해도 비율은 같아요</text>
       </svg>`,
-      p:'<code>a : b = c : d</code>는 분수 <code>a/b = c/d</code>와 같아요. 양변에 <code>bd</code>를 곱하면 <b>ad = bc(외항의 곱 = 내항의 곱)</b>가 항상 성립해요. 백분율은 비율(비교량 ÷ 기준량)에 100을 곱한 값이에요.'}],
+      p:'<code>a : b = c : d</code>는 분수 <code>a/b = c/d</code>와 같아요. 양변에 <code>bd</code>를 곱하면 <b>ad = bc(외항의 곱 = 내항의 곱)</b>가 항상 성립해요.'}],
     miss:[{w:'20을 3 : 2로 나눌 때 앞 몫 = 20 × 3/2', r:'20 × 3/(3+2) = 12', y:'비례배분 분모는 두 항의 합(3 + 2 = 5)이에요. 전체 5등분 중 3조각이 앞 몫이에요.'}]
   },
   pfac:{
