@@ -1272,6 +1272,19 @@ kbd{border:1px solid var(--line);border-bottom-width:2px}
 .grtab{flex:1;min-width:0;border:2px solid var(--line,#e3e3e3);background:#fff;border-radius:14px;padding:11px 6px;font:inherit;font-size:17px;font-weight:800;color:var(--dim);line-height:1.2;cursor:pointer}
 .grtab small{display:block;font-size:11px;font-weight:700;opacity:.8;margin-top:2px}
 .grtab.on{background:var(--ink,#111);border-color:var(--ink,#111);color:#fff}
+/* 12.03 중학교 학년·학기 버튼 */
+.semtabs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 4px;position:sticky;top:0;z-index:5;background:var(--bg,#f4f4f4);padding:6px 0}
+.semcol{background:#fff;border:2px solid var(--line,#e3e3e3);border-radius:16px;padding:7px 6px 6px;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s}
+.semcol.on{border-color:#2f5bea;box-shadow:0 4px 14px rgba(47,91,234,.18)}
+.semy{text-align:center;font-size:15px;font-weight:900;color:var(--ink,#111);letter-spacing:-.3px}
+.semcol.on .semy{color:#2f5bea}
+.semrow{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.semb{border:0;border-radius:11px;background:var(--soft,#f1f3f7);padding:8px 2px 6px;font:inherit;font-size:14px;font-weight:800;color:#555;line-height:1.15;cursor:pointer;transition:background .15s,color .15s,transform .1s}
+.semb small{display:block;font-size:10.5px;font-weight:700;opacity:.7;margin-top:2px}
+.semb:active{transform:scale(.96)}
+.semb.on{background:linear-gradient(135deg,#3b6cff,#2f5bea);color:#fff;box-shadow:0 3px 10px rgba(47,91,234,.35)}
+.semb[disabled]{opacity:.35;cursor:default}
+@media(max-width:380px){.semb{font-size:12.5px}.semy{font-size:14px}}
 .grh{grid-column:1/-1;font-size:13px;font-weight:800;color:var(--dim);margin:6px 2px -2px;letter-spacing:-.2px}
 .shutbox .shuth{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:0}
 .shutbox .shuth .shutarr{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:700;color:var(--blue);white-space:nowrap}
@@ -1588,6 +1601,7 @@ div.smt{cursor:default}
 .smleg span{display:flex;align-items:center;gap:4px;background:none}
 .smleg i{width:11px;height:11px;border-radius:4px;display:inline-block}
 .smleg .lv0 i{background:var(--soft2)}.smleg .lv1 i{background:#f03e3e}.smleg .lv2 i{background:#f5b700}.smleg .lv3 i{background:#2f9e44}.smleg .lv4 i{background:#1c64f2}
+.btskh{align-self:center;font-size:11.5px;color:var(--dim);font-weight:700}
 .btboss{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin:10px 0 0;padding:10px 12px;background:#f3ecff;border-color:#c9b4ff;color:#5b2bd6;font-weight:900}
 .btboss small{font-weight:700;font-size:11.5px;color:#7a5ad8}
 .btboss[disabled]{opacity:.5}
@@ -1810,6 +1824,7 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rp-bar i{display:block;height:100%;background:linear-gradient(90deg,#6ee7b7,#38bdf8);transition:width .3s}
 .rp em{font-style:normal;font-weight:900;color:#a5f3fc;font-size:12.5px}
 .raid-log{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:10px;font-size:12.5px;color:#fde68a;min-height:20px}
+#tBody:fullscreen .raid-log,#tBody.fsx .raid-log{min-height:calc(3 * 2.9vh);justify-content:flex-start}   /* 기록 줄이 늘어도 판이 흔들리지 않게 3줄 자리를 미리 잡아요 */
 /* 보스 반격 · 부상 · 방어 */
 .bsav.cast{animation:bsCast .9s ease-in-out 2;filter:drop-shadow(0 0 18px #ff3d5a)}
 @keyframes bsCast{0%,100%{transform:scale(1)}40%{transform:scale(1.12) translateY(-6px)}70%{transform:scale(.96) translateY(4px)}}
@@ -1829,7 +1844,10 @@ body.bsdef .qlab{color:#e11d48;font-weight:900}
 .bsflash.hurt{background:rgba(255,30,60,.4)}
 @keyframes bsFl{to{opacity:0}}
 .raid-atk{min-height:0;text-align:center;font-weight:900;font-size:15px;color:#fff}
-.raid-atk:not(:empty){margin:8px auto 0;padding:7px 14px;border-radius:99px;background:rgba(225,29,72,.85);display:table;animation:bsBlink .8s infinite}
+/* 12.03 반격 경고는 자리를 차지하지 않고 보스 위에 떠 있어요 — 보스·참가자 줄이 밀리지 않게 */
+.raid-atk:not(:empty){position:absolute;left:50%;transform:translateX(-50%);top:var(--atkTop,58px);z-index:6;max-width:94%;
+  padding:7px 14px;border-radius:99px;background:rgba(225,29,72,.92);box-shadow:0 6px 18px rgba(0,0,0,.35);display:block;animation:bsBlink .8s infinite;pointer-events:none;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .raid-atk b{color:#ffd43b}
 .raid.atk{box-shadow:inset 0 0 60px rgba(255,40,70,.45),0 8px 28px rgba(20,10,70,.35)}
 .raid-round{display:inline-block;font-size:12px;font-weight:900;background:rgba(255,255,255,.16);border-radius:99px;padding:2px 10px;margin-top:6px}
@@ -2630,7 +2648,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.03 09:40';
+const APP_VER='12.03 15:10';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -14696,7 +14714,7 @@ function btPaintRoom(){
     :`<div class="btinfo"><span class="tsym sm">${symHTML(T)}</span><b>${esc(btTName(room))}</b><span>${btLenLabel(room)}</span></div>`}
     ${(()=>{ const old=P.filter(p=>p.sid!==ME.sid&&btAvOld(room,p.sid)); return old.length?`<div class="btkhelp" style="background:#fde8e8;color:#9b1c22;margin:0 0 10px"><b>⚠ 예전 화면으로 들어온 친구 ${old.length}명</b> — 그 기기에서 새로고침(앱을 닫았다 다시 열기)해야 모두 같은 문제·같은 속도로 겨룰 수 있어요.</div>`:''; })()}
     <div class="btlab">들어온 친구 ${P.length}명${team&&host?' · 친구를 누르면 다음 팀으로 옮겨요':''}</div>
-    ${team&&host?`<div class="btrow" style="margin:0 0 10px;justify-content:flex-start"><button class="btn" id="btShuf">골고루 섞기</button></div>`:''}
+    ${team&&host?`<div class="btrow" style="margin:0 0 10px;justify-content:flex-start"><button class="btn" id="btShuf">🎲 무작위 섞기</button><button class="btn" id="btSkill">📊 실력대로 고르게</button><small class="btskh">주제의 실전 최고 기록으로 팀 힘을 맞춰요</small></div>`:''}
     ${teamsHTML}
     ${tot?'<div class="btkhelp" style="margin-top:8px">팀 점수 = 팀 친구들이 각자 맞힌 개수의 합 · 팀 인원을 비슷하게 맞추면 공평해요</div>':team?'<div class="btkhelp" style="margin-top:8px">팀 점수 = 팀 친구들이 먼저 맞힌 개수의 합 · 같은 팀끼리도 먼저 맞히기 경쟁이에요</div>':''}
     ${host&&isTestSid(ME.sid)&&ME.sid!==TEACHER_ID?`<button class="btn btboss" id="btToBoss" ${P.length>=2?'':'disabled'}>🛡 이 친구들과 보스전으로 바꾸기<small>시험용 · 방장 빼고 ${Math.max(0,P.length-1)}명이 보스전 대기실로 옮겨 가요</small></button>`:''}
@@ -14713,8 +14731,9 @@ function btPaintRoom(){
     el('btMode').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ const m=+b.dataset.m;
       dbUpdate(R,{tm:m}); });
     if(el('btTn')) el('btTn').querySelectorAll('.sg').forEach(b=>b.onclick=()=>dbUpdate(R,{tn:+b.dataset.n}));
-    if(el('btShuf')) el('btShuf').onclick=()=>{ const ids=P.map(p=>p.sid).sort(()=>Math.random()-.5), tg={};
-      ids.forEach((sid,i)=>tg[sid]=i%n); dbUpdate(R,{tg}); };
+    if(el('btShuf')) el('btShuf').onclick=()=>{ const rm=BT.room||room, nn=btTN(rm), ids=Object.keys(rm.p||{}).sort(()=>Math.random()-.5), tg={};
+      ids.forEach((sid,i)=>tg[sid]=i%nn); dbUpdate(R,{tg}); };
+    if(el('btSkill')) el('btSkill').onclick=()=>{ const rm=BT.room||room; btSkillTeams(rm,Object.keys(rm.p||{}),btTN(rm)); };   /* 누르는 순간의 방·팀 수로 */
     if(team) el('btBody').querySelectorAll('.btp.tap').forEach(b=>b.onclick=()=>{ const sid=b.dataset.sid; dbSet(`${R}/tg/${sid}`,(TM[sid]+1)%n); });
     el('btTopics').querySelectorAll('.chip[data-t]').forEach(b=>b.onclick=()=>{ const t=b.dataset.t;
       if(t==='rand'){ BT.selL=null; if(room.t!=='rand') dbUpdate(R,{t:'rand',ts:null,rt:null}); return; }
@@ -14728,6 +14747,39 @@ function btPaintRoom(){
   }
 }
 /* 12.02 시험용 방장 — 대전 대기실 친구들을 그대로 보스전으로 (주제는 대전 주제, 등급 S · 대기실에서 바꿀 수 있어요) */
+/* 12.03 실력대로 팀 짜기 — 고른 주제의 실전 최고 기록(그 주제 S등급 기준으로 맞춘 점수)으로 뱀 순서 배정 + 바꾸기로 팀 합을 고르게 */
+async function btSkillTeams(room,sids,n){
+  const btn=el('btSkill'); if(btn){ btn.disabled=true; btn.textContent='기록 불러오는 중…'; }
+  try{
+    let L=btSel(room);   /* 🎲 랜덤 주제면 모든 주제의 기록을 평균해요 */
+    if(!L.length) L=SCHOOLS.flatMap(x=>x.topics).filter(t=>TOPICS[t]);
+    const one=t=>{ const C=gradeCuts(t); return C?C[2][1]:20; };
+    const rs=await Promise.all(sids.map(async sid=>{
+      if(!/^\d{5}$/.test(sid)) return {sid,v:0,known:false};
+      const R=(sid===ME.sid?ME.R:(tUsers&&tUsers[sid]&&tUsers[sid].R))||await dbGet('users/'+sid+'/R',{})||{};
+      const vs=L.map(t=>{ const b=+((R[t]||{}).best)||0; return b>0?b/one(t):null; }).filter(x=>x!=null);
+      return {sid, v:vs.length?vs.reduce((a,x)=>a+x,0)/vs.length:0, known:vs.length>0};
+    }));
+    /* 기록이 없는 친구는 기록 있는 친구들의 중간값으로 셈해요 */
+    const kv=rs.filter(r=>r.known).map(r=>r.v).sort((a,b)=>a-b), med=kv.length?kv[Math.floor(kv.length/2)]:1;
+    rs.forEach(r=>{ if(!r.known) r.v=med; r.v+=Math.random()*1e-6; });
+    rs.sort((a,b)=>b.v-a.v);
+    const tg={}, sum=Array(n).fill(0), cnt=Array(n).fill(0);
+    rs.forEach((r,i)=>{ const k=Math.floor(i/n), j=i%n, tm=k%2?n-1-j:j; tg[r.sid]=tm; sum[tm]+=r.v; cnt[tm]++; });
+    /* 두 사람씩 바꿔 보며 팀 합의 차이를 줄여요 (인원 수는 그대로) */
+    const spread=()=>Math.max(...sum)-Math.min(...sum);
+    for(let it=0;it<200;it++){ let best=null, cur=spread();
+      for(const a of rs) for(const b of rs){ const ta=tg[a.sid], tb=tg[b.sid]; if(ta>=tb) continue;
+        sum[ta]+=b.v-a.v; sum[tb]+=a.v-b.v; const sp=spread(); sum[ta]-=b.v-a.v; sum[tb]-=a.v-b.v;
+        if(sp<cur-1e-9){ cur=sp; best=[a,b]; } }
+      if(!best) break; const [a,b]=best, ta=tg[a.sid], tb=tg[b.sid];
+      sum[ta]+=b.v-a.v; sum[tb]+=a.v-b.v; tg[a.sid]=tb; tg[b.sid]=ta; }
+    await dbUpdate('battles/'+room.code,{tg});
+    const nk=rs.filter(r=>!r.known).length;
+    toast(`실력대로 ${n}팀을 나눴어요 · 팀 힘 ${sum.map(x=>x.toFixed(1)).join(' / ')}${nk?` · 기록 없는 ${nk}명은 중간 실력으로 셈했어요`:''}`);
+  }catch(e){ toast('기록을 불러오지 못했어요 — 무작위 섞기를 써 주세요'); }
+  if(btn){ btn.disabled=false; btn.textContent='📊 실력대로 고르게'; }
+}
 async function btToBoss(){
   const room=BT.room; if(!room||room.host!==ME.sid||!isTestSid(ME.sid)) return;
   if(room.st&&room.st!=='wait') return toast('대기실에서만 바꿀 수 있어요');
@@ -16081,17 +16133,28 @@ function goHome(){
 
 /* ═══════════════════ 학교별 메인 ═══════════════════ */
 let HOME_SHUT_OPEN=false;
+/* 중학교 주제의 학기 (2022 개정 교육과정 · 교과서 단원 순서) */
+const MID_SEM={pfac:1,power:1,int:1,alg:1,lineq:1, angle:2,solid:2,
+  expo:1,ineq:1,sys:1,linf:1, simr:2,pyth:2, root:1,factor:1,quad:1, trig:2,circ:2};
 function paintHome(){
   const sc=schoolOf(CUR.school);
   el('homeSchool').textContent=sc.n;
   const open=sc.topics.filter(t=>modeOpen(t,'p')||modeOpen(t,'r')), shut=sc.topics.filter(t=>topicSeen(t)&&!open.includes(t));
   /* 학년 묶음(저학년·고학년 / 1·2·3학년) — 위쪽 탭으로 고르고, 고른 학년의 주제만 보여요 */
-  const grs=[]; open.forEach(t=>{ const g=topicOf(t).gr||''; if(g&&!grs.includes(g)) grs.push(g); });
-  const gk=g=>g.startsWith('저')?0:g.startsWith('고')?1:parseInt(g)||9; grs.sort((x,y)=>gk(x)-gk(y));
+  /* 12.03 중학교는 학년 + 학기(1학년 1학기 … 3학년 2학기)로 나눠요 */
+  const gOf=t=>{ const T=topicOf(t), g=T.gr||''; return sc.k==='m'&&g&&MID_SEM[t]?`${parseInt(g)}-${MID_SEM[t]}`:g; };
+  const grs=[]; open.forEach(t=>{ const g=gOf(t); if(g&&!grs.includes(g)) grs.push(g); });
+  const gk=g=>g.startsWith('저')?0:g.startsWith('고')?1:/^\d-\d$/.test(g)?+g[0]*10+(+g[2]):(parseInt(g)||9)*10; grs.sort((x,y)=>gk(x)-gk(y));
   const pref=LS.get('cmGrTab',{})||{};
-  let gsel=grs.includes(pref[sc.k])?pref[sc.k]:(grs.includes('2학년')?'2학년':grs[0]||'');
-  const tabs=grs.length>1?`<div class="grtabs" role="tablist">${grs.map(g=>`<button class="grtab${g===gsel?' on':''}" role="tab" aria-selected="${g===gsel}" onclick="pickGrade('${sc.k}','${g}')">${g.split(' · ')[0]}${g.includes(' · ')?`<small>${g.split(' · ')[1]}</small>`:''}</button>`).join('')}</div>`:'';
-  const cards=tabs+open.filter(t=>grs.length<2||(topicOf(t).gr||'')===gsel||!topicOf(t).gr).map(topicCard).join('');
+  const semNow=(()=>{ const m=new Date().getMonth()+1; return m>=3&&m<=8?1:2; })();
+  const defM=`${myGradeNo()}-${semNow}`;
+  let gsel=grs.includes(pref[sc.k])?pref[sc.k]:sc.k==='m'&&grs.includes(defM)?defM:(grs.includes('2학년')?'2학년':grs[0]||'');
+  const semTabs=sc.k==='m'&&grs.some(g=>/^\d-\d$/.test(g));
+  const tabs=semTabs?`<div class="semtabs" role="tablist">${[1,2,3].map(y=>{ const ks=[1,2].map(m=>`${y}-${m}`).filter(k=>grs.includes(k)); if(!ks.length) return '';
+      return `<div class="semcol${ks.includes(gsel)?' on':''}"><b class="semy">${y}학년</b><div class="semrow">${[1,2].map(m=>{ const k=`${y}-${m}`, has=grs.includes(k), n=open.filter(t=>gOf(t)===k).length;
+        return `<button class="semb${k===gsel?' on':''}" role="tab" aria-selected="${k===gsel}"${has?` onclick="pickGrade('${sc.k}','${k}')"`:' disabled'}>${m}학기<small>${has?n+'개':'—'}</small></button>`; }).join('')}</div></div>`; }).join('')}</div>`
+    :grs.length>1?`<div class="grtabs" role="tablist">${grs.map(g=>`<button class="grtab${g===gsel?' on':''}" role="tab" aria-selected="${g===gsel}" onclick="pickGrade('${sc.k}','${g}')">${g.split(' · ')[0]}${g.includes(' · ')?`<small>${g.split(' · ')[1]}</small>`:''}</button>`).join('')}</div>`:'';
+  const cards=tabs+open.filter(t=>grs.length<2||gOf(t)===gsel||!topicOf(t).gr).map(topicCard).join('');
   /* 잠긴 주제는 접어 두고, 누르면 펼쳐져요 */
   el('topicList').innerHTML=cards+(shut.length?`<div class="shutbox${HOME_SHUT_OPEN?' open':''}">
       <button class="shuth" onclick="HOME_SHUT_OPEN=!HOME_SHUT_OPEN; paintHome()">${LOCKI}<b>잠긴 주제 ${shut.length}개</b><span>선생님이 열면 위로 올라와요</span><i class="shutarr">${HOME_SHUT_OPEN?'접기 ▴':'펼치기 ▾'}</i></button>
@@ -18733,7 +18796,7 @@ function buildBookHTML(t,isModal){
   return `
     <div class="nbhero">
       <div class="nbtop"><span class="tsym sm">${symHTML(T)}</span>
-        <div class="nbtt"><span class="nbkind">정리 노트${T.gr?` · ${T.gr}`:''}</span><h2>${T.n}</h2></div></div>
+        <div class="nbtt"><span class="nbkind">정리 노트${T.gr?` · ${T.gr}${T.school==='m'&&MID_SEM[T.k]?` ${MID_SEM[T.k]}학기`:''}`:''}</span><h2>${T.n}</h2></div></div>
       <p class="nbsub">${N.sub}</p>
       <div class="nbtoc" style="--n:${toc.length}">${toc.map(([k,n,c])=>`<button data-go="${k}">${BK_IC[k==='why'?'ways':k]}<b>${c}</b><span>${n}</span></button>`).join('')}</div>
     </div>
@@ -19440,13 +19503,16 @@ addEventListener('resize',()=>{ if(bossFsEl()) fitBossFs(); });
 /* 3 · 2 · 1 · 시작! — 소리와 함께 (st: 출발 시각) */
 function bossCountdown(st,done){
   document.querySelectorAll('.bscd').forEach(x=>x.remove());
-  const o=document.createElement('div'); o.className='bscd'; (document.fullscreenElement||document.webkitFullscreenElement||document.body).appendChild(o);
+  const o=document.createElement('div'); o.className='bscd';
+  /* 12.03 전체 화면(진짜·대체) 안에 붙이고, 진행 화면을 다시 그려도 떨어지지 않게 다시 붙여요 */
+  const host=()=>document.fullscreenElement||document.webkitFullscreenElement||document.querySelector('#tBody.fsx')||document.body;
+  host().appendChild(o); BOSS.cdEl=o;
   let last=null;
   const tk=()=>{ const ms=st-serverNow(), n=Math.ceil(ms/1000);
     if(ms<=0){ clearInterval(iv); o.innerHTML='<b class="go">시작!</b><small>빨리 풀수록 큰 대미지!</small>'; try{ SND.go(); }catch(e){}
       setTimeout(()=>o.remove(),700); if(done) done(); return; }
     if(n!==last){ last=n; o.innerHTML=`<b>${Math.min(3,n)}</b><small>보스전이 곧 시작돼요</small>`; try{ SND.tick(n); }catch(e){} } };
-  const iv=setInterval(tk,80); tk();
+  const iv=setInterval(()=>{ if(!o.isConnected||o.parentNode!==host()) host().appendChild(o); tk(); },80); tk();
 }
 function paintTBossLive(box){
   const r=BOSS.room; if(!r||!box) return;
@@ -19533,6 +19599,7 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
   }
   if(A&&BOSS.tBeam!==A.id){ BOSS.tBeam=A.id; setTimeout(()=>bossBeams(Object.keys(aT)),60);
     try{ SND.roar(); }catch(e){} const rd=box.querySelector('.raid'); if(rd){ rd.classList.remove('bsquake'); void rd.offsetWidth; rd.classList.add('bsquake'); } }
+  { const rt=box.querySelector('.raid-top'), ra=el('tbAtk'); if(rt&&ra) ra.style.setProperty('--atkTop',(rt.offsetTop+rt.offsetHeight+6)+'px'); }   /* 반격 경고는 위쪽 정보 줄 바로 아래에 떠요 */
   fitBossFs();
   el('tbQr').onclick=()=>{
     el('bqCode').textContent=r.code;
