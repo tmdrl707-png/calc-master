@@ -2652,7 +2652,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.04 08:10';
+const APP_VER='12.04 08:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -9744,9 +9744,12 @@ function genRT2(){
   }
   return rtK(3,4,3,'x',3);
 }
-function genRT3(){
+/* 12.04 hard = 배수 관계가 맞지 않아 외항·내항의 곱으로만 풀리는 비례식의 비율 (연습 100% · 실전 35%) */
+function genRT3(hard){
+  hard=hard==null?1:hard;
   for(let g=0;g<40;g++){
     if(Math.random()<.6){ const a=ri(1,5), b=ri(1,6); if(a===b||gcd(a,b)!==1) continue;
+      if(Math.random()>=hard){ const k=ri(2,9), s=[a,b,a*k,b*k]; if(Math.max(...s)>60) continue; return rtR(...s,ri(0,3)); }   /* 몇 배인지 보이는 비례식 (3 : 4 = 9 : □) */
       const m=ri(2,4), t=ri(2,9); if(t%m===0||t===m) continue;
       const s=[a*m,b*m,a*t,b*t]; if(Math.max(...s)>60) continue; return rtR(...s,ri(0,3)); }
     const c=ri(0,RT_W.length-1), a=ri(1,5), b=ri(1,6); if(a===b||gcd(a,b)!==1) continue;
@@ -10280,8 +10283,14 @@ Object.assign(TOPICS,{
     sv:1,
     stages:[
       {n:1, name:'비의 성질',     ex:'3 : 4 = 9 : □',  gen:genRT2, take:12, old:[2]},
-      {n:2, name:'비례식',        ex:'4 : 6 = 10 : □', gen:genRT3, take:10, old:[3]},
+      {n:2, name:'비례식',        ex:'4 : 6 = 10 : □', gen:()=>genRT3(1), take:10, old:[3]},
       {n:3, name:'비례배분',      ex:'20 을 3 : 2 로', gen:genRT4, take:10, old:[4]}
+    ],
+    /* 12.04 실전 — 비례식은 몇 배인지 보이는 문제를 늘려요 (외항·내항의 곱으로만 풀리는 문제 35%) */
+    realStages:[
+      {n:1, name:'비의 성질', gen:genRT2},
+      {n:2, name:'비례식', gen:()=>genRT3(.35)},
+      {n:3, name:'비례배분', gen:genRT4}
     ],
     cats:[['RTp'],['RTn'],['RTd'],['RTk'],['RTs'],['RTr'],['RTw'],['RTb']]},BLUE),
   factor:Object.assign({k:'factor', n:'인수분해', sym:'( )( )', school:'m',
@@ -16152,7 +16161,7 @@ function logout(){
    SS : 계산을 아주 잘하는 친구 · SSS : SS 실력에 운까지 더해져야 닿는 기록(SS × 1.12)
    절대평가 — 학생 기록에 맞추지 않고, 등급별 실력(생각 속도)을 정해 둔 풀이 시간 모의실험으로 정했어요(주제·단계별 생각 시간 + 휴대폰 입력 시간 + 문장은 숫자 위주로 훑어 읽는 시간).
    B 기준에 못 미치면 C 등급이에요(11.25). (11.23 저녁 — 34개 주제 전체를 바뀐 문제로 다시 모의실험, 밤에 개편한 7개 주제 다시 모의실험) 선생님 모드 '등급 기준' 탭에서 학생 기록을 참고로 보고 직접 고칠 수 있어요(config/gcut). */
-const GRADE_CUT={addsub:[28,25,21,17,11], gugu:[54,48,42,33,22], fadd:[16,14,12,10,8], fmul:[21,19,15,12,7], ratio:[18,16,13,10,7], factor:[17,15,13,12,7], power:[28,25,20,14,9], pyth:[18,16,13,10,7], lineq:[19,17,14,11,8], boxq:[16,14,12,10,8], pfac:[20,18,15,12,8], linf:[18,16,14,11,6], angle:[20,18,14,10,7], simr:[19,17,12,9,5], dadd:[18,15,12,9,6], int:[25,22,18,14,8], expo:[29,26,22,17,12], root:[22,20,17,13,9], trig:[26,23,17,11,8], logx:[21,19,15,11,6], tfn:[15,13,12,9,8], comb:[20,18,14,11,7], div:[29,26,21,16,11],  mix:[19,17,14,11,7], unit:[26,23,19,15,9], alg:[21,19,15,12,9], ineq:[17,15,13,11,8], sys:[18,16,12,9,6], quad:[19,17,14,12,9], cplx:[21,19,15,12,8], rem:[16,14,11,8,6], seq:[19,17,13,10,7], solid:[22,20,16,12,8], circ:[23,20,16,12,8], disc:[18,16,13,10,6], abs:[21,19,15,11,7], mat:[19,17,13,10,6], fn:[18,16,13,10,6], lim:[20,18,14,11,7], diff:[21,19,15,12,8], integ:[20,18,14,11,7]};
+const GRADE_CUT={addsub:[28,25,21,17,11], gugu:[54,48,42,33,22], fadd:[16,14,12,10,8], fmul:[21,19,15,12,7], ratio:[18,15,12,9,6], factor:[17,15,13,12,7], power:[28,25,20,14,9], pyth:[18,16,13,10,7], lineq:[19,17,14,11,8], boxq:[16,14,12,10,8], pfac:[20,18,15,12,8], linf:[18,16,14,11,6], angle:[20,18,14,10,7], simr:[19,17,12,9,5], dadd:[18,15,12,9,6], int:[25,22,18,14,8], expo:[29,26,22,17,12], root:[22,20,17,13,9], trig:[26,23,17,11,8], logx:[21,19,15,11,6], tfn:[15,13,12,9,8], comb:[20,18,14,11,7], div:[29,26,21,16,11],  mix:[19,17,14,11,7], unit:[26,23,19,15,9], alg:[21,19,15,12,9], ineq:[17,15,13,11,8], sys:[18,16,12,9,6], quad:[19,17,14,12,9], cplx:[21,19,15,12,8], rem:[16,14,11,8,6], seq:[19,17,13,10,7], solid:[22,20,16,12,8], circ:[23,20,16,12,8], disc:[18,16,13,10,6], abs:[21,19,15,11,7], mat:[19,17,13,10,6], fn:[18,16,13,10,6], lim:[20,18,14,11,7], diff:[21,19,15,12,8], integ:[20,18,14,11,7]};
 const GRADE_DEF=JSON.parse(JSON.stringify(GRADE_CUT));
 function applyGcut(o){ Object.keys(GRADE_DEF).forEach(t=>{ const v=o&&o[t], ok=Array.isArray(v)&&v.length===5&&v.every((x,i)=>x>0&&(i===0||x<v[i-1]));
   GRADE_CUT[t].splice(0,5,...(ok?v.map(Number):GRADE_DEF[t])); }); }
