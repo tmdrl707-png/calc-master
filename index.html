@@ -1298,6 +1298,10 @@ kbd{border:1px solid var(--line);border-bottom-width:2px}
 @media(max-width:520px){.eq .cond.cw{font-size:17px;line-height:1.45}}
 .eq .mxn{display:inline-flex;align-items:center;gap:.05em}
 .eq .opr.colon{margin:0 -.04em}
+.tnkrow{align-items:center}.tnkcur{font-size:13px;color:var(--dim);font-weight:700;margin-right:4px}.tnkcur b{color:var(--ink)}
+.eq.eqrt{gap:8px}   /* 비례식은 사이를 조금 좁혀요 */
+.eq .cond.cw.rtc{font-size:24px;line-height:1.45;font-weight:700}   /* 비와 비례식 문장 문제는 글씨를 크게 */
+@media(max-width:520px){.eq .cond.cw.rtc{font-size:20px}}
 
 /* 선생님 — 학생 코인 · 코인 랭킹 */
 .tstats.tcoin{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -1950,9 +1954,9 @@ body.fsxon{overflow:hidden}
 .tbpool .pa .pc.on{background:#0284c7;border-color:#0284c7;color:#fff}.tbpool .pd .pc.on{background:#e11d48;border-color:#e11d48;color:#fff}
 .tbpool .pex{font-size:12px;color:var(--dim)}
 /* 보기 전용 선생님 모드 — 바꾸는 단추는 숨겨요 */
-body.tro #s-teach .admin,body.tro #s-teach #tTestBtn,body.tro #s-teach #tDmTog,body.tro #s-teach [data-chat],body.tro #s-teach [data-mir],
+body.tro #s-teach .admin:not(.tnkrow),body.tro #s-teach #tTestBtn,body.tro #s-teach #tDmTog,body.tro #s-teach [data-chat],body.tro #s-teach [data-mir],
 body.tro #s-teach #tBulkBtn,body.tro #s-teach #tBulkCoin,body.tro #s-teach .tfreeze .tfr,body.tro #s-teach .thead .btn.primary,
-body.tro #s-teach .btn.danger,body.tro #s-teach [data-reset],body.tro #s-teach [data-del],body.tro #s-teach [data-tgset],body.tro #s-teach [data-nkedit],body.tro #s-teach [data-nkdel]{display:none!important}
+body.tro #s-teach .btn.danger,body.tro #s-teach [data-reset],body.tro #s-teach [data-del],body.tro #s-teach [data-tgset]{display:none!important}
 .trohint{font-size:12.5px;font-weight:800;color:#7a4cf0;background:#f4f0ff;border:1px solid #e0d6ff;border-radius:12px;padding:7px 12px;margin-top:8px}
 /* 12.01 대전·보스전 화면 — 맨 위에 늘 보이는 나가기 (아래 단추와 같은 일을 해요) */
 .scrtop{position:sticky;top:max(6px,env(safe-area-inset-top));z-index:40;width:100%;max-width:760px;margin:0 auto 8px;display:flex;pointer-events:none}
@@ -2648,7 +2652,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.03 15:10';
+const APP_VER='12.03 15:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -6493,7 +6497,7 @@ function eqHTML(f,typed,state){
     return fill(t);
   };
   const OPS=['+','−','×','÷'], negFill=state==='ok'&&typed!=null&&/^[-−]/.test(String(typed));
-  return (f.cond?`<span class="cond${f.cb==='w'?' cw':f.cb?' cb':''}">${mfmt(f.cond)}</span>`:'')+
+  return (f.cond?`<span class="cond${f.cb==='w'?' cw':f.cb?' cb':''}${f.k==='rt'?' rtc':''}">${mfmt(f.cond)}</span>`:'')+
     f.eq.map((t,i)=>negFill&&i>0&&OPS.includes(f.eq[i-1])&&typeof t==='string'&&t[0]==='?'?`<span class="opr par">(</span>${tok(t)}<span class="opr par">)</span>`:tok(t)).join('');
 }
 /* 글로 쓴 식 (해설·목록용) — 입력칸 자리에 답을 채웁니다 */
@@ -7233,6 +7237,9 @@ function eqSize(f){
   const w=t=>t==='?'?3:t==='√?'?4:t&&t.u?1:t&&t.g?t.g.map(w).reduce((s,v)=>s+v,0)+t.g.length*.15:
     t&&t.fr?Math.max(L(t.fr[0]),L(t.fr[1]))*.65+1:t&&t.mx?L(t.mx[0])+Math.max(L(t.mx[1]),L(t.mx[2]))*.65+1:t&&t.s!==undefined?L(t.b)+2:
     typeof t==='object'?(t.b==='?'?3:typeof t.b==='object'?w(t.b)+1.2:String(t.b).length)+String(t.e).length*.5+.5:L(t);
+  if(f.k==='rt'){   /* 12.03 비례식의 : 와 = 는 좁아요 — 너무 일찍 글자를 줄이지 않게 (넘치면 fitEq 가 다시 줄여요) */
+    const lr=f.eq.map(t=>t===':'||t==='='?.6:w(t)).reduce((s,v)=>s+v,0)+f.eq.length*.3;
+    return (lr>=15?' eqxs':lr>=12?' eqs':'')+' eqrt'; }
   const len=f.eq.map(w).reduce((s,v)=>s+v,0)+f.eq.length*.5;      /* 사이 간격도 셉니다 */
   return len>=16?' eqxs':len>=11?' eqs':'';
 }
@@ -9565,17 +9572,19 @@ function nfVariant(f){
 }
 
 /* ════════ 비와 비례식 ════════ */
-const RT_W=[   /* 비례식 1줄 스피드 카드 */
-  [(a,b,x)=>`물 : 주스 = ${a} : ${b} · 물 ${x}컵 → 주스`,'컵',1],
-  [(a,b,x)=>`가로 : 세로 = ${a} : ${b} · 가로 ${x}cm → 세로`,'cm',1],
-  [(a,b,x)=>`남 : 여 = ${a} : ${b} · 남 ${x}명 → 여`,'명',1],
-  [(a,b,x)=>`밀가루 : 설탕 = ${a} : ${b} · 밀가루 ${x}g → 설탕`,'g',50]
+/* 12.03 줄임말(→ 앞 몫 등) 대신 무엇을 구하는지 분명한 문장으로 */
+const rtRo=n=>/[360]$/.test(String(n))?'으로':'로';   /* 3(삼)·6(육)·0(영)은 으로, 나머지는 로 */
+const RT_W=[   /* 비례식 문장 문제 */
+  [(a,b,x)=>`물과 주스를 ${a} : ${b}${rtRo(b)} 섞어요. 물이 ${x}컵이면 주스는 몇 컵일까요?`,'컵',1],
+  [(a,b,x)=>`가로와 세로의 비가 ${a} : ${b}인 직사각형이 있어요. 가로가 ${x}cm이면 세로는 몇 cm일까요?`,'cm',1],
+  [(a,b,x)=>`남학생 수와 여학생 수의 비는 ${a} : ${b}예요. 남학생이 ${x}명이면 여학생은 몇 명일까요?`,'명',1],
+  [(a,b,x)=>`밀가루와 설탕을 ${a} : ${b}${rtRo(b)} 넣어요. 밀가루가 ${x}g이면 설탕은 몇 g일까요?`,'g',50]
 ];
-const RT_B=[   /* 비례배분 1줄 스피드 카드 */
-  [(N,a,b,s)=>`사탕 ${N}개 · ${a} : ${b} 배분 → ${s?'앞':'뒤'} 몫`,'개'],
-  [(N,a,b,s)=>`색종이 ${N}장 · ${a} : ${b} 배분 → ${s?'앞':'뒤'} 몫`,'장'],
-  [(N,a,b,s)=>`끈 ${N}cm · ${a} : ${b} 분할 → ${(s?a:b)>(s?b:a)?'긴':'짧은'} 쪽`,'cm'],
-  [(N,a,b,s)=>`구슬 ${N}개 · ${a} : ${b} 배분 → ${s?'앞':'뒤'} 몫`,'개']
+const RT_B=[   /* 비례배분 문장 문제 — s 1 앞사람(전항) · 0 뒷사람(후항) */
+  [(N,a,b,s)=>`사탕 ${N}개를 형과 동생이 ${a} : ${b}${rtRo(b)} 나누어 가져요. ${s?'형':'동생'}은 몇 개를 가질까요?`,'개'],
+  [(N,a,b,s)=>`색종이 ${N}장을 가 모둠과 나 모둠이 ${a} : ${b}${rtRo(b)} 나누어 가져요. ${s?'가':'나'} 모둠은 몇 장을 가질까요?`,'장'],
+  [(N,a,b,s)=>`길이가 ${N}cm인 끈을 ${a} : ${b}${rtRo(b)} 나누어 두 도막으로 잘라요. ${(s?a:b)>(s?b:a)?'긴':'짧은'} 도막은 몇 cm일까요?`,'cm'],
+  [(N,a,b,s)=>`구슬 ${N}개를 지우와 민호가 ${a} : ${b}${rtRo(b)} 나누어 가져요. ${s?'지우':'민호'}는 몇 개를 가질까요?`,'개']
 ];
 const rtF=(key,sk,o)=>F(Object.assign({key, sk, t:'ratio', k:'rt'},o));
 function rtP(a,b,v){
@@ -13618,8 +13627,10 @@ function enterTeacherRO(){
   enterTeacher('live');
 }
 /* 보기 전용일 때는 서버에 쓰는 일을 막아요 (내 시험용 계정 자리와 접속 표시만 허용) */
+let RO_NK=null;
 function roBlock(path){ if(!T_RO) return false; const sid=T_RO_ME&&T_RO_ME.sid; const P=String(path||'');
   if(sid&&(P==='users/'+sid||P.startsWith('users/'+sid+'/')||P==='live/'+sid||P.startsWith('live/'+sid+'/'))) return false;
+  if(RO_NK&&P==='users/'+RO_NK) return false;   /* 12.03 시험용 선생님 모드에서도 닉네임 바꾸기·지우기는 돼요 */
   console.warn('보기 전용 — 쓰지 않음',P); return true; }
 async function enterTeacher(tab){
   isTeacher=true; ME=null; G=null;
@@ -14021,9 +14032,12 @@ function paintTStu(rows){
           <input type="tel" maxlength="4" inputmode="numeric" class="pwin"
                  id="pwn_${esc(r.sid)}" placeholder="새 비밀번호 (비우면 0000)">
           <button class="btn" data-reset="${esc(r.sid)}">비밀번호 초기화</button>
+          <button class="btn danger" data-del="${esc(r.sid)}">계정 삭제</button>
+        </div>
+        <div class="admin tnkrow">   <!-- 12.03 닉네임은 시험용 선생님 모드에서도 바꿀 수 있어요 -->
+          <span class="tnkcur">닉네임 <b>${esc(u.nk||'(학번 그대로)')}</b></span>
           <button class="btn" data-nkedit="${esc(r.sid)}">닉네임 바꾸기</button>
           ${u.nk?`<button class="btn" data-nkdel="${esc(r.sid)}">닉네임 지우기</button>`:''}
-          <button class="btn danger" data-del="${esc(r.sid)}">계정 삭제</button>
         </div>
         <div class="admin">
           <input type="tel" maxlength="6" inputmode="numeric" class="pwin" id="gcn_${esc(r.sid)}" placeholder="코인 수">
@@ -14073,7 +14087,7 @@ function tMsHTML(u){ const M=tMsToday(u); if(!M) return '<div class="chartlab" s
 /* 닉네임 지우기 — 학번으로 돌아가요 (쓴 코인은 돌려주지 않아요) */
 async function clearNick(sid){ const u=tUsers[sid]; if(!u) return;
   if(!confirm(`${sid} 학생의 닉네임 '${u.nk}'을(를) 지울까요?\n학번으로 다시 보여요.`)) return;
-  const t=Date.now(); await dbUpdate('users/'+sid,{nk:'',nkt:t}); u.nk=''; u.nkt=t; NKS[sid]='';
+  const t=Date.now(); RO_NK=sid; try{ await dbUpdate('users/'+sid,{nk:'',nkt:t}); } finally{ RO_NK=null; } u.nk=''; u.nkt=t; NKS[sid]='';
   toast('닉네임을 지웠어요'); paintTeacher(); }
 /* 닉네임 바꾸기 — 부적절한 닉네임을 선생님이 바로 고쳐요 (코인은 건드리지 않고, 학생에게는 다음에 들어올 때·바로 반영돼요) */
 async function editNick(sid){ const u=tUsers[sid]; if(!u) return;
@@ -14082,7 +14096,7 @@ async function editNick(sid){ const u=tUsers[sid]; if(!u) return;
   const v=String(raw).trim().replace(/\s+/g,' ');
   if(v.length>8) return toast('8글자까지만 쓸 수 있어요');
   if(v===(u.nk||'')) return;
-  const t=Date.now(); const ok=await dbUpdate('users/'+sid,{nk:v,nkt:t});
+  const t=Date.now(); RO_NK=sid; let ok; try{ ok=await dbUpdate('users/'+sid,{nk:v,nkt:t}); } finally{ RO_NK=null; }
   if(ok===false&&FB_READY) return toast('바꾸지 못했어요 — 인터넷 연결이나 권한을 확인해 주세요');
   u.nk=v; u.nkt=t; NKS[sid]=v; if(tUsers[sid]&&tUsers[sid]!==u){ tUsers[sid].nk=v; tUsers[sid].nkt=t; }   /* 기다리는 사이 목록이 새로 불러와졌어도 맞춰요 */
   toast(v?`닉네임을 '${v}'(으)로 바꿨어요`:'닉네임을 지웠어요'); paintTeacher(); }
