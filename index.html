@@ -2652,7 +2652,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.03 16:10';
+const APP_VER='12.03 22:50';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -14085,12 +14085,12 @@ function tMsHTML(u){ const M=tMsToday(u); if(!M) return '<div class="chartlab" s
   return `<div class="chartlab" style="margin:10px 0 6px;text-align:left">오늘의 미션 — 학생 기록으로 자동으로 골라요 (약한 곳 → 그 바탕이 되는 곳)</div>
     <div class="tmsl">${M.L.filter(m=>m&&TOPICS[m.t]&&(!m.ft||TOPICS[m.ft])).map(m=>{ const x=missionText(m); return `<div class="tms${m.done?' done':''}"><i>${m.done?'✓':'·'}</i><span><em>${MS_TAG[m.k]}</em> <b>${esc(x.h)}</b><small>${esc(x.w)}</small></span></div>`; }).join('')}</div>`; }
 /* 닉네임 지우기 — 학번으로 돌아가요 (쓴 코인은 돌려주지 않아요) */
-async function clearNick(sid){ const u=tUsers[sid]; if(!u) return;
+async function clearNick(sid){ const u=tUsers[sid]||tTestU[sid]; if(!u) return;   /* 12.03 시험용 계정은 tTestU 에 있어요 */
   if(!confirm(`${sid} 학생의 닉네임 '${u.nk}'을(를) 지울까요?\n학번으로 다시 보여요.`)) return;
   const t=Date.now(); RO_NK=sid; try{ await dbUpdate('users/'+sid,{nk:'',nkt:t}); } finally{ RO_NK=null; } u.nk=''; u.nkt=t; NKS[sid]='';
   toast('닉네임을 지웠어요'); paintTeacher(); }
 /* 닉네임 바꾸기 — 부적절한 닉네임을 선생님이 바로 고쳐요 (코인은 건드리지 않고, 학생에게는 다음에 들어올 때·바로 반영돼요) */
-async function editNick(sid){ const u=tUsers[sid]; if(!u) return;
+async function editNick(sid){ const u=tUsers[sid]||tTestU[sid]; if(!u) return toast('학생 정보를 찾지 못했어요 — 새로고침 후 다시 눌러 주세요');
   const raw=prompt(`${sid} 학생의 새 닉네임을 적어 주세요 (1~8글자)\n지금: ${u.nk||'(학번 그대로)'}\n비우면 학번으로 돌아가요.`,u.nk||'');
   if(raw===null) return;
   const v=String(raw).trim().replace(/\s+/g,' ');
@@ -14098,7 +14098,7 @@ async function editNick(sid){ const u=tUsers[sid]; if(!u) return;
   if(v===(u.nk||'')) return;
   const t=Date.now(); RO_NK=sid; let ok; try{ ok=await dbUpdate('users/'+sid,{nk:v,nkt:t}); } finally{ RO_NK=null; }
   if(ok===false&&FB_READY) return toast('바꾸지 못했어요 — 인터넷 연결이나 권한을 확인해 주세요');
-  u.nk=v; u.nkt=t; NKS[sid]=v; if(tUsers[sid]&&tUsers[sid]!==u){ tUsers[sid].nk=v; tUsers[sid].nkt=t; }   /* 기다리는 사이 목록이 새로 불러와졌어도 맞춰요 */
+  u.nk=v; u.nkt=t; NKS[sid]=v; [tUsers[sid],tTestU[sid]].forEach(x=>{ if(x&&x!==u){ x.nk=v; x.nkt=t; } });   /* 기다리는 사이 목록이 새로 불러와졌어도 맞춰요 */
   toast(v?`닉네임을 '${v}'(으)로 바꿨어요`:'닉네임을 지웠어요'); paintTeacher(); }
 /* 선생님 플레이 — 00000 계정으로 학생처럼 풀고, 랭킹에 '선생님'으로 보여요. 선생님 모드는 다시 00000 · 비밀번호로 */
 async function teacherPlay(){
