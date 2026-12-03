@@ -2652,7 +2652,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.03 15:40';
+const APP_VER='12.03 16:10';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -9668,14 +9668,14 @@ function rtHint(o){
     case 'd': return o.v ? {t:'분모를 100 으로', lines:[`${nfH(o.n,o.d)} = ${nfH(o.n*100/o.d,100)}`, `→ ${B(o.ans)}%`]}
                          : {t:'× 100', lines:[`${+(o.n/o.d).toFixed(3)} × 100 = ${B(o.ans)}`, `→ ${B(o.ans)}%`]};
     case 'k':{ const [s0,s1,s2,s3]=o.s, op=o.dir==='x'?`× ${o.kk}`:`÷ ${o.kk}`;
-      return {t:'비의 성질', lines:['비의 앞항과 뒤항에 0 이 아닌 같은 수를 곱하거나 나누어도 비율은 같아요',
-        `${s0} : ${s1} → 앞항·뒤항 모두 ${op} → ${s2} : ${s3}`, `□ = ${B(o.ans)}`]}; }
+      return {t:'비의 성질', lines:['비의 전항과 후항에 0 이 아닌 같은 수를 곱하거나 나누어도 비율은 같아요',
+        `${s0} : ${s1} → 전항·후항 모두 ${op} → ${s2} : ${s3}`, `□ = ${B(o.ans)}`]}; }
     case 's':{ const L=[];
       if(o.v) L.push(`분모 ${jW(o.d1)} ${o.d2}의 최소공배수 ${jE(o.L)} 곱해요 → ${o.x0} : ${o.y0}`);
       else L.push(`× 10 하면 → ${o.x0} : ${o.y0}`);
       if(o.g>1) L.push(`${jR(o.g)} 나누면 → ${o.x} : ${o.y}`);
       L.push(`□ = ${B(o.ans)}`);
-      return {t:'간단한 자연수의 비로', lines:L.concat([cTip('비의 성질: 앞항과 뒤항에 같은 수를 곱하거나 나눠요')])}; }
+      return {t:'간단한 자연수의 비로', lines:L.concat([cTip('비의 성질: 전항과 후항에 같은 수를 곱하거나 나눠요')])}; }
     case 'r':{ const s=o.s, p=o.pos, outer=p===0||p===3;
       const known=outer?s[1]*s[2]:s[0]*s[3], mate=s[3-p];
       const Ls=[0,1,2,3].map(i=>i===p?'□':s[i]);
