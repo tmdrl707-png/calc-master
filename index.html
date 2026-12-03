@@ -2630,7 +2630,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.03 01:10';
+const APP_VER='12.03 09:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -18924,7 +18924,25 @@ function paintTFreezeBar(){
 }
 
 /* ── 4. 교사 부여·수정 학급 협동 주간 목표 (config/coop) ── */
-const COOP_METRICS={solved:'이번 주 풀이 문항 합계', real:'실전 모드 참여 학생 수', att:'오늘 출석 학생 수'};
+/* 12.03 목표 지표 늘리기 — 이번 주(월요일부터) · 오늘 · 지금까지 */
+const COOP_DEF={
+  solved:{n:'이번 주 풀이 문항 합계', u:'문항', d:500, ti:x=>`이번 주 우리 반 ${x}문제 함께 풀기!`},
+  correct:{n:'이번 주 정답 수 합계', u:'개', d:400, ti:x=>`이번 주 우리 반 정답 ${x}개 모으기!`},
+  acc:{n:'이번 주 반 평균 정답률', u:'%', d:90, ti:x=>`이번 주 반 평균 정답률 ${x}% 넘기기!`},
+  active:{n:'이번 주 20문제 이상 푼 학생 수', u:'명', d:20, ti:x=>`이번 주 ${x}명이 20문제 이상 풀기!`},
+  real:{n:'이번 주 실전 모드 참여 학생 수', u:'명', d:20, ti:x=>`이번 주 ${x}명 실전 도전!`},
+  realN:{n:'이번 주 실전 도전 횟수 합계', u:'번', d:60, ti:x=>`이번 주 실전 ${x}번 도전하기!`},
+  realSum:{n:'이번 주 실전에서 맞힌 문제 합계', u:'문항', d:600, ti:x=>`이번 주 실전으로 ${x}문제 맞히기!`},
+  gradeS:{n:'이번 주 실전 S등급 이상 받은 학생 수', u:'명', d:10, ti:x=>`이번 주 ${x}명이 실전 S등급 받기!`},
+  battle:{n:'이번 주 친구 대전 판 수 합계', u:'판', d:40, ti:x=>`이번 주 친구 대전 ${x}판!`},
+  att:{n:'오늘 출석 학생 수', u:'명', d:25, ti:x=>`오늘 ${x}명 출석!`},
+  ms:{n:'오늘의 미션 모두 끝낸 학생 수', u:'명', d:15, ti:x=>`오늘 ${x}명이 미션 모두 끝내기!`},
+  badge:{n:'지금까지 실전 S등급 이상 개수 합계', u:'개', d:50, ti:x=>`우리 반 S등급 배지 ${x}개 모으기!`},
+  clear:{n:'지금까지 연습 단계 클리어 합계', u:'단계', d:150, ti:x=>`우리 반 연습 단계 ${x}개 클리어!`}
+};
+const COOP_METRICS=Object.fromEntries(Object.entries(COOP_DEF).map(([k,v])=>[k,v.n]));
+const coopUnit=m=>(COOP_DEF[m]||COOP_DEF.solved).u;
+const gradeRank=g=>({SSS:5,SS:4,S:3,A:2,B:1})[g]||0;
 function coopWeekKey(){
   const d=new Date(), day=(d.getDay()+6)%7;
   d.setDate(d.getDate()-day);
@@ -18933,9 +18951,22 @@ function coopWeekKey(){
 function calcCoopProgress(goal,users){
   const U=users||{}, scope=goal.scope||'all', wk=coopWeekKey(), td=todayKey();
   const sids=Object.keys(U).filter(sid=>!isTestSid(sid)&&(scope==='all'||classOf(sid)===scope));
-  if(goal.metric==='real') return sids.filter(sid=>Object.values(U[sid].R||{}).some(r=>r&&arr(r.hist).some(h=>h&&h.d>=wk))).length;
-  if(goal.metric==='att') return sids.filter(sid=>(U[sid].att||{}).d===td).length;
-  return sids.reduce((sum,sid)=>{ const w=(U[sid].wk||{})[wk]; return sum+(w?(+w[0]||0):0); },0);
+  const m=goal.metric, W=sid=>(U[sid].wk||{})[wk]||[0,0,0], sum=f=>sids.reduce((a,sid)=>a+(+f(sid)||0),0), cnt=f=>sids.filter(f).length;
+  const HW=sid=>Object.entries(U[sid].R||{}).flatMap(([t,r])=>arr(r&&r.hist).filter(h=>h&&h.d>=wk).map(h=>({t,n:+h.n||0})));
+  const wkTs=new Date(wk+'T00:00:00').getTime();
+  if(m==='real') return cnt(sid=>HW(sid).length>0);
+  if(m==='att') return cnt(sid=>(U[sid].att||{}).d===td);
+  if(m==='correct') return sum(sid=>W(sid)[1]);
+  if(m==='acc'){ const a=sum(sid=>W(sid)[0]), b=sum(sid=>W(sid)[1]); return a?Math.round(b/a*100):0; }
+  if(m==='active') return cnt(sid=>(+W(sid)[0]||0)>=20);
+  if(m==='realN') return sum(sid=>HW(sid).length);
+  if(m==='realSum') return sum(sid=>HW(sid).reduce((a,h)=>a+h.n,0));
+  if(m==='gradeS') return cnt(sid=>HW(sid).some(h=>gradeRank(gradeOfRec(h.t,h.n))>=3));
+  if(m==='battle') return sum(sid=>arr(U[sid].bh).filter(h=>h&&(+h.d||0)>=wkTs).length);
+  if(m==='ms') return cnt(sid=>{ const x=U[sid].ms; return x&&x.d===td&&arr(x.L).length&&arr(x.L).every(q=>q&&q.done); });
+  if(m==='badge') return sum(sid=>Object.entries(U[sid].R||{}).filter(([t,r])=>TOPICS[t]&&gradeRank(gradeOfRec(t,+(r&&r.best)||0))>=3).length);
+  if(m==='clear') return sum(sid=>Object.entries(U[sid].P||{}).reduce((a,[t,p])=>a+(TOPICS[t]?arr(p&&p.c).filter(n=>hasStage(t,n)).length:0),0));
+  return sum(sid=>W(sid)[0]);
 }
 async function paintCoopStudent(){
   const box=el('coopBox'); if(!box||!ME||ME.guest) return;
@@ -18948,7 +18979,7 @@ async function paintCoopStudent(){
   box.innerHTML=goals.map(g=>{
     const cur=calcCoopProgress(g,U), tgt=Math.max(1,+g.target||100), pct=Math.min(100,Math.round(cur/tgt*100));
     const done=cur>=tgt, claimed=!!(ME.coopC&&ME.coopC[g.id]);
-    const unit=g.metric==='solved'?'문항':'명';
+    const unit=coopUnit(g.metric);
     return `<div class="coopbox${done?' done':''}">
       <div class="coop-hd"><b>🤝 ${esc(g.title||'우리 반 협동 목표')}</b>
         <small>${g.scope==='all'?'전체 반':classLabel(g.scope)}${g.due?` · ~${esc(g.due)}`:''}</small></div>
@@ -18979,8 +19010,8 @@ function paintTCoop(){
     <div class="tcoop-form">
       <label>대상 반<select id="tcScope"><option value="all"${g.scope==='all'?' selected':''}>전체 반</option>
         ${cls.map(x=>`<option value="${x.c}"${g.scope===x.c?' selected':''}>${classShort(x.c)}</option>`).join('')}</select></label>
-      <label>목표 지표<select id="tcMetric">${Object.entries(COOP_METRICS).map(([k,n])=>`<option value="${k}"${g.metric===k?' selected':''}>${n}</option>`).join('')}</select></label>
-      <label>목표 수치<input id="tcTarget" type="number" min="1" value="${g.target||500}"></label>
+      <label>목표 지표<select id="tcMetric">${[['이번 주 (월요일부터)',['solved','correct','acc','active','real','realN','realSum','gradeS','battle']],['오늘',['att','ms']],['지금까지 쌓인 기록',['badge','clear']]].map(([gl,ks])=>`<optgroup label="${gl}">${ks.map(k=>`<option value="${k}"${g.metric===k?' selected':''}>${COOP_METRICS[k]}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <label>목표 수치 (<span id="tcUnit">${coopUnit(g.metric)}</span>)<input id="tcTarget" type="number" min="1" value="${g.target||500}"></label>
       <label>전원 보상 코인<input id="tcReward" type="number" min="0" step="10" value="${g.reward||50}"></label>
       <label>마감일 (선택)<input id="tcDue" type="date" value="${esc(g.due||'')}"></label>
       <label style="grid-column:1/-1">목표 이름 (비우면 자동)<input id="tcTitle" maxlength="40" value="${esc(g.title||'')}" placeholder="예) 이번 주 우리 반 500문제 함께 풀기!"></label>
@@ -18992,7 +19023,7 @@ function paintTCoop(){
     <div class="list-col" style="display:flex;flex-direction:column;gap:10px">
       ${goals.length?goals.map(x=>{
         const cur=calcCoopProgress(x,tUsers), tgt=Math.max(1,+x.target||1), pct=Math.min(100,Math.round(cur/tgt*100));
-        const unit=x.metric==='solved'?'문항':'명';
+        const unit=coopUnit(x.metric);
         return `<div class="coopbox${cur>=tgt?' done':''}" style="max-width:none;margin:0">
           <div class="coop-hd"><b>${x.active?'🟢':'⚪'} ${esc(x.title)}</b>
             <small>${x.scope==='all'?'전체 반':classLabel(x.scope)} · 보상 +${x.reward}코인${x.due?` · ~${esc(x.due)}`:''}</small></div>
@@ -19007,11 +19038,12 @@ function paintTCoop(){
           </div></div>`;
       }).join(''):'<div class="empty">아직 등록된 학급 협동 목표가 없어요. 위에서 새 목표를 만들어 보세요!</div>'}
     </div>`;
+  el('tcMetric').onchange=e=>{ const d=COOP_DEF[e.target.value]; if(d){ el('tcTarget').value=d.d; el('tcTitle').placeholder='예) '+d.ti(d.d); const u=el('tcUnit'); if(u) u.textContent=d.u; } };
   el('tcSave').onclick=async()=>{
     const id=ed?ed.id:('c'+Date.now().toString(36));
     const recC={id, scope:el('tcScope').value||'all', metric:el('tcMetric').value||'solved',
       target:Math.max(1,+el('tcTarget').value||100), reward:Math.max(0,+el('tcReward').value||0),
-      due:(el('tcDue').value||'').trim(), title:(el('tcTitle').value||'').trim()||(m=>m==='solved'?`이번 주 우리 반 ${Math.max(1,+el('tcTarget').value||100)}문제 함께 풀기!`:m==='real'?`이번 주 ${Math.max(1,+el('tcTarget').value||100)}명 실전 도전!`:`오늘 ${Math.max(1,+el('tcTarget').value||100)}명 출석!`)(el('tcMetric').value||'solved'),
+      due:(el('tcDue').value||'').trim(), title:(el('tcTitle').value||'').trim()||(COOP_DEF[el('tcMetric').value]||COOP_DEF.solved).ti(Math.max(1,+el('tcTarget').value||100)),
       active:ed?ed.active:true, at:Date.now()};
     CFG.coop=CFG.coop||{}; CFG.coop[id]=recC; COOP_EDIT=null;
     await dbSet('config/coop/'+id,recC);
