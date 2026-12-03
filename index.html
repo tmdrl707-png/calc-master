@@ -2652,7 +2652,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.03 22:50';
+const APP_VER='12.04 08:10';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -2932,7 +2932,13 @@ const BODY={
     d:'M110,18 C162,18 182,60 182,100 C182,140 162,182 110,182 C58,182 38,140 38,100 C38,60 58,18 110,18 Z M42,100 H178',
     a:{fx:110,eyeY:95,mouthY:108,ew:17,er:6,gr:11,hx:110,top:0,hand:[200,100],gy:200,fdx:30,x0:20,x1:200,y0:0,y1:200}},
   sigma:{n:'시그마',p:2600, sym:'Σ', hs:1, nw:1, pw:44, d:'M190,30 L30,30 L106,100 L30,170 L190,170',
-    a:{fx:110,eyeY:25,mouthY:38,ew:17,er:6,gr:12,hx:110,top:8,hand:[212,34],gy:192,fdx:40,x0:8,x1:212,y0:8,y1:192}}
+    a:{fx:110,eyeY:25,mouthY:38,ew:17,er:6,gr:12,hx:110,top:8,hand:[212,34],gy:192,fdx:40,x0:8,x1:212,y0:8,y1:192}},
+  /* ── 12.04 고등 전용 몸 ── */
+  imag:{n:'허수 i',p:2800, sym:'i', hs:1, nw:1,
+    parts:[{c:1,x:110,y:36,r:24},{x:76,y:72,w:68,h:120,r:30}], shine:[[86,82,12,38]],
+    a:{fx:110,eyeY:116,mouthY:137,ew:14,er:6.4,gr:12,hx:110,top:12,hand:[150,128],gy:192,fdx:16,x0:76,x1:144,y0:12,y1:192}},
+  delta:{n:'델타',p:3200, sym:'Δ', hs:1, nw:1, pw:40, d:'M110,26 L196,174 L24,174 Z',
+    a:{fx:110,eyeY:168,mouthY:182,ew:18,er:6,gr:12,hx:110,top:6,hand:[214,166],gy:196,fdx:58,x0:4,x1:216,y0:6,y1:196}}
 };
 const INF_D='M110,100 C140,60 200,52 205,100 C200,148 140,140 110,100 C80,60 20,52 15,100 C20,148 80,140 110,100 Z';
 BODY.inf.d=INF_D;
@@ -3021,7 +3027,12 @@ const CH_COLORS=[
   {k:'aurora',n:'오로라',   f:'#8fd0ff', l:'#3a4fc4', p:2200, t:3, nw:1, hs:1,
    grad:[[0,'#7cf5d4'],[.5,'#7aa8ff'],[1,'#c08bff']]},
   {k:'holo',  n:'홀로그램', f:'#e8e4ff', l:'#7a6cff', p:5200, t:4, nw:1, hs:1,
-   grad:[[0,'#e0f7ff'],[.25,'#ffd6f5'],[.5,'#d6ffe8'],[.75,'#fff5c8'],[1,'#d9d6ff']]}
+   grad:[[0,'#e0f7ff'],[.25,'#ffd6f5'],[.5,'#d6ffe8'],[.75,'#fff5c8'],[1,'#d9d6ff']]},
+  /* 12.04 고등 전용 색 */
+  {k:'euler', n:'오일러 e', f:'#6fe0c2', l:'#11705e', p:2600, t:3, nw:1, hs:1,
+   grad:[[0,'#b6f7e6'],[.5,'#5fd6b8'],[1,'#2a9ac0']]},
+  {k:'galaxy',n:'은하수',   f:'#241a5c', l:'#b79bff', p:3400, t:4, nw:1, hs:1, dark:1,
+   grad:[[0,'#3a2a8a'],[.55,'#241a5c'],[1,'#0e1033']]}
 ];
 const colorOf=k=>CH_COLORS.find(c=>c.k===k)||CH_COLORS[0];
 const TIERNAME2={0:'기본',1:'일반',2:'인기',3:'특별',4:'최고 인기'};
@@ -3531,6 +3542,98 @@ const NEW2=[
   return g+P(`M110,${cy} L${(110+Math.cos(a)*128).toFixed(1)},${(cy-Math.sin(a)*128).toFixed(1)}`,'none','#ff6b9a',2,' opacity=".7"')+C(110+Math.cos(a)*128,cy-Math.sin(a)*128,5,'#ff6b9a');}}
 ];
 ITEMS.push(...NEW2);
+/* ═══ 12.04 고등 전용 3차 — 복소수·행렬·극한·미분·적분·수열·로그 ═══ */
+/* 몸 바깥 오른쪽 위에 띄우는 작은 말풍선 */
+const HSBUB=(b,t,c)=>{ const w=t.length*8+16, x=Math.min(b.x1+4,236-w/2)-w/2+w/2, y=Math.max(b.y0-14,-32);
+  return P(`M${x-6},${y+11} L${x-14},${y+22} L${x+4},${y+11}`,'#fff',INK,1.6)+R(x-w/2,y-11,w,22,11,'#fff',INK,1.8)+T(x,y+4.5,t,11,c,900); };
+const NEW_HS3=[
+/* ───── 머리 ───── */
+{id:'hLimCap',cat:'hat',n:'lim 야구모자',p:450,hs:1,nw:1,d:b=>{const x=b.hx,y=b.top+5;
+  return P(`M${x-28},${y} Q${x-28},${y-30} ${x},${y-31} Q${x+28},${y-30} ${x+28},${y} Z`,'#4f6bff',INK,2.2)+P(`M${x+10},${y} Q${x+34},${y-2} ${x+44},${y+5} L${x+28},${y+5} Z`,'#2f48d8',INK,2)+
+    C(x,y-31,3,'#ffd23f',INK,1.4)+T(x-2,y-10,'lim',12,'#fff')+T(x-2,y-1.5,'x→∞',6.5,'#ffd23f',800);}},
+{id:'hTangent',cat:'hat',n:'접선 머리띠 (미분)',p:620,hs:1,nw:1,d:b=>{const x=b.hx,y=b.top+4, px=x+9, py=y-24-(-.9);
+  const cv=`M${x-26},${y-6} Q${x},${y-56} ${x+26},${y-6}`;
+  return P(`M${x-27},${y+2} Q${x},${y-15} ${x+27},${y+2}`,'none',INK,7)+P(`M${x-27},${y+2} Q${x},${y-15} ${x+27},${y+2}`,'none','#ff8a1f',3.6)+
+    P(cv,'none',INK,7)+P(cv,'none','#4dd4ff',3.6)+P(`M${x-14},${y-40} L${x+32},${y-22}`,'none','#ff4f6d',2.6)+C(x+9,y-31,3.6,'#ff4f6d',INK,1.4)+
+    T(x+30,y-30,"f′",9,'#ff4f6d',900,' stroke="#fff" stroke-width="2.4" paint-order="stroke"');}},
+
+/* ───── 표정 ───── */
+{id:'fImag',cat:'face',n:'i² = −1 깜짝',p:260,hs:1,nw:1,d:b=>{const k=KS(b);
+  return EYES(b).map(([x,y])=>C(x,y,b.er*1.3,'#fff',b.ink,1.8*k)+C(x,y,b.er*.6,b.ink)).join('')+E(b.fx,b.mouthY+2*k,(4.6*k).toFixed(1),(6*k).toFixed(1),'#ff7a8a',b.ink,2.2*k)+
+    HSBUB(b,'i² = −1','#7b61ff');}},
+{id:'fConv',cat:'face',n:'수렴! 뿌듯',p:240,hs:1,nw:1,d:b=>{const k=KS(b);
+  return EYES(b).map(([x,y])=>P(`M${x-6*k},${y+2*k} Q${x},${y-6*k} ${x+6*k},${y+2*k}`,'none',b.ink,3*k)).join('')+cheekSVG(b)+
+    P(`M${b.fx-8*k},${b.mouthY-2*k} Q${b.fx},${b.mouthY+8*k} ${b.fx+8*k},${b.mouthY-2*k}`,'none',b.ink,2.8*k)+
+    HSBUB(b,'→ 0 수렴!','#18b07a');}},
+
+/* ───── 얼굴 ───── */
+{id:'eMatGl',cat:'eye',n:'행렬 [ ] 안경',p:360,hs:1,nw:1,d:b=>{const [l,r]=EYES(b), g=b.gr+2, y=b.eyeY;
+  const br=(x,s)=>P(`M${x+s*5},${y-g} H${x} V${y+g} H${x+s*5}`,'none','#4b2fd1',3.2);
+  return LENS(l[0],l[1],b.gr,'#7b61ff',2)+LENS(r[0],r[1],b.gr,'#7b61ff',2)+br(l[0]-g-2,1)+br(r[0]+g+2,-1)+P(`M${l[0]+b.gr},${y-2} H${r[0]-b.gr}`,'none','#7b61ff',2.6);}},
+{id:'eMonoE',cat:'eye',n:'e 외알 안경',p:480,hs:1,nw:1,d:b=>{const [,r]=EYES(b), g=b.gr+3;
+  return C(r[0],r[1],g,'#fff',0,0,'.3')+C(r[0],r[1],g,'none','#a87400',3.6)+C(r[0],r[1],g,'none','#ffd23f',1.6)+
+    P(`M${r[0]+g*.7},${r[1]+g*.7} Q${r[0]+g+6},${r[1]+g+16} ${r[0]+g-2},${r[1]+g+30}`,'none','#a87400',1.6)+
+    T(r[0]+g+8,r[1]-g-2,'e',13,'#11705e',900,` stroke="#fff" stroke-width="2.4" paint-order="stroke"`);}},
+
+/* ───── 목·몸 ───── */
+{id:'nBowDx',cat:'neck',n:'dx 나비넥타이',p:420,hs:1,nw:1,d:b=>{const x=b.fx,y=b.ny;
+  return P(`M${x},${y} L${x-17},${y-9} L${x-17},${y+9} Z`,'#ff4f6d',INK,2)+P(`M${x},${y} L${x+17},${y-9} L${x+17},${y+9} Z`,'#ff4f6d',INK,2)+
+    R(x-6,y-6,12,12,3,'#fff',INK,1.8)+T(x,y+3.4,'dx',7,'#ff4f6d',900);}},
+
+/* ───── 손 ───── */
+{id:'hdInteg',cat:'hand',n:'∫ 마법 지팡이',p:850,hs:1,nw:1,d:b=>{const [x,y]=b.hand, d=`M${x+16},${y-50} C${x+16},${y-60} ${x+4},${y-60} ${x+4},${y-48} L${x+2},${y+2} C${x+2},${y+12} ${x-10},${y+12} ${x-10},${y+2}`;
+  return P(d,'none',INK,7.5)+P(d,'none','#c9b8ff',4)+STAR(x+18,y-56,8,'#ffd23f')+SPARK(x+30,y-40,4.5,'#fff')+SPARK(x+4,y-66,3.6,'#ffe066');}},
+{id:'hdGraph',cat:'hand',n:'도함수 그래프 판',p:640,hs:1,nw:1,d:b=>{const [x,y]=b.hand, X=x-2, Y=y-50;
+  return G(`rotate(-8 ${X+22} ${Y+22})`,R(X,Y,46,42,4,'#fff',INK,2.2)+P(`M${X+5},${Y+36} H${X+42} M${X+8},${Y+39} V${Y+4}`,'none','#9aa3b5',1.4)+
+    P(`M${X+8},${Y+34} Q${X+24},${Y-8} ${X+40},${Y+30}`,'none','#4f6bff',2.2)+P(`M${X+8},${Y+14} L${X+40},${Y+14}`,'none','#ff4f6d',1.8,' stroke-dasharray="3 2"')+
+    C(X+24,Y+14,2.4,'#ff4f6d')+T(X+35,Y+11,"f′=0",6,'#ff4f6d',800));}},
+
+/* ───── 등 ───── */
+{id:'bkArea',cat:'back',n:'넓이 망토 (정적분)',p:1500,hs:1,nw:1,d:b=>{const y0=Math.max(b.y0+18,30), y1=Math.min(b.y1+6,212), L=b.x0-30, Rr=b.x1+30; let bars='';
+  for(let i=0;i<6;i++){ const xx=L+i*(Rr-L)/6, t=(i+.5)/6, h=(y1-y0)*(.45+.45*Math.sin(t*Math.PI)); bars+=R(xx.toFixed(1),(y1-h).toFixed(1),((Rr-L)/6-2).toFixed(1),h.toFixed(1),2,'#7b61ff',0,0).replace('/>',' opacity=".22"/>'); }
+  const cv=`M${L},${y1} L${L},${(y1-(y1-y0)*.45).toFixed(1)} Q110,${(y0-(y1-y0)*.45).toFixed(1)} ${Rr},${(y1-(y1-y0)*.45).toFixed(1)} L${Rr},${y1} Z`;
+  return P(cv,'#c9b8ff',INK,2.4,' fill-opacity=".75"')+bars+T(L+14,y1-8,'a',11,'#4b2fd1',900)+T(Rr-14,y1-8,'b',11,'#4b2fd1',900);}},
+
+/* ───── 발 ───── */
+{id:'ftArrow',cat:'foot',n:'x→∞ 로켓 신발',p:760,hs:1,nw:1,d:b=>{let g='';
+  [b.ftx-b.fdx,b.ftx+b.fdx].forEach((x,i)=>{ const s=i?1:-1, y=b.gy;
+    g+=P(`M${x-12*s},${y-4} L${x-12*s},${y+8} L${x+18*s},${y+8} Q${x+20*s},${y} ${x+8*s},${y-4} Z`,'#4f6bff',INK,2.2)+
+      P(`M${x-12*s},${y+2} l${-10*s},-4 l0,8 Z`,'#ff8a1f',INK,1.4)+P(`M${x-6*s},${y+3} H${x+10*s}`,'none','#fff',2.2); });
+  return g+T(b.ftx,b.gy+24,'x → ∞',10,'#4f6bff',900);}},
+
+/* ───── 효과 ───── */
+{id:'fxCplx',cat:'fx',n:'복소평면 별자리',p:950,hs:1,nw:1,d:b=>{const cx=110, cy=(b.y0+b.y1)/2, R0=118, pts=[[0,'1','#ff4f6d'],[90,'i','#4f6bff'],[180,'−1','#18b07a'],[270,'−i','#ffb800']];
+  return C(cx,cy,R0,'none','#7b61ff',1.6,'.5').replace('/>',' stroke-dasharray="4 6"/>')+
+    pts.map(([d,t,c])=>{ const a=d*Math.PI/180, x=cx+Math.cos(a)*R0, y=Math.max(-36,Math.min(236,cy-Math.sin(a)*R0)); return STAR(x,y,8,c)+T(x+(d===180?-16:d===0?16:0),y+(d===90?-12:d===270?22:4),t,11,c,900,` stroke="#fff" stroke-width="2.6" paint-order="stroke"`); }).join('');}},
+{id:'fxFib',cat:'fx',n:'피보나치 수열',p:1000,hs:1,nw:1,d:b=>{const F=[1,1,2,3,5,8,13,21]; let g='';
+  F.forEach((v,i)=>{ const a=Math.PI*(1.05-i/7.6), x=110+Math.cos(a)*120, y=Math.max(b.y0,20)+40-Math.sin(a)*96;
+    g+=T(x,y,v,11+i*1.6,['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#4dabf7','#7b61ff','#ff6b9a','#18b07a'][i],900,` stroke="${INK}" stroke-width="1.2" paint-order="stroke"`); });
+  return g;}},
+
+/* ───── 친구 ───── */
+{id:'pInteg',cat:'pet',n:'꼬마 ∫',p:850,hs:1,nw:1,d:b=>{const x=b.px, y=b.gy-2, d=`M${x+10},${y-36} C${x+10},${y-44} ${x+1},${y-44} ${x+1},${y-34} L${x-1},${y-4} C${x-1},${y+4} ${x-10},${y+4} ${x-10},${y-4}`;
+  return P(d,'none',INK,10)+P(d,'none','#c9b8ff',6)+C(x-2.4,y-26,1.7,INK)+C(x+3.4,y-26,1.7,INK)+P(`M${x-2},${y-21} q2.5,2 5,0`,'none',INK,1.3);}},
+{id:'pE',cat:'pet',n:'꼬마 e',p:950,hs:1,nw:1,d:b=>{const x=b.px, y=b.gy-17, d=`M${x-12},${y} H${x+12} C${x+12},${y-16} ${x-12},${y-16} ${x-12},${y} C${x-12},${y+16} ${x+6},${y+16} ${x+11},${y+8}`;
+  return P(d,'none',INK,10)+P(d,'none','#6fe0c2',6)+C(x-4,y-6,1.7,INK)+C(x+4,y-6,1.7,INK)+
+    R(x-10,y-34,26,12,4,'#fff',INK,1.4)+T(x+3,y-25,'2.718',7,'#11705e',900);}},
+
+/* ───── 테두리 ───── */
+{id:'frGalaxy',cat:'frame',n:'은하 테두리',p:1300,hs:1,nw:1,d:b=>ringSVG(b.k,[[52,'#241a5c'],[44,'#3a2a8a'],[36,'#7b61ff',' stroke-dasharray="1 9" opacity=".9"'],[30,'#b79bff'],[19,'#fff']])+
+  SPARK(b.x0-6,b.y0+10,7,'#fff')+SPARK(b.x1+8,b.y1-14,6,'#ffe066')+SPARK(b.x1+2,b.y0-2,4,'#fff')},
+{id:'frSeq',cat:'frame',n:'수열 점선 테두리',p:700,hs:1,nw:1,d:b=>ringSVG(b.k,[[44,'#18b07a',' stroke-dasharray="2 4 6 4 10 4"'],[34,'#c8f2d9'],[26,'#18b07a',' stroke-dasharray="1 5"'],[19,'#fff']])},
+
+/* ───── 배경 ───── */
+{id:'bgRiemann',cat:'stage',n:'구분구적 무대',p:950,hs:1,nw:1,d:b=>{let g=R(-40,-48,300,292,20,'#f4f1ff','#d9d0ff',2); const base=222, f=x=>base-40-150*Math.sin((x+40)/300*Math.PI)*.9;
+  for(let i=0;i<10;i++){ const x=-30+i*28; g+=R(x,f(x+14).toFixed(1),26,(base-f(x+14)).toFixed(1),2,'#c9b8ff','#7b61ff',1.2).replace('/>',' opacity=".7"/>'); }
+  let d=`M-38,${f(-38).toFixed(1)}`; for(let x=-30;x<=258;x+=8) d+=` L${x},${f(x).toFixed(1)}`;
+  return CLIPBG(g+P(`M-38,${base} H258`,'none','#4b2fd1',2)+P(d,'none','#ff4f6d',3)+T(200,-14,'∫ f(x) dx',16,'#4b2fd1',900,' opacity=".5"'));}},
+{id:'bgCplx',cat:'stage',n:'복소평면',p:1100,hs:1,nw:1,d:b=>{let g=R(-40,-48,300,292,20,'#0f1430');
+  for(let x=-30;x<260;x+=28) g+=P(`M${x},-46 V242`,'none','#1f2858',1);
+  for(let y=-34;y<244;y+=28) g+=P(`M-38,${y} H258`,'none','#1f2858',1);
+  g+=P('M-38,106 H256 M106,-46 V242','none','#5a68b8',2)+T(244,98,'Re',11,'#8f9be0',800)+T(122,-30,'Im',11,'#8f9be0',800);
+  return CLIPBG(g+C(190,22,4,'#ffd23f')+T(206,18,'3+4i',11,'#ffd23f',800)+P('M106,106 L190,22','none','#ffd23f',1.6,' opacity=".6" stroke-dasharray="4 4"'));}}
+];
+ITEMS.push(...NEW_HS3);
 /* ═══ 랜덤 상자에서만 나오는 한정 아이템 (상점에서는 살 수 없음) ═══ */
 const BOX_ITEMS=[
 {id:'bxRainGl',cat:'eye',box:1,n:'무지개 안경',p:2000,d:b=>{const [l,r]=EYES(b), g=b.gr+1, cs=['#ff6b6b','#ffd43b','#4dabf7'];
