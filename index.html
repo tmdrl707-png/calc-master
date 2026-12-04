@@ -1622,6 +1622,35 @@ div.smt{cursor:default}
 .bsed-pv b{font-size:14px}.bsed-pv small{color:var(--dim);font-weight:700;margin-left:auto;font-size:12px}
 .bsed-in #tbEdGo{grid-column:1/-1}
 #tBody.fsx .bsed,#tBody:fullscreen .bsed{display:none}
+.grdset{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.grdline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grdline.top{align-items:flex-start}
+.grdtp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1}.grdtp small{color:var(--dim);font-weight:700;font-size:12px}
+.grdtp .pk{opacity:.45;text-decoration:line-through}.grdtp .pk.on{opacity:1;text-decoration:none}
+.grdrule{font-size:13px;color:var(--dim);font-weight:700}.grdrule b{color:#2f5bea}
+.grdsum{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}
+.grdbig b{font-size:30px;font-weight:900;color:#1f7a45}.grdbig span{font-weight:800;color:var(--dim);margin-left:4px}
+.grdbar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;flex:1;min-width:60px}.grdbar i{display:block;height:100%;background:linear-gradient(90deg,#2f9e44,#69db7c);border-radius:99px}
+.grdbar.big{height:12px;min-width:120px}.grdpct{font-weight:900;color:#1f7a45}
+.grdcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}
+@media(max-width:760px){.grdcols{grid-template-columns:1fr}}
+.grdbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}.grdbox.ok{background:#effaf2;border-color:#b6e6c3}
+.grdbox h4{margin:0 0 10px;font-size:15px}.grdbox h4 b{color:#2f5bea}.grdbox.ok h4 b{color:#1f7a45}.grdbox h4 small{color:var(--dim);font-weight:700;font-size:12px;margin-left:4px}
+.grdchips{display:flex;flex-wrap:wrap;gap:6px}.grdchip{background:#fff;border:1px solid #b6e6c3;border-radius:99px;padding:5px 10px;font-size:13px}
+.grdchip small,.grdwho small{color:var(--dim);font-weight:700}
+.grdrow{padding:9px 0;border-top:1px dashed var(--line)}.grdrow:first-of-type{border-top:0}
+.grdwho{display:flex;align-items:center;gap:6px;font-size:14px}.grdk{margin-left:auto;font-weight:900;color:#2f5bea;font-size:13px}
+.grdrow .grdbar{margin:5px 0 6px}
+.grdmiss{display:flex;flex-wrap:wrap;gap:5px}.grdmiss span{font-size:12px;border-radius:8px;padding:3px 7px;background:var(--soft);font-weight:700}
+.grdmiss em{font-style:normal;color:var(--dim);font-weight:700}
+.grdmiss .gC,.grdmiss .g0{background:#ffe3e3}.grdmiss .gB,.grdmiss .gA{background:#fff3bf}
+.grdtbl{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;max-height:70vh}
+.grdtbl table{border-collapse:separate;border-spacing:0;font-size:12.5px;min-width:100%}
+.grdtbl th,.grdtbl td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.grdtbl th{position:sticky;top:0;background:#f7f8fb;z-index:1;font-size:12px}.grdtbl th small{display:block;color:var(--dim);font-weight:700;font-size:10.5px}
+.grdtbl td:first-child,.grdtbl th:first-child{position:sticky;left:0;background:#fff;text-align:left;z-index:2}.grdtbl th:first-child{z-index:3;background:#f7f8fb}
+.grdtbl td{font-weight:900}.grdtbl td small{display:block;font-weight:700;font-size:10px;opacity:.7}
+.grdtbl td.ok{background:#d3f9d8;color:#1f7a45}.grdtbl td.gC,.grdtbl td.g0{background:#fff5f5;color:#c92a2a}.grdtbl td.gB:not(.ok),.grdtbl td.gA:not(.ok),.grdtbl td.gS:not(.ok){background:#fff9db;color:#946200}
+.grdtbl tr.okr td:first-child{background:#effaf2}
 .tmap{margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .tmap>summary{cursor:pointer;font-weight:900;font-size:14px;list-style:none}
 .tmap>summary::-webkit-details-marker{display:none}
@@ -2652,7 +2681,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.04 08:40';
+const APP_VER='12.04 09:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -13732,7 +13761,7 @@ let isTeacher=false, tTab='rank', tTopic='gugu', tOpen=null, tUsers={}, tClass='
 const tSave=()=>{ if(isTeacher&&tPwH4) LS.set(MEKEY,{teacher:1,ph:tPwH4,tab:tTab}); };
 /* 12.01 시험용 계정의 '보기 전용' 선생님 모드 — 누가 가입했는지·지금 접속 중인지·기록을 살펴보기만 해요 */
 let T_RO=false, T_RO_ME=null;
-const T_RO_TABS=['live','rank','cls','fact','stu'];
+const T_RO_TABS=['live','rank','cls','fact','stu','grad'];
 function enterTeacherRO(){
   if(!ME||!isTestSid(ME.sid)||ME.sid===TEACHER_ID) return;
   T_RO=true; T_RO_ME=ME; document.body.classList.add('tro');
@@ -13795,10 +13824,10 @@ function paintTeacher(){
   const seg=(lab,arr)=>`<div class="tseg"><span class="tlab">${lab}</span><div class="segs">${arr.map(([k,n])=>
     `<button class="sg${tTab===k?' on':''}" data-k="${k}">${n}</button>`).join('')}</div></div>`;
   if(T_RO&&!T_RO_TABS.includes(tTab)) tTab='live';
-  el('tTabs').innerHTML=seg('기록',[['live','지금 접속'],['rank','랭킹'],['cls','학급 대항'],['fact','정답률'],['stu','학생 정보']])
+  el('tTabs').innerHTML=seg('기록',[['live','지금 접속'],['rank','랭킹'],['cls','학급 대항'],['fact','정답률'],['stu','학생 정보'],['grad','🎓 졸업']])
     +(T_RO?'<div class="trohint">🧪 시험용 계정 — 보기 전용이에요. 코인·비밀번호·설정은 바꿀 수 없어요.</div>':seg('수업 · 설정',[['coop','협동 목표'],['boss','반 보스전'],['grade','등급 기준'],['tl','모드 잠금']]));
   el('tTabs').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ if(b.dataset.k!=='boss'&&typeof bossFsOff==='function') bossFsOff(); tTab=b.dataset.k; tOpen=null; tSave(); paintTeacher(); });
-  const showT=!(tTab==='live'||tTab==='tl'||tTab==='cls'||tTab==='coop'||tTab==='boss'||tTab==='grade'||(tTab==='rank'&&!RKK[tRk].topic)), showC=!(tTab==='tl'||tTab==='cls'||tTab==='coop'||tTab==='boss'||tTab==='grade');
+  const showT=!(tTab==='grad'||tTab==='live'||tTab==='tl'||tTab==='cls'||tTab==='coop'||tTab==='boss'||tTab==='grade'||(tTab==='rank'&&!RKK[tRk].topic)), showC=!(tTab==='tl'||tTab==='cls'||tTab==='coop'||tTab==='boss'||tTab==='grade');
   el('tTopicBar').style.display=showT?'':'none';
   el('tClassBar').style.display=showC?'':'none';
   el('tTopicBar').parentNode.style.display=(showT||showC)?'':'none';
@@ -13821,6 +13850,7 @@ function paintTeacher(){
   else if(tTab==='coop') paintTCoop();
   else if(tTab==='boss') paintTBoss();
   else if(tTab==='grade') paintTGrade();
+  else if(tTab==='grad') paintTGrad();
   else if(tTab==='tl') paintTTl();
   else if(tTab==='fact') paintTFact();
   else paintTStu(teacherRows(tTopic,true,true));
@@ -14255,6 +14285,43 @@ async function teacherWipe(){
 /* ── 등급 기준 — 등급은 절대평가(기본값)예요. 학생 기록은 참고로만 보여 주고, 바꾸고 싶으면 직접 입력해요 (config/gcut) ── */
 function pctl(a,q){ if(!a.length) return 0; const s=a.slice().sort((x,y)=>x-y), i=(s.length-1)*q, lo=Math.floor(i), hi=Math.ceil(i); return s[lo]+(s[hi]-s[lo])*(i-lo); }
 let tgEdit='';
+/* 12.04 🎓 졸업 — 고른 학교의 (고른) 주제를 모두 실전 ○등급 이상이면 졸업. 기준은 이 기기에 저장돼요 */
+const GRAD_GR=['B','A','S','SS'];
+function gradCfg(){ const c=Object.assign({sc:'e',g:'A',off:[],tbl:0},LS.get('cmGrad',{})||{}); if(!SCHOOLS.some(x=>x.k===c.sc)) c.sc='e'; if(!GRAD_GR.includes(c.g)) c.g='A'; c.off=arr(c.off); return c; }
+function paintTGrad(){
+  const C=gradCfg(), save=()=>{ LS.set('cmGrad',C); paintTGrad(); };
+  const sc=SCHOOLS.find(x=>x.k===C.sc), all=sc.topics.filter(t=>TOPICS[t]), T=all.filter(t=>!C.off.includes(t));
+  const need=gradeRank(C.g);
+  const sids=Object.keys(tUsers).filter(sid=>!tClass||classOf(sid)===tClass).sort();
+  const rowOf=sid=>{ const u=tUsers[sid]||{}, R=u.R||{};
+    const cells=T.map(t=>{ const n=+((R[t]||{}).best)||0, g=n>0?(gradeOfRec(t,n)||'C'):'', ok=gradeRank(g)>=need; return {t,n,g,ok}; });
+    return {sid,u,cells,ok:T.length>0&&cells.every(c=>c.ok),k:cells.filter(c=>c.ok).length}; };
+  const rows=sids.map(rowOf), done=rows.filter(r=>r.ok), yet=rows.filter(r=>!r.ok).sort((a,b)=>b.k-a.k||a.sid.localeCompare(b.sid));
+  const pct=rows.length?Math.round(done.length/rows.length*100):0;
+  const nm=r=>`<b>${esc(r.sid)}</b>${(r.u.nk||NKS[r.sid])?` <small>${esc(r.u.nk||NKS[r.sid])}</small>`:''}`;
+  const cutOf=t=>{ const c=gradeCuts(t), x=c&&c.find(([g])=>g===C.g); return x?x[1]:null; };
+  const gcl=g=>g?'g'+g:'g0';
+  const tbl=`<div class="grdtbl"><table><thead><tr><th>학생</th>${T.map(t=>`<th title="${esc(topicOf(t).n)}">${esc(topicOf(t).n)}<small>${C.g} ${cutOf(t)??''}개</small></th>`).join('')}<th>졸업</th></tr></thead><tbody>
+    ${done.concat(yet).map(r=>`<tr class="${r.ok?'okr':''}"><td>${nm(r)}</td>${r.cells.map(c=>`<td class="${gcl(c.g)}${c.ok?' ok':''}">${c.g||'·'}${c.n?`<small>${c.n}</small>`:''}</td>`).join('')}<td>${r.ok?'🎓':`${r.k}/${T.length}`}</td></tr>`).join('')}</tbody></table></div>`;
+  const list=`<div class="grdcols">
+      <div class="grdbox ok"><h4>🎓 졸업 <b>${done.length}명</b></h4>${done.length?`<div class="grdchips">${done.map(r=>`<span class="grdchip">${nm(r)}</span>`).join('')}</div>`:'<div class="cempty">아직 졸업한 학생이 없어요</div>'}</div>
+      <div class="grdbox"><h4>⏳ 아직 <b>${yet.length}명</b> <small>졸업에 가까운 순</small></h4>${yet.length?yet.map(r=>{ const miss=r.cells.filter(c=>!c.ok);
+        return `<div class="grdrow"><div class="grdwho">${nm(r)}<span class="grdk">${r.k}/${T.length}</span></div><div class="grdbar"><i style="width:${T.length?Math.round(r.k/T.length*100):0}%"></i></div>
+          <div class="grdmiss">${miss.map(c=>`<span class="${gcl(c.g)}">${esc(topicOf(c.t).n)} <b>${c.g||'기록 없음'}</b>${c.n?` · ${c.n}개`:''}${cutOf(c.t)!=null?` <em>→ ${cutOf(c.t)}개</em>`:''}</span>`).join('')}</div></div>`; }).join(''):'<div class="cempty">모두 졸업했어요 🎉</div>'}</div></div>`;
+  el('tBody').innerHTML=`<div class="grdset">
+      <div class="grdline"><span class="tlab">학교</span><div class="segs" id="grdSc">${SCHOOLS.map(x=>`<button class="sg${x.k===C.sc?' on':''}" data-v="${x.k}">${x.n}</button>`).join('')}</div></div>
+      <div class="grdline"><span class="tlab">기준</span><div class="segs" id="grdG">${GRAD_GR.map(g=>`<button class="sg${g===C.g?' on':''}" data-v="${g}">${g} 이상</button>`).join('')}</div></div>
+      <div class="grdline top"><span class="tlab">주제</span><div class="grdtp" id="grdT">${all.map(t=>`<button class="pk${C.off.includes(t)?'':' on'}" data-t="${t}">${esc(topicOf(t).n)}</button>`).join('')}<small>누르면 넣고 빼요 · ${T.length}개 주제</small></div></div>
+      <div class="grdrule">${esc(sc.n)} ${T.length}개 주제를 <b>모두 실전 ${C.g}등급 이상</b> 받으면 졸업이에요${tClass?` · ${esc(classShort(tClass))}`:' · 전체 학생'}</div>
+    </div>
+    <div class="grdsum"><div class="grdbig"><b>${done.length}</b><span>/ ${rows.length}명 졸업</span></div><div class="grdbar big"><i style="width:${pct}%"></i></div><span class="grdpct">${pct}%</span>
+      <button class="btn" id="grdView">${C.tbl?'📋 명단으로 보기':'🗂 표로 보기'}</button></div>
+    ${T.length?(C.tbl?tbl:list):'<div class="cempty">주제를 하나 이상 넣어 주세요</div>'}`;
+  el('grdSc').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ C.sc=b.dataset.v; C.off=[]; save(); });
+  el('grdG').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ C.g=b.dataset.v; save(); });
+  el('grdT').querySelectorAll('.pk').forEach(b=>b.onclick=()=>{ const t=b.dataset.t; C.off=C.off.includes(t)?C.off.filter(x=>x!==t):C.off.concat(t); save(); });
+  el('grdView').onclick=()=>{ C.tbl=C.tbl?0:1; save(); };
+}
 function paintTGrade(){
   const box=el('tBody'), topics=TOPIC_ORDER.filter(t=>GRADE_DEF[t]);
   const rows=topics.map(t=>{ const v=Object.keys(tUsers).map(sid=>+((((tUsers[sid].R||{})[t])||{}).best)||0).filter(x=>x>0);
