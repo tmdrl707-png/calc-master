@@ -2709,7 +2709,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.04 12:10';
+const APP_VER='12.04 12:20';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -17793,7 +17793,7 @@ function podiumHTML(R,val,unit,meSid){
     return `<div class="cbp p${rank}${meSid&&r.sid===meSid?' me':''}" data-sid="${esc(r.sid)}"><div class="cbpav">${avatarSVG(r.ch)}</div>
       <span class="medal m${rank}">${rank}</span><b>${whoHTML(r.sid,r.u)}</b><em>${val(r)}${unit?`<small>${unit}</small>`:''}</em><i style="height:${[0,58,42,30][rank]}px"></i></div>`; }).join('')}</div>`;
 }
-const belowPod=R=>R.length>=2?R.filter(o=>o.rank>3):R;
+const belowPod=R=>R.length>=2?R.slice(3):R;   /* 12.04 시상대에 못 오른 공동 3위도 목록에 보여요 (전에는 빠졌어요) */
 function rkRow(o,val,sub,unit,opt){
   const {r,rank}=o, me=ME&&r.sid===ME.sid; opt=opt||{};
   return `<div class="rk${rank<=3?' top':''}${me?' me':''}${opt.go?' rkgo':''}" data-sid="${esc(r.sid)}">
