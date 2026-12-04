@@ -1609,13 +1609,37 @@ div.smt{cursor:default}
 .btboss{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin:10px 0 0;padding:10px 12px;background:#f3ecff;border-color:#c9b4ff;color:#5b2bd6;font-weight:900}
 .btboss small{font-weight:700;font-size:11.5px;color:#7a5ad8}
 .btboss[disabled]{opacity:.5}
- #btInv,.btinvb{width:100%;margin:0 0 10px}.btinvb small{opacity:.7;font-weight:500}
+ .grdceleb{position:relative;overflow:hidden;text-align:center;max-width:360px}
+.grdceleb h3{font-size:22px;margin:4px 0 8px}.grdceleb p{margin:0 0 12px;line-height:1.5}
+.grdcap{font-size:64px;animation:grdbob 1.6s ease-in-out infinite}
+@keyframes grdbob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-8px) rotate(6deg)}}
+.grdprize{display:inline-flex;flex-direction:column;align-items:center;background:#fff6d1;border-radius:16px;padding:10px 22px;margin:0 0 12px}
+.grdprize .coin{font-size:24px;font-weight:900}.grdprize small{font-size:12px;opacity:.7}
+.grdopen{background:#e9f8ef;color:#0d7a45;border-radius:14px;padding:10px 12px;margin:0 0 14px;font-size:14.5px}
+.grdconf{position:absolute;inset:0;pointer-events:none}
+.grdconf i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;opacity:.9;animation:grdfall 2.6s linear infinite}
+@keyframes grdfall{to{transform:translateY(560px) rotate(540deg)}}
+.mpgr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px}
+.mpgr.done{background:#f1faf4;border-color:#bfe8cf}
+.mpgrh{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}
+.mpgrok{color:#0d7a45;font-weight:800;font-size:13px}.mpgrk{font-weight:800;color:#555}
+.mpgr .grdmiss{margin-top:6px}.mpgrnote{font-size:12px;opacity:.65;margin:6px 0 0}
+.grdchipme{background:#e9f8ef!important;color:#0d7a45}
+#btInv,.btinvb{width:100%;margin:0 0 10px}.btinvb small{opacity:.7;font-weight:500}
  #chatPeek{position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);right:8px;z-index:9998;max-width:min(230px,62vw);background:rgba(24,22,48,.93);color:#fff;
   border-radius:14px;padding:8px 26px 8px 12px;box-shadow:0 8px 22px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:1px;font-size:13px;cursor:pointer;
   transform:translateX(calc(100% + 16px));opacity:0;transition:transform .25s ease,opacity .25s ease;pointer-events:none}
 #chatPeek.on{transform:none;opacity:1;pointer-events:auto}
 #chatPeek b{font-size:12px;color:#ffd23f}#chatPeek span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#chatPeek small{font-size:10.5px;opacity:.65}
 #chatPeek button{position:absolute;top:4px;right:6px;border:0;background:none;color:#fff;font-size:16px;opacity:.7;cursor:pointer}
+.bsquick{background:#f4f0ff;border:1px solid #ddd2ff;border-radius:16px;padding:10px 12px;margin:0 0 10px}
+.bsq-h{font-weight:800;font-size:14px;margin:0 0 8px}.bsq-h b{color:#4b2fd1}.bsq-h small{display:block;font-weight:600;font-size:12px;color:var(--dim);margin-top:2px}
+.bsq-c{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bsq{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #d6cbff;border-radius:99px;padding:3px 10px 3px 4px;font-size:13px;font-weight:800;color:#3b25a8}
+.bsq.main{border-color:#2f5bea}.bsq .bsav{width:28px;height:28px;display:inline-block}.bsq .bsav svg{width:100%;height:100%}
+.bsq button{border:0;background:none;color:#8a7ad6;font-size:16px;font-weight:900;cursor:pointer;padding:0 0 0 2px;line-height:1}
+.bsq.add{position:relative;background:#4b2fd1;color:#fff;border-color:#4b2fd1;padding:7px 14px;cursor:pointer}
+.bsq.add select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .bsext{display:flex;flex-direction:column;gap:6px;grid-column:1/-1}
 .bsext-l{font-size:12.5px;font-weight:800;color:var(--dim)}.bsext-l small{font-weight:700}
 .bsext-c{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -2486,6 +2510,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
       </div>
     </div>
     <div class="mpbox mpdiag" id="mpDiag"></div>
+    <div class="mpbox mpgrad" id="mpGrad"></div>
     <div class="mpbox">
       <div class="mphd"><h3>이번 주의 나 <small>vs 지난주의 나</small></h3></div>
       <div id="mpWeek"></div>
@@ -2716,7 +2741,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.04 14:00';
+const APP_VER='12.04 14:50';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -14934,7 +14959,7 @@ function btPaintRoom(){
     <div class="btcode"><span>방 번호</span><b>${room.code}</b></div>
     <button class="qrcard btqr" id="btQr" type="button" aria-label="초대 QR 크게 보기"><span class="qrimg">${qrSVG(btInviteUrl(room.code))}</span>
       <span class="qrtx"><b>QR로 친구 초대</b><small>카메라로 찍으면 방에 바로 들어와요 · 누르면 크게 보여요<br>학번 로그인이 안 된 친구는 닉네임만 써서 비회원으로 참가해요</small></span></button>
-    ${ME.guest?'':`<button class="btn btinvb" id="btInv" type="button">👥 지금 접속한 친구 초대하기${ME.sid===TEACHER_ID?' <small>· 모두 초대도 돼요</small>':''}</button>`}
+    ${ME.guest?'':`<button class="btn btinvb" id="btInv" type="button">👥 지금 접속한 친구 초대하기${ME.sid===TEACHER_ID||isTestSid(ME.sid)?' <small>· 모두 초대도 돼요</small>':''}</button>`}
     ${host?`<div class="btlab">대결</div><div class="segs" id="btMode"><button class="sg${team?'':' on'}" data-m="0">개인전</button><button class="sg${team&&!tot?' on':''}" data-m="1">팀전</button><button class="sg tot${tot?' on':''}" data-m="2">🤝 팀 총합제</button></div>
       <div class="btkhelp">${tot?'🤝 <b>팀 총합제</b> · 모두 <b>서로 다른 문제</b>를 각자 풀어요. 팀 친구들이 맞힌 개수를 모두 더해 팀끼리 겨뤄요.'
         :team?'<b>팀전</b> · 모두 <b>같은 문제</b>를 보고 먼저 맞힌 사람이 우리 팀에 1점을 보태요.':'<b>개인전</b> · 모두 <b>같은 문제</b>를 보고 가장 먼저 맞힌 사람이 1점.'}</div>
@@ -15017,12 +15042,13 @@ async function btToBoss(){
   const n=Object.keys(room.p||{}).filter(s=>s!==ME.sid).length;
   if(!n) return toast('함께 옮겨 갈 친구가 없어요');
   if(!confirm(`방 친구 ${n}명과 함께 보스전으로 옮길까요?\n나는 보스전 진행(방장) 화면으로 가요.`)) return;
-  const cand=[room.t].concat(btSel(room)||[]).filter(t=>t&&TOPICS[t]&&t!=='rand'&&t!=='multi');
-  const t=cand[0]||'addsub', g='S', per=bossPerHPof(t,g);
+  const cand=[room.t].concat(btSel(room)||[]).filter((t,i,a)=>t&&TOPICS[t]&&t!=='rand'&&t!=='multi'&&a.indexOf(t)===i);
+  const t=cand[0]||'addsub', g='S', per=bossPerHPof(t,g), ts=cand.slice(0,BOSS_MAXN);   /* 12.04 대전에서 고른 주제가 여러 개면 보스도 여러 마리 */
   let code='';
   for(let i=0;i<8;i++){ const c=String(1000+Math.floor(Math.random()*9000)), ex=await dbGet('bosses/'+c,null); if(!ex||ex.state==='win'||ex.state==='fail'){ code=c; break; } }
   if(!code) return toast('보스전 방 번호를 만들지 못했어요 — 다시 눌러 주세요');
-  const br={code, host:ME.sid, t, bossName:bossLookOf(t).n, grade:g, per, target:per, sec:BOSS_SEC, state:'wait', p:{}, createdAt:Date.now(), from:room.code};
+  const br={code, host:ME.sid, t, bossName:ts.length>1?`보스 ${ts.length}마리 연합`:bossLookOf(t).n, grade:g, per, target:per, sec:BOSS_SEC, state:'wait', p:{}, createdAt:Date.now(), from:room.code};
+  if(ts.length>1) br.ts=ts;
   if(!(await dbSet('bosses/'+code,br))&&FB_READY) return toast('서버에 보스전 방을 저장하지 못했어요 — 인터넷 연결이나 Firebase 규칙(bosses)을 확인해 주세요');
   const bcode=room.code;
   await dbUpdate('battles/'+bcode,{st:'boss',bc:code});
@@ -15998,7 +16024,7 @@ function meFrom(sid,u){
           hu:u.hu||0, bt:u.bt||null, bw:u.bw||0, bp:u.bp||0, bh:arr(u.bh), h:u.h||'', cu:Object.assign({},u.cu||{}),
           att:u.att||null, ms:u.ms||null, gw:u.gw||null, wk:u.wk||{}, pq:u.pq||{}, nk:nkOf(sid,u), nkt:u.nkt||0,
           ach:Object.assign({},u.ach||{}), ttl:u.ttl||'', coopC:Object.assign({},u.coopC||{}),
-          nbSeen:arr(u.nbSeen), noteN:u.noteN||0, nmN:u.nmN||0, bossW:u.bossW||0, gwN:u.gwN||0};
+          nbSeen:arr(u.nbSeen), noteN:u.noteN||0, nmN:u.nmN||0, bossW:u.bossW||0, gwN:u.gwN||0, grd:Object.assign({},u.grd||{})};
 }
 function rec(t){ const R=ME.R||(ME.R={}); const r=R[t]||(R[t]={best:0,hist:[]});
   if(!Array.isArray(r.hist)) r.hist=[]; return r; }
@@ -16048,6 +16074,7 @@ function mergeFrom(u){
   ME.own=uniq(ME.own,u.own).filter(id=>ITEM(id));
   ME.ownS=uniq(ownShapes(),u.ownS).filter(k=>CH_SHAPES.some(x=>x.k===k));
   ME.ownC=uniq(ownColors(),u.ownC).filter(k=>CH_COLORS.some(x=>x.k===k));
+  if(u.grd&&typeof u.grd==='object'){ const G0=ME.grd||(ME.grd={}); Object.keys(u.grd).forEach(k=>{ const v=+u.grd[k]||0; if(v&&(!G0[k]||v<G0[k])) G0[k]=v; }); }
   ME.boxN=Math.max(ME.boxN||0,u.boxN||0); ME.bw=Math.max(ME.bw||0,u.bw||0); ME.bp=Math.max(ME.bp||0,u.bp||0);
   if(u.cu){ const cu=ME.cu||(ME.cu={}); Object.keys(u.cu).forEach(k=>{ cu[k]=Math.max(cu[k]||0,+u.cu[k]||0); }); }
   if(u.R&&typeof u.R==='object') Object.keys(u.R).forEach(t=>{ const b=u.R[t]; if(!b) return; const R=ME.R||(ME.R={}), a=R[t];
@@ -16097,7 +16124,7 @@ function saveMe(){
       pc:ME.pc||null,W:ME.W||{},fs:ME.fs||{},boxN:ME.boxN||0,
       hu:ME.hu||0,bt:ME.bt||null,bw:ME.bw||0,bp:ME.bp||0,bh:(ME.bh||[]).slice(-30),cu:ME.cu||{},
       att:ME.att||null,ms:ME.ms||null,gw:ME.gw||null,wk:ME.wk||{},pq:ME.pq||{},nk:ME.nk||'',nkt:ME.nkt||0,
-      ach:ME.ach||{},ttl:ME.ttl||'',coopC:ME.coopC||{},nbSeen:ME.nbSeen||[],noteN:ME.noteN||0,nmN:ME.nmN||0,bossW:ME.bossW||0,gwN:ME.gwN||0,
+      ach:ME.ach||{},ttl:ME.ttl||'',coopC:ME.coopC||{},nbSeen:ME.nbSeen||[],noteN:ME.noteN||0,nmN:ME.nmN||0,bossW:ME.bossW||0,gwN:ME.gwN||0,grd:ME.grd||{},
       la:Date.now(),   /* 마지막으로 기록이 저장된 시각 — 선생님 '지금 접속'의 최근 순서에 써요 */
       h:ME.h||((LS.get(MEKEY,{})||{}).h)||''})));
   });
@@ -16312,15 +16339,73 @@ const myGradeNo=()=>{ const c=+String((ME&&ME.sid)||'')[0]; return c>=1&&c<=3?c:
 function topicSeen(t){
   if(canSeeAll()) return true;
   const sc=SCHOOLS.find(s=>s.topics.includes(t)); if(!sc) return true;
-  if(sc.k==='h') return false;
+  if(sc.k==='h') return gradDone('m');   /* 12.04 중학교를 졸업하면 고등학교가 열려요 */
   if(sc.k==='m'){ const g=parseInt(topicOf(t).gr); return !(g>0)||g<=myGradeNo(); }
   return true;
 }
-const hsOpen=()=>canSeeAll();   /* 고등 전용 · 고등학교는 시험용 계정과 선생님에게만 */
+const hsOpen=()=>canSeeAll()||gradDone('m');   /* 고등 전용 · 고등학교는 시험용 계정과 선생님에게만 */
 const shopOpenNow=()=>CFG.shop&&CFG.shop.open===true;   /* 상점은 처음에 잠겨 있고 선생님이 열어 줄 때까지 코인만 모입니다 */
 /* 12.04 시험용 계정은 모드 잠금과 상관없이 모든 주제·모드가 열려요 (선생님 모드 화면은 그대로 잠금 상태를 보여 줘요) */
 const testAll=()=>!isTeacher&&!!(ME&&!ME.guest&&ME.sid&&isTestSid(ME.sid));
-const modeOpen=(t,m)=>testAll()?!!TOPICS[t]:(CFG.tl[m]||[]).includes(t)&&topicSeen(t);
+const modeOpen=(t,m)=>testAll()?!!TOPICS[t]:((CFG.tl[m]||[]).includes(t)||gradOpenT(t))&&topicSeen(t);
+/* ═══ 12.04 졸업 — 한 학교의 실전 모드를 모두 A등급 이상 받으면 졸업 ═══
+   졸업하면 축하 + 코인, 다음 학교 주제(연습·실전·대전)가 선생님 잠금과 상관없이 열려요.
+   초등 → 중학교 열림 (학년에 맞는 주제만) · 중학교 → 고등학교 열림. 기록은 users/{학번}/grd = {e:시각, m:시각, h:시각} */
+const GRAD_NEED='A', GRAD_COIN={e:1000,m:2000,h:3000}, GRAD_NEXT={e:'m',m:'h'};
+const gradDone=k=>!isTeacher&&!!(ME&&!ME.guest&&ME.grd&&ME.grd[k]);
+function gradOpenT(t){ if(isTeacher||!ME||ME.guest) return false; const sc=SCHOOLS.find(s=>s.topics.includes(t)); if(!sc) return false;
+  const prev=Object.keys(GRAD_NEXT).find(k=>GRAD_NEXT[k]===sc.k); return !!prev&&gradDone(prev); }
+function gradTopics(k){ const sc=schoolOf(k); return sc.topics.filter(t=>TOPICS[t]&&gradeCuts(t)&&(k!=='m'||canSeeAll()||(()=>{ const g=parseInt(topicOf(t).gr); return !(g>0)||g<=myGradeNo(); })())); }
+function gradState(k){
+  const T=gradTopics(k), need=gradeRank(GRAD_NEED);
+  const cells=T.map(t=>{ const n=+((ME.R||{})[t]||{}).best||0, g=n>0?(gradeOfRec(t,n)||'C'):'', C=gradeCuts(t), cut=(C.find(([x])=>x===GRAD_NEED)||[])[1];
+    return {t,n,g,cut,ok:gradeRank(g)>=need}; });
+  return {T,cells,k:cells.filter(c=>c.ok).length,ok:T.length>0&&cells.every(c=>c.ok),done:gradDone(k)};
+}
+async function checkGrad(){
+  if(!ME||ME.guest||isTeacher||checkGrad.busy) return;
+  const ready=SCHOOLS.map(s=>s.k).filter(k=>!gradDone(k)&&gradState(k).ok&&(k==='e'||gradDone('e')||canSeeAll()||k!=='h'));
+  if(!ready.length) return;
+  checkGrad.busy=1;
+  try{
+    await refreshMe();   /* 다른 기기에서 이미 졸업했으면 코인을 두 번 받지 않게 */
+    const got=[];
+    for(const k of ready){ if(gradDone(k)||!gradState(k).ok) continue;
+      ME.grd=Object.assign({},ME.grd||{},{[k]:Date.now()}); ME.coin+=GRAD_COIN[k]; got.push(k); }
+    if(!got.length) return;
+    await saveMe(); paintMe();
+    for(const k of got) await gradCeleb(k);
+    if(el('s-school').classList.contains('on')) paintSchools();
+    if(el('s-mine').classList.contains('on')) openMineRepaint();
+  } finally { checkGrad.busy=0; }
+}
+function gradCeleb(k){
+  return new Promise(res=>{
+    const sc=schoolOf(k), nx=GRAD_NEXT[k]&&schoolOf(GRAD_NEXT[k]);
+    let o=el('ovGrad'); if(!o){ o=document.createElement('div'); o.className='overlay'; o.id='ovGrad'; document.body.appendChild(o); }
+    const conf=Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*.18}s;background:${['#ffd23f','#ff6b8b','#4f7cff','#12c48b','#a06bff'][i%5]}"></i>`).join('');
+    o.innerHTML=`<div class="modal grdceleb"><div class="grdconf">${conf}</div>
+      <div class="grdcap">🎓</div><h3>${sc.n} 졸업을 축하해요!</h3>
+      <p>${sc.n} 실전 모드 <b>${gradTopics(k).length}개 주제</b>를 모두 <b>${GRAD_NEED}등급 이상</b> 받았어요.</p>
+      <div class="grdprize"><span class="coin"><i></i>+${GRAD_COIN[k]}</span><small>졸업 축하 코인</small></div>
+      ${nx?`<div class="grdopen">🔓 이제 <b>${nx.n}</b> 유형에 도전할 수 있어요!${k==='e'?'<br><small>내 학년까지 배운 중학교 주제가 열려요</small>':''}</div>`:'<div class="grdopen">🏆 계산 마스터 과정을 모두 마쳤어요!</div>'}
+      <div class="row">${nx?`<button class="btn" data-x>닫기</button><button class="btn primary" data-go>${nx.n}로 가기 →</button>`:'<button class="btn primary" data-x>고마워요!</button>'}</div></div>`;
+    const done=()=>{ o.classList.remove('on'); res(); };
+    o.querySelector('[data-x]').onclick=done;
+    if(o.querySelector('[data-go]')) o.querySelector('[data-go]').onclick=()=>{ done(); pickSchool(GRAD_NEXT[k]); };
+    o.classList.add('on'); try{ SND.coin(); }catch(e){}
+  });
+}
+function gradMineHTML(){
+  if(!ME||ME.guest) return '';
+  const L=SCHOOLS.filter(s=>gradTopics(s.k).length&&(s.k==='e'||gradDone(s.k)||gradOpenT(s.topics[0])||s.topics.some(topicOpen))).map(s=>{ const st=gradState(s.k), d=ME.grd&&ME.grd[s.k];
+    const miss=st.cells.filter(c=>!c.ok);
+    return `<div class="mpgr${d?' done':''}"><div class="mpgrh"><b>${d?'🎓':'📘'} ${s.n}</b>${d?`<span class="mpgrok">졸업 · ${new Date(d).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</span>`:`<span class="mpgrk">${st.k}/${st.T.length}</span>`}</div>
+      ${d?'':`<div class="grdbar"><i style="width:${st.T.length?Math.round(st.k/st.T.length*100):0}%"></i></div>
+      <div class="grdmiss">${miss.slice(0,12).map(c=>`<span class="${c.g?'g'+c.g:'g0'}">${esc(topicOf(c.t).n)} <b>${c.g||'기록 없음'}</b>${c.cut!=null?` <em>→ ${c.cut}개</em>`:''}</span>`).join('')}${miss.length>12?`<span>외 ${miss.length-12}개</span>`:''}</div>`}</div>`; }).join('');
+  return `<div class="mphd"><h3>🎓 졸업 <small>한 학교의 실전 모드를 모두 ${GRAD_NEED}등급 이상 받으면 졸업</small></h3></div>${L}
+    <p class="mpgrnote">졸업하면 축하 코인을 받고 다음 학교 유형이 열려요 (초등 ${GRAD_COIN.e} · 중등 ${GRAD_COIN.m} · 고등 ${GRAD_COIN.h}코인)</p>`;
+}
 const topicOpen=t=>modeOpen(t,'p')||modeOpen(t,'r')||modeOpen(t,'b');
 function topicShut(t){ toast('아직 잠겨 있어요 — 선생님이 열어 주면 할 수 있어요'); }
 const LOCKI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
@@ -16334,7 +16419,7 @@ function openSchool(){
   el('schoolHi').innerHTML=`<b>${esc(whoPlain(ME.sid))}</b>${ME.sid===TEACHER_ID?'':' 님'}, 오늘은 어디서 시작할까요?`;
   paintSchools(); paintMissionBox(false);
   if(typeof paintCoopStudent==='function') paintCoopStudent();
-  loadCfg().then(()=>{ paintMe(); if(el('s-school').classList.contains('on')){ paintSchools(); checkAttendance(); paintMissionBox(); if(typeof paintCoopStudent==='function') paintCoopStudent(); } });
+  loadCfg().then(()=>{ paintMe(); setTimeout(checkGrad,900); if(el('s-school').classList.contains('on')){ paintSchools(); checkAttendance(); paintMissionBox(); if(typeof paintCoopStudent==='function') paintCoopStudent(); } });
   /* 우리 반 색이 바뀌었으면 내 캐릭터에도 반영 (학급 아이템이 그 색으로 그려져요) */
   loadClass().catch(()=>{});
 }
@@ -17194,7 +17279,7 @@ function btInvList(){
 function btInvPaint(){
   const o=el('ovInv'); if(!o) return; const b=o.querySelector('.frbody');
   if(!BT.code||!BT.room||BT.room.st!=='wait'){ b.innerHTML='<div class="cempty">대기실에서만 초대할 수 있어요</div>'; return; }
-  const L=btInvList(), tch=ME.sid===TEACHER_ID, left=L.filter(r=>!BT.inv[r.sid]);
+  const L=btInvList(), tch=ME.sid===TEACHER_ID||isTestSid(ME.sid), left=L.filter(r=>!BT.inv[r.sid]);
   b.innerHTML=`<p class="frnote">방 <b>${esc(BT.code)}</b> · 초대받은 친구 화면에 <b>들어가기</b> 버튼이 떠요 (문제 푸는 중이면 작은 알림으로)</p>
     ${tch&&L.length?`<button class="btn primary" id="invAll" style="width:100%;margin:0 0 10px" ${left.length?'':'disabled'}>📣 ${left.length?`접속한 학생 ${left.length}명 모두 초대`:'모두 초대했어요'}</button>`:''}
     ${L.map(({sid,x})=>`<div class="lvrow on"><span class="lvdot"></span><b>${esc(sid)}</b>${x.nk?`<small class="nsid">${esc(x.nk)}</small>`:''}${isTestSid(sid)?'<small class="nsid" style="color:#7a4cf0">시험용</small>':''}
@@ -17604,6 +17689,7 @@ async function finish(timeUp){
   show('s-end');
 
   await saveMe(); paintMe();
+  setTimeout(checkGrad,1200);
   const box=el('endChart'); box.style.display='';
   box.innerHTML=lineChart(r.hist,{h:160,mode:'try',t});
   const h=r.hist, prev=h.length>1?h[h.length-2].n:null;
@@ -17744,7 +17830,9 @@ function openMineRepaint(){
     <span class="mpchip coinchip"><span class="coin"><i></i>${ME.coin}</span></span>
     <span class="mpchip">${isTestSid(ME.sid)?'시험용 계정':String(ME.sid)===TEACHER_ID?'선생님':ME.guest?'비회원':classLabel(classOf(ME.sid))}</span>
     <span class="mpchip">가진 것 ${ownItems().length+ownShapes().length+ownColors().length}개</span>
-    <span class="mpchip">친구 대전 ${ME.bw||0}승 ${Math.max(0,(ME.bp||0)-(ME.bw||0))}패</span>`;
+    <span class="mpchip">친구 대전 ${ME.bw||0}승 ${Math.max(0,(ME.bp||0)-(ME.bw||0))}패</span>
+    ${SCHOOLS.filter(x=>gradDone(x.k)).map(x=>`<span class="mpchip grdchipme">🎓 ${x.n} 졸업</span>`).join('')}`;
+  { const gb=el('mpGrad'), h=gradMineHTML(); if(gb){ gb.innerHTML=h; gb.style.display=h?'':'none'; } }
   paintMine(); paintMineBattle(); paintMineOwn(); paintMineGrowth();
   if(typeof paintMineAch==='function') paintMineAch();
 }
@@ -19793,12 +19881,31 @@ function bossAtkTick(r){
 const BOSS_MAXN=4;
 function bossExtHTML(id,main,ext){
   const topics=SCHOOLS.flatMap(x=>x.topics).filter(k=>TOPICS[k]&&k!==main&&!ext.includes(k));
-  return `<div class="bsext" id="${id}"><span class="bsext-l">함께 나올 보스 <small>(선택 · 최대 ${BOSS_MAXN}마리 · 그 단원 문제를 맞히면 그 보스가 맞아요)</small></span>
+  return `<div class="bsext" id="${id}"><span class="bsext-l">🐲 등장 보스 <b>${ext.length+1}마리</b> <small>· ＋를 눌러 다른 단원 보스를 더하면 여러 마리가 함께 나와요 (최대 ${BOSS_MAXN}마리 · 그 단원 문제를 맞히면 그 보스가 맞아요)</small></span>
     <div class="bsext-c"><span class="bsx main">${esc(topicOf(main).n)}</span>${ext.map(t=>`<span class="bsx">${esc(topicOf(t).n)}<button data-x="${t}" aria-label="빼기">×</button></span>`).join('')}
-    ${ext.length<BOSS_MAXN-1?`<select data-add><option value="">+ 보스 추가</option>${topics.map(k=>`<option value="${k}">${topicOf(k).n}</option>`).join('')}</select>`:''}</div></div>`; }
+    ${ext.length<BOSS_MAXN-1?`<select data-add><option value="">＋ 보스 추가</option>${topics.map(k=>`<option value="${k}">${topicOf(k).n}</option>`).join('')}</select>`:''}</div></div>`; }
 function bossExtWire(id,ext,re){ const b=el(id); if(!b) return;
   b.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>{ const i=ext.indexOf(x.dataset.x); if(i>=0) ext.splice(i,1); re(); });
   const a=b.querySelector('[data-add]'); if(a) a.onchange=()=>{ if(a.value&&!ext.includes(a.value)&&ext.length<BOSS_MAXN-1) ext.push(a.value); re(); }; }
+/* 12.04 대기실에서 바로 보이는 '등장 보스' 줄 — 누르는 즉시 방에 반영돼요 (🔁 보스 바꾸기를 열지 않아도) */
+function bossQuickHTML(r){
+  const ts=bossTs(r), all=SCHOOLS.flatMap(x=>x.topics).filter(k=>TOPICS[k]&&!ts.includes(k));
+  return `<div class="bsquick"><div class="bsq-h">🐲 등장 보스 <b>${ts.length}마리</b><small>${ts.length>1?'그 단원 문제를 맞히면 그 보스가 맞아요 · 보스마다 HP는 나눠져요':'다른 단원 보스를 더하면 문제가 섞여 나와요 (최대 '+BOSS_MAXN+'마리)'}</small></div>
+    <div class="bsq-c">${ts.map((t,i)=>`<span class="bsq${i?'':' main'}"><i class="bsav">${bossAv(ts.length>1?t:(r.lk||t),{tight:true})}</i>${esc(topicOf(t).n)}${ts.length>1?`<button data-qx="${t}" aria-label="${esc(topicOf(t).n)} 보스 빼기">×</button>`:''}</span>`).join('')}
+    ${ts.length<BOSS_MAXN?`<label class="bsq add">＋ 보스 추가<select data-qadd><option value="">단원 고르기</option>${SCHOOLS.map(sc=>`<optgroup label="${sc.n}">${sc.topics.filter(k=>all.includes(k)).map(k=>`<option value="${k}">${topicOf(k).n}</option>`).join('')}</optgroup>`).join('')}</select></label>`:''}</div></div>`; }
+function bossQuickWire(r){
+  const box=document.querySelector('.bsquick'); if(!box) return;
+  const apply=async ts=>{ const R=BOSS.room||r; if(R.state!=='wait') return toast('이미 시작한 보스전은 바꿀 수 없어요');
+    ts=ts.filter((t,i)=>TOPICS[t]&&ts.indexOf(t)===i).slice(0,BOSS_MAXN); if(!ts.length) return;
+    const g=bossGrOf(R), per=bossPerHPof(ts[0],g), was=bossTs(R).length>1;
+    const nm=ts.length>1?`보스 ${ts.length}마리 연합`:(was?bossLookOf(ts[0]).n:R.bossName);
+    const upd={t:ts[0], ts:ts.length>1?ts:null, per, target:per, bossName:nm}; if(ts.length>1) upd.lk=null;
+    Object.assign(R,upd); BOSS.ed=null;
+    if(!(await dbUpdate('bosses/'+R.code,upd))&&FB_READY) toast('서버에 저장하지 못했어요 — 인터넷 연결을 확인해 주세요');
+    paintTBossLive(el('tBody')); };
+  box.querySelectorAll('[data-qx]').forEach(b=>b.onclick=()=>apply(bossTs(BOSS.room||r).filter(t=>t!==b.dataset.qx)));
+  const a=box.querySelector('[data-qadd]'); if(a) a.onchange=()=>{ if(a.value){ apply(bossTs(BOSS.room||r).concat(a.value)); toast(`${topicOf(a.value).n} 보스가 함께 나와요`); } };
+}
 function bossEdHTML(r){
   const ed=BOSS.ed&&BOSS.ed.code===r.code?BOSS.ed:(BOSS.ed={code:r.code,t:r.t,lk:r.lk||'',g:bossGrOf(r),nm:r.bossName&&r.bossName!==bossLookOf(bossLkOf(r)).n&&!bossMulti(r)?r.bossName:'',ext:bossMulti(r)?bossTs(r).slice(1):[]});
   ed.ext=(ed.ext||[]).filter(t=>t!==ed.t);
@@ -19809,7 +19916,6 @@ function bossEdHTML(r){
       <label>단원(문제)<select id="tbEdT">${topics.map(k=>`<option value="${k}"${k===ed.t?' selected':''}>${topicOf(k).n}</option>`).join('')}</select></label>
       <label>보스 모습<select id="tbEdLk"><option value=""${ed.lk?'':' selected'}>단원 보스 그대로 (${esc(lkN(ed.t))})</option>${Object.keys(BOSS_LOOK).filter(k=>TOPICS[k]).map(k=>`<option value="${k}"${k===ed.lk?' selected':''}>${esc(lkN(k))}</option>`).join('')}</select></label>
       <label>보스 이름<input id="tbEdNm" maxlength="24" value="${esc(ed.nm)}" placeholder="${esc(lkN(ed.lk||ed.t))}"></label>
-      ${bossExtHTML('tbEdX',ed.t,ed.ext)}
       <div class="bsed-g"><span>등급</span><div class="segs" id="tbEdG">${BOSS_GRS.map(g=>`<button class="sg${g===ed.g?' on':''}" data-g="${g}">${g}</button>`).join('')}</div></div>
       <div class="bsed-pv">${ed.ext.length?[ed.t].concat(ed.ext).map(t=>`<span class="bsav">${bossAv(t,{tight:true})}</span>`).join('')+`<b>보스 ${ed.ext.length+1}마리</b>`:`<span class="bsav">${bossAv(ed.lk||ed.t,{tight:true})}</span><b>${esc(ed.nm||lkN(ed.lk||ed.t))}</b>`}<small>${esc([ed.t].concat(ed.ext).map(t=>topicOf(t).n).join(' + '))} 문제 · ${ed.g}등급</small></div>
       <button class="btn primary" id="tbEdGo">이 보스로 바꾸기</button>
@@ -19825,12 +19931,11 @@ function bossEdWire(r){
   el('tbEdNm').oninput=e=>{ ed.nm=e.target.value; const pb=document.querySelector('#tbEd .bsed-pv b'); if(pb) pb.textContent=ed.nm.trim()||bossLookOf(ed.lk||ed.t).n; };
   [el('tbEdT'),el('tbEdLk'),el('tbEdNm')].forEach(x=>x.onblur=fin);
   el('tbEdG').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ ed.g=b.dataset.g; re(); });
-  bossExtWire('tbEdX',ed.ext,re);
   el('tbEdGo').onclick=async()=>{
     const R=BOSS.room; if(!R||R.code!==ed.code) return;
     if(R.state!=='wait') return toast('이미 시작한 보스전은 바꿀 수 없어요');
     const g=BOSS_GR[ed.g]?ed.g:'S', per=bossPerHPof(ed.t,g), nm=(ed.nm||'').trim().slice(0,24)||bossLookOf(ed.lk||ed.t).n;
-    const ts=[ed.t].concat((ed.ext||[]).filter(t=>t!==ed.t)).slice(0,BOSS_MAXN);
+    const ts=[ed.t].concat(bossMulti(R)?bossTs(R).slice(1).filter(t=>t!==ed.t):[]).slice(0,BOSS_MAXN);
     const upd={t:ed.t, lk:ts.length>1?null:(ed.lk||null), ts:ts.length>1?ts:null, grade:g, per, target:per, bossName:ts.length>1&&!(ed.nm||'').trim()?`보스 ${ts.length}마리 연합`:nm};
     Object.assign(R,upd); BOSS.edOpen=false;
     if(!(await dbUpdate('bosses/'+R.code,upd))&&FB_READY) toast('서버에 저장하지 못했어요 — 인터넷 연결을 확인해 주세요');
@@ -19842,6 +19947,7 @@ async function bossNextRoom(r,t,g){
   const per=bossPerHPof(t,g);
   const hist=(Array.isArray(r.hist)?r.hist:Object.values(r.hist||{})).concat({t:r.t,g:bossGrOf(r),w:r.state==='win'?1:0,c:bossClear(r)||'',n:Object.keys(r.p||{}).length});
   const room={code:r.code, host:r.host||TEACHER_ID, t, lk:null, bossName:bossLookOf(t).n, grade:g, per, target:per, sec:BOSS_SEC, state:'wait', p, createdAt:Date.now(), round:(r.round||1)+1, hist};
+  if(t===r.t&&bossMulti(r)){ room.ts=bossTs(r); room.bossName=`보스 ${room.ts.length}마리 연합`; }   /* 12.04 같은 단원으로 다음 판이면 여러 보스 그대로 */
   Object.assign(BOSS,{tN:{},tK:{},log:[],atkFor:null,atkRes:'',tAtk:'',tBeam:'',tSeen:null,nx:null});
   BOSS.room=room;
   if(!(await dbSet('bosses/'+r.code,room))) toast('서버에 저장하지 못했어요 — 인터넷 연결을 확인해 주세요');
@@ -19904,7 +20010,7 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
       <b>같은 방에서 바로 다음 보스</b><small>학생들은 그대로 남아 대기실로 돌아가요 (결과 화면에 있는 학생만 · '처음으로'를 누른 학생은 방 번호로 다시 들어와요)</small>
       <div class="rn-row"><select id="tbNxT">${SCHOOLS.flatMap(x=>x.topics).map(k=>`<option value="${k}"${k===(BOSS.nx&&BOSS.nx.t||r.t)?' selected':''}>${topicOf(k).n}</option>`).join('')}</select>
       <div class="segs" id="tbNxG">${BOSS_GRS.map(g=>`<button class="sg${g===(BOSS.nx&&BOSS.nx.g||gr)?' on':''}" data-g="${g}">${g}</button>`).join('')}</div>
-      <button class="btn primary" id="tbNext">▶ 다음 보스 소환</button></div></div>`:''}${r.state==='wait'?bossEdHTML(r):''}<div class="raid ${r.state}${A?' atk':''}">
+      <button class="btn primary" id="tbNext">▶ 다음 보스 소환</button></div></div>`:''}${r.state==='wait'?bossQuickHTML(r)+bossEdHTML(r):''}<div class="raid ${r.state}${A?' atk':''}">
     <div class="raid-top"><span>방 번호 <b>${r.code}</b></span><span>${esc(bossTopicsTxt(r))} · ${gBadge(gr)}</span>
       <span class="raid-n">⚔ 참여 <b>${mem.length}</b>명</span><span class="raid-t">⏱ <b id="tbClock">${r.state==='wait'?clock(r.sec):r.state==='play'?clock(left):bossClear(r)||clock(0)}</b>${r.state==='win'?' 만에 격파':r.state==='play'?' 남음':''}</span></div>
     <div class="raid-atk" id="tbAtk">${A?`⚠ ${A.bt&&MB?esc(bossLookOf(A.bt).n)+'의':'보스의'} 반격! 🎯 <b>${mem.filter(m=>aT[m.sid]).map(m=>esc(String(m.nk||m.sid).slice(0,8))).join(' · ')}</b> · <b id="tbAtkT">${Math.max(0,Math.ceil((A.until-now0)/1000))}</b>초 안에 막아라!`:''}</div>
@@ -19970,7 +20076,7 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
     const rq=tb.requestFullscreen||tb.webkitRequestFullscreen;
     if(!rq) return fake();
     try{ const pr=rq.call(tb); if(pr&&pr.catch) pr.catch(fake); else setTimeout(()=>{ if(!bossFsEl()) fake(); },400); }catch(e){ fake(); } };
-  bossEdWire(r);
+  bossQuickWire(r); bossEdWire(r);
   if(el('tbNext')){
     BOSS.nx=BOSS.nx||{t:r.t,g:gr};
     el('tbNxT').onchange=e=>{ BOSS.nx.t=e.target.value; };
