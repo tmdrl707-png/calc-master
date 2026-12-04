@@ -2709,7 +2709,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.04 10:40';
+const APP_VER='12.04 12:10';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -17032,7 +17032,8 @@ async function tOpenMirror(sid){
   if(!ok&&FB_READY) toast('화면 보기를 켜지 못했어요 — Firebase 규칙(mir·mirv)을 확인해 주세요');
   clearInterval(TMIR.keep); TMIR.keep=setInterval(()=>{ if(TMIR.sid) dbSet('mir/'+TMIR.sid,{on:serverNow()}); },5*60e3);
   TLIVE.mirOff=await dbOn('mirv/'+sid,v=>{ if(!v||!v.html) return; o.querySelector('.mirwait').style.display='none';
-    const W=v.w||390, H=v.h||844, box=o.querySelector('.mirbox'), bw=Math.min(box.clientWidth||420,W>700?760:420), sc=Math.min(1,bw/W, (window.innerHeight*.68)/H);
+    const W=v.w||390, H=v.h||844, box=o.querySelector('.mirbox'), md=box.parentElement, mcs=getComputedStyle(md), avail=(md.clientWidth-parseFloat(mcs.paddingLeft)-parseFloat(mcs.paddingRight))||420,
+      bw=Math.min(avail,W>700?760:420), sc=Math.min(1,bw/W,(window.innerHeight*.68)/H);   /* 12.04 바깥 창 너비로 재요 — 줄여 놓은 상자 너비로 다시 재면 1초마다 계속 작아졌어요 */
     fr.style.width=W+'px'; fr.style.height=H+'px'; fr.style.transform=`scale(${sc})`; box.style.height=Math.round(H*sc)+'px'; box.style.width=Math.round(W*sc)+'px';
     const D=fr.dataset.ready==='1'&&fr.contentDocument;
     if(D&&D.body){ D.body.className=v.bc||''; D.body.innerHTML=v.html; }
