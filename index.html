@@ -2753,7 +2753,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.04 16:20';
+const APP_VER='12.04 16:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -16246,7 +16246,7 @@ async function tryLogin(){
     ME=meFrom(sid,u); ME._c0=up?null:ME.coin; giftNote(u);
     LS.set(MEKEY,{sid,h:u.h});
     if(typeof startFreezeWatch==='function') startFreezeWatch();
-    openSchool(); if(typeof BOSS_INV!=='undefined'&&BOSS_INV){ const c=BOSS_INV; BOSS_INV=''; joinBossRoom(c); } else if(BT_INV) btInviteGo(); else btResume();
+    openSchool(); if(typeof BOSS_INV!=='undefined'&&BOSS_INV){ const c=BOSS_INV; BOSS_INV=''; joinBossRoom(c); } else if(BT_INV) btInviteGo(); else bossResume().then(ok=>{ if(!ok) btResume(); });
     if(up) saveMe().then(()=>toast('이 휴대폰에만 있던 기록을 서버에 올렸어요'));
   }else{
     newCh=Object.assign({},DEF_CH);
@@ -19775,9 +19775,23 @@ async function bossCleanOld(){
     return live.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   }catch(e){ return []; }
 }
+/* 12.04 새로고침해도 보스전으로 돌아와요 — 시험용 계정 방장 · 참가 학생 (선생님 모드는 '진행 중인 방' 배너로) */
+const BS_SAVE='cmBossSv';
+function bsSave(code,host){ try{ if(ME&&!isTeacher) LS.set(BS_SAVE,{code:String(code),sid:ME.sid,host:!!host,at:Date.now()}); }catch(e){} }
+function bsUnsave(){ try{ LS.del(BS_SAVE); }catch(e){} }
+async function bossResume(){
+  const sv=LS.get(BS_SAVE,null);
+  if(!sv||!ME||sv.sid!==ME.sid||BOSS.code||Date.now()-(sv.at||0)>3*3600e3) return false;
+  let room=null; try{ room=await dbGet('bosses/'+sv.code,null); }catch(e){}
+  if(!room||!(room.state==='wait'||room.state==='play')){ bsUnsave(); return false; }
+  if(sv.host){ if(!(isTestSid(ME.sid)&&room.host===ME.sid)){ bsUnsave(); return false; }
+    bossHostOpen(); await attachBossHost(sv.code); return true; }
+  await joinBossRoom(sv.code); if(BOSS.code) toast(`보스전 방 ${sv.code}에 다시 들어왔어요`); return !!BOSS.code;
+}
 async function attachBossHost(code){
   const room=await dbGet('bosses/'+code,null);
-  if(!room) return toast('이미 닫힌 보스전 방이에요');
+  if(!room){ bsUnsave(); return toast('이미 닫힌 보스전 방이에요'); }
+  bsSave(code,true);
   BOSS.code=code; BOSS.room=room; BOSS.host=true; BOSS.tSeen=null; BOSS.tN={}; BOSS.tK={}; BOSS.log=[]; BOSS.atkFor=null; BOSS.atkRes=''; BOSS.tAtk=''; BOSS.hpPhase=0;
   bossStopWatch();
   BOSS.off=await dbOn('bosses/'+code,r=>{
@@ -19814,7 +19828,7 @@ async function bossHostLeave(){
   const r=BOSS.room;
   if(BOSS.host&&r){ if(r.state==='play'&&!confirm('진행 중인 보스전 방을 닫고 나갈까요?')) return;
     const c=r.code; bossStopWatch(); BOSS.code=''; BOSS.room=null; BOSS.host=false; await dbSet('bosses/'+c,null); }
-  bossFsOff(); bossHostBack(); openSchool();
+  bsUnsave(); bossFsOff(); bossHostBack(); openSchool();
 }
 function paintTBoss(){
   if(isTeacher) bossHostBack();
@@ -19875,7 +19889,7 @@ async function hostBossRoom(grade){
   if(ts.length>1) room.ts=ts;
   if(!(await dbSet('bosses/'+code,room))) toast('서버에 방을 저장하지 못했어요 — 이 기기에서만 보여요. 인터넷 연결이나 Firebase 규칙(bosses)을 확인해 주세요');
   BOSS.code=code; BOSS.room=room; BOSS.host=true; BOSS.tSeen=null; BOSS.tN={}; BOSS.tK={}; BOSS.log=[]; BOSS.atkFor=null; BOSS.atkRes=''; BOSS.tAtk='';
-  bossStopWatch();
+  bsSave(code,true); bossStopWatch();
   BOSS.off=await dbOn('bosses/'+code,r=>{
     if(!r){ BOSS.code=''; BOSS.room=null; bossStopWatch(); if(bossHostOn()) paintTBoss(); return; }
     BOSS.room=r;
@@ -20147,7 +20161,7 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
   if(el('tbStop')) el('tbStop').onclick=async()=>{ if(confirm('보스전을 지금 종료할까요?')) await dbUpdate('bosses/'+r.code,{state:bossWon(r)?'win':'fail',endedAt:serverNow()}); };
   el('tbClose').onclick=async()=>{
     if(r.state==='play'&&!confirm('진행 중인 보스전 방을 닫을까요?')) return;
-    const c=r.code; bossStopWatch(); BOSS.code=''; BOSS.room=null; BOSS.host=false;
+    const c=r.code; bossStopWatch(); BOSS.code=''; BOSS.room=null; BOSS.host=false; bsUnsave();
     await dbSet('bosses/'+c,null); paintTBoss();
   };
 }
@@ -20183,7 +20197,7 @@ async function joinBossRoom(code){
   code=String(code||'').replace(/\D/g,'');
   const room=await dbGet('bosses/'+code,null);
   if(!room){ toast('보스전 방을 찾을 수 없어요 — 방 번호를 확인해 주세요'); return; }
-  BOSS.code=code; BOSS.room=room; BOSS.host=false;
+  BOSS.code=code; BOSS.room=room; BOSS.host=false; bsSave(code,false);
   const mine={nk:ME.nk||'', ttl:ME.ttl||'', ch:cleanCh(ME.ch), n:(room.p&&room.p[ME.sid]&&room.p[ME.sid].n)||0, combo:0, at:Date.now()};
   await dbUpdate('bosses/'+code+'/p/'+ME.sid,mine);
   syncClock(); clockProbe(`bosses/${code}/p/${ME.sid}/ck`);
@@ -20464,7 +20478,7 @@ function topBackPaint(){ document.querySelectorAll('.scrtop').forEach(w=>{ const
   if(sp) sp.textContent=t?(t.innerText||'').replace(/^←\s*/,'').trim():(w.dataset.for==='bsBody'?'나가기':'처음으로'); }); }
 ['btBody','bsBody'].forEach(id=>{ const b=el(id); if(b&&window.MutationObserver) new MutationObserver(()=>topBackPaint()).observe(b,{childList:true}); });
 function bossLeave(){
-  stopTimer(); bossStopWatch(); document.body.classList.remove('btpen','bsdef');
+  bsUnsave(); stopTimer(); bossStopWatch(); document.body.classList.remove('btpen','bsdef');
   BOSS.code=''; BOSS.room=null; BOSS.host=false;
   G=null; openSchool();
 }
@@ -20496,7 +20510,7 @@ async function boot(){
     try{
       let u=await dbGet('users/'+saved.sid,null), up=false;
       if(!(u&&u.h)&&online()){ const lu=lget('users/'+saved.sid,null); if(lu&&lu.h===saved.h){ u=lu; up=true; } }
-      if(u&&u.h===saved.h){ if(!up) await testCoinUp(saved.sid,u); ME=meFrom(saved.sid,u); ME._c0=up?null:ME.coin; giftNote(u); startFreezeWatch(); openSchool(); if(BOSS_INV) joinBossRoom(BOSS_INV); else if(BT_INV) btInviteGo(); else btResume(); if(up) saveMe().then(()=>toast('이 휴대폰에만 있던 기록을 서버에 올렸어요')); return; }
+      if(u&&u.h===saved.h){ if(!up) await testCoinUp(saved.sid,u); ME=meFrom(saved.sid,u); ME._c0=up?null:ME.coin; giftNote(u); startFreezeWatch(); openSchool(); if(BOSS_INV) joinBossRoom(BOSS_INV); else if(BT_INV) btInviteGo(); else bossResume().then(ok=>{ if(!ok) btResume(); }); if(up) saveMe().then(()=>toast('이 휴대폰에만 있던 기록을 서버에 올렸어요')); return; }
     }catch(e){}
   }
   el('s-gate').classList.remove('restoring');
