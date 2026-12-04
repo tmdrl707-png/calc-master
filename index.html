@@ -1691,6 +1691,7 @@ div.smt{cursor:default}
 .bsed-pv b{font-size:14px}.bsed-pv small{color:var(--dim);font-weight:700;margin-left:auto;font-size:12px}
 .bsed-in #tbEdGo{grid-column:1/-1}
 #tBody.fsx .bsed,#tBody:fullscreen .bsed{display:none}
+#tBody.fsx .bsquick,#tBody:fullscreen .bsquick,#tBody.fsx #bsInvH,#tBody:fullscreen #bsInvH{display:none}
 .grdset{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .grdline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grdline.top{align-items:flex-start}
 .grdtp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1}.grdtp small{color:var(--dim);font-weight:700;font-size:12px}
@@ -2752,7 +2753,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.04 15:50';
+const APP_VER='12.04 16:20';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -14992,8 +14993,8 @@ function btPaintRoom(){
       :`<button class="btn" id="btLeave">나가기</button>`}</div>`;
   el('btLeave').onclick=async()=>{ await btLeave(); btPaint(); };
   el('btQr').onclick=()=>btQrOpen(room.code);
-  if(el('btInv')) el('btInv').onclick=btInvOpen;
-  if(el('ovInv')&&el('ovInv').classList.contains('on')) btInvPaint();
+  if(el('btInv')) el('btInv').onclick=()=>btInvOpen('bt');
+  if(INVK==='bt'&&el('ovInv')&&el('ovInv').classList.contains('on')) btInvPaint();
   if(host){
     const R='battles/'+room.code;
     el('btGo').onclick=btStart;
@@ -17189,13 +17190,13 @@ function dmInbox(v){
   let pop=null; const now=serverNow();
   Object.entries(v).forEach(([from,m])=>{ if(!m) return;
     if(m.at<=(DM.seen[from]||0)) return;
-    if(m.k==='bt'&&m.code){   /* 12.04 대전 방 초대 — 대화창 대신 초대 카드 (선생님 초대는 대화를 쉬는 중에도 와요) */
+    if((m.k==='bt'||m.k==='bs')&&m.code){   /* 12.04 대전 방 초대 — 대화창 대신 초대 카드 (선생님 초대는 대화를 쉬는 중에도 와요) */
       if(DM.off&&from!==TEACHER_ID) return;
-      if(now-m.at>DM_STALE||BT.code===String(m.code)){ dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null); return; }
+      if(now-m.at>DM_STALE||(m.k==='bs'?BOSS.code===String(m.code):BT.code===String(m.code))){ dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null); return; }
       if(inPlay()){ DM.peek=DM.peek||{}; if(DM.peek[from]!==m.at){ DM.peek[from]=m.at; const c=m.code;
-          chatPeek(`⚔️ ${from===TEACHER_ID?'선생님':from} · ${m.rq?'대전 신청':'대전 초대'}`,`방 ${c} — 이 판이 끝나면 들어갈 수 있어요`,()=>toast('지금 판을 끝내고 친구 메뉴에서 들어가 주세요')); }
+          chatPeek(`${m.k==='bs'?'🐲':'⚔️'} ${from===TEACHER_ID?'선생님':from} · ${m.rq?'대전 신청':m.k==='bs'?'보스전 초대':'대전 초대'}`,`방 ${c} — 이 판이 끝나면 들어갈 수 있어요`,()=>toast('지금 판을 끝내고 친구 메뉴에서 들어가 주세요')); }
         return; }
-      dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null); invCard(from,String(m.code),m.rq); return; }
+      dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null); invCard(from,String(m.code),m.rq,m.k==='bs'); return; }
     if(DM.off) return;
     if(m.k==='bta'&&m.code){ dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null);   /* 12.04 친구가 내 대전 신청을 수락 → 자동으로 그 방에 들어가요 */
       if(now-m.at<3*60e3) dmAutoJoin(from,m.code); return; }
@@ -17274,53 +17275,64 @@ async function dmSend(to,m){
   return true;
 }
 /* 12.04 대전 방에서 접속한 친구 초대 — 친구 메뉴(live)와 같은 목록 · 선생님은 모두 초대 */
-async function btInvOpen(){
-  if(!BT.code) return;
-  if(DM.off&&ME.sid!==TEACHER_ID) return toast('지금은 선생님이 친구 대화를 쉬게 해서 초대를 보낼 수 없어요 — 방 번호나 QR로 알려 주세요');
+/* 12.04 보스전도 같은 초대창 — INVK 'bt' 대전 · 'bs' 보스전 */
+let INVK='bt';
+const invMe=()=>isTeacher?TEACHER_ID:(ME&&ME.sid)||'';
+const invTch=()=>isTeacher||invMe()===TEACHER_ID||isTestSid(invMe());
+function invCtx(){
+  if(INVK==='bs'){ const r=BOSS.room; return {code:r&&r.code, room:r, wait:!!r&&r.state==='wait', inRoom:(r&&r.p)||{}, nm:'보스전', ic:'🐲'}; }
+  const r=BT.room; return {code:BT.code, room:r, wait:!!r&&r.st==='wait', inRoom:(r&&r.p)||{}, nm:'대전', ic:'⚔️'};
+}
+async function btInvOpen(kind){
+  INVK=kind==='bs'?'bs':'bt'; const X=invCtx();
+  if(!X.code) return;
+  if(DM.off&&!invTch()&&invMe()!==TEACHER_ID) return toast('지금은 선생님이 친구 대화를 쉬게 해서 초대를 보낼 수 없어요 — 방 번호나 QR로 알려 주세요');
   let o=el('ovInv');
   if(!o){ o=document.createElement('div'); o.className='overlay'; o.id='ovInv'; o.onclick=e=>{ if(e.target===o) btInvClose(); };
-    o.innerHTML=`<div class="modal chatmodal"><h3>👥 대전 방에 초대하기</h3><div class="frbody"></div><div class="row"><button class="btn" data-x>닫기</button></div></div>`;
+    o.innerHTML=`<div class="modal chatmodal"><h3></h3><div class="frbody"></div><div class="row"><button class="btn" data-x>닫기</button></div></div>`;
     o.querySelector('[data-x]').onclick=btInvClose; document.body.appendChild(o); }
-  BT.inv=BT.invCode===BT.code?(BT.inv||{}):{}; BT.invCode=BT.code;
+  o.querySelector('h3').textContent=`👥 ${X.nm} 방에 초대하기`;
+  BT.inv=BT.invCode===INVK+X.code?(BT.inv||{}):{}; BT.invCode=INVK+X.code;
   if(!BT.invOff) BT.invOff=await dbOn('live',v=>{ DM.live=v||{}; if(el('ovInv').classList.contains('on')) btInvPaint(); });
   btInvPaint(); o.classList.add('on');
 }
 function btInvClose(){ if(el('ovInv')) el('ovInv').classList.remove('on'); if(BT.invOff){ try{ BT.invOff(); }catch(e){} BT.invOff=null; } }
 function btInvList(){
-  const room=BT.room||{}, inRoom=room.p||{}, tch=ME.sid===TEACHER_ID, my=classOf(ME.sid);
-  return Object.entries(DM.live||{}).filter(([s,x])=>s!==ME.sid&&s!==TEACHER_ID&&/^\d{5}$/.test(s)&&liveOn(x)&&(tch||!x.h)&&!inRoom[s])
+  const X=invCtx(), inRoom=Object.assign({},X.inRoom,X.room&&X.room.host?{[X.room.host]:1}:{}), me=invMe(), tch=me===TEACHER_ID||isTeacher, my=classOf(me);
+  return Object.entries(DM.live||{}).filter(([s,x])=>s!==me&&s!==TEACHER_ID&&/^\d{5}$/.test(s)&&liveOn(x)&&(tch||!x.h)&&!inRoom[s])
     .map(([sid,x])=>({sid,x})).sort((a,c)=>(classOf(a.sid)===my?0:1)-(classOf(c.sid)===my?0:1)||a.sid.localeCompare(c.sid));
 }
 function btInvPaint(){
   const o=el('ovInv'); if(!o) return; const b=o.querySelector('.frbody');
-  if(!BT.code||!BT.room||BT.room.st!=='wait'){ b.innerHTML='<div class="cempty">대기실에서만 초대할 수 있어요</div>'; return; }
-  const L=btInvList(), tch=ME.sid===TEACHER_ID||isTestSid(ME.sid), left=L.filter(r=>!BT.inv[r.sid]);
-  b.innerHTML=`<p class="frnote">방 <b>${esc(BT.code)}</b> · 초대받은 친구 화면에 <b>들어가기</b> 버튼이 떠요 (문제 푸는 중이면 작은 알림으로)</p>
+  const X=invCtx();
+  if(!X.code||!X.wait){ b.innerHTML='<div class="cempty">대기실에서만 초대할 수 있어요</div>'; return; }
+  const L=btInvList(), tch=invTch(), left=L.filter(r=>!BT.inv[r.sid]);
+  b.innerHTML=`<p class="frnote">${X.nm} 방 <b>${esc(X.code)}</b> · 초대받은 친구 화면에 <b>들어가기</b> 버튼이 떠요 (문제 푸는 중이면 작은 알림으로)</p>
     ${tch&&L.length?`<button class="btn primary" id="invAll" style="width:100%;margin:0 0 10px" ${left.length?'':'disabled'}>📣 ${left.length?`접속한 학생 ${left.length}명 모두 초대`:'모두 초대했어요'}</button>`:''}
     ${L.map(({sid,x})=>`<div class="lvrow on"><span class="lvdot"></span><b>${esc(sid)}</b>${x.nk?`<small class="nsid">${esc(x.nk)}</small>`:''}${isTestSid(sid)?'<small class="nsid" style="color:#7a4cf0">시험용</small>':''}
-      <span class="lvs">${esc(x.s||'')}</span>${BT.inv[sid]?'<button class="btn sm" disabled>✓ 보냈어요</button>':`<button class="btn sm primary" data-inv="${esc(sid)}">⚔️ 초대</button>`}</div>`).join('')
+      <span class="lvs">${esc(x.s||'')}</span>${BT.inv[sid]?'<button class="btn sm" disabled>✓ 보냈어요</button>':`<button class="btn sm primary" data-inv="${esc(sid)}">${X.ic} 초대</button>`}</div>`).join('')
       ||'<div class="cempty">지금 초대할 수 있는 친구가 없어요<br><small>이미 방에 들어왔거나, 접속한 친구가 없어요</small></div>'}`;
   b.querySelectorAll('[data-inv]').forEach(x=>x.onclick=async()=>{ x.disabled=true; await btInvite(x.dataset.inv); btInvPaint(); });
   if(el('invAll')) el('invAll').onclick=async()=>{ const T=btInvList().filter(r=>!BT.inv[r.sid]); el('invAll').disabled=true;
     await Promise.all(T.map(r=>btInvite(r.sid,true))); toast(`${T.length}명에게 초대를 보냈어요`); btInvPaint(); };
 }
 async function btInvite(to,quiet){
-  if(!BT.code) return; const code=BT.code, at=serverNow(), id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const X=invCtx(); if(!X.code) return; const code=String(X.code), me=invMe(), k=INVK, at=serverNow(), id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   BT.inv[to]=at;
-  await dbSet(`dm/${dmKey(ME.sid,to)}/${id}`,{f:ME.sid,at,k:'bt',code});
-  await dbSet(`dmi/${to}/${ME.sid}`,{at,x:`⚔️ 대전 방 ${code} 초대`,k:'bt',code});
+  await dbSet(`dm/${dmKey(me,to)}/${id}`,{f:me,at,k,code,x:`${X.ic} ${X.nm} 방 ${code} 초대`});
+  await dbSet(`dmi/${to}/${me}`,{at,x:`${X.ic} ${X.nm} 방 ${code} 초대`,k,code});
   if(!quiet) toast(`${to} 친구에게 초대를 보냈어요`);
 }
 /* 받은 쪽 — 초대 카드 (들어가기 / 나중에) */
-function invCard(from,code,rq){
+function invCard(from,code,rq,boss){
   let o=el('ovInvIn');
   if(!o){ o=document.createElement('div'); o.className='overlay'; o.id='ovInvIn'; document.body.appendChild(o); }
   const who=from===TEACHER_ID?'선생님이':`${esc(from)} 친구가`;
-  o.innerHTML=`<div class="modal" style="max-width:320px;text-align:center"><div style="font-size:40px">⚔️</div><h3 style="margin:4px 0 6px">${rq?'대전 신청':'대전 초대'}</h3>
-    <p style="margin:0 0 14px">${rq?`${who} 대전을 신청했어요!<br><small>수락하면 친구 방(<b>${esc(code)}</b>)으로 바로 들어가요</small>`:`${who} <b>방 ${esc(code)}</b>에 초대했어요!`}</p>
+  o.innerHTML=`<div class="modal" style="max-width:320px;text-align:center"><div style="font-size:40px">${boss?'🐲':'⚔️'}</div><h3 style="margin:4px 0 6px">${rq?'대전 신청':boss?'보스전 초대':'대전 초대'}</h3>
+    <p style="margin:0 0 14px">${rq?`${who} 대전을 신청했어요!<br><small>수락하면 친구 방(<b>${esc(code)}</b>)으로 바로 들어가요</small>`:`${who} ${boss?'보스전 ':''}<b>방 ${esc(code)}</b>에 초대했어요!`}</p>
     <div class="row"><button class="btn" data-no>나중에</button><button class="btn primary" data-go>${rq?'✅ 수락하고 대전':'들어가기'}</button></div></div>`;
   o.querySelector('[data-no]').onclick=()=>o.classList.remove('on');
-  o.querySelector('[data-go]').onclick=()=>{ o.classList.remove('on'); dmJoin(code); };
+  o.querySelector('[data-go]').onclick=()=>{ o.classList.remove('on'); boss?bossInvJoin(code):dmJoin(code); };
   o.classList.add('on'); try{ SND.coin(); }catch(e){}
 }
 /* 12.04 대전 신청 — 신청만 보내요. 친구가 수락하면 그때 방이 하나 만들어지고, 두 사람 모두 자동으로 들어가요 */
@@ -17371,6 +17383,12 @@ async function dmAutoJoin(from,code){
   if(typeof BT!=='undefined'&&BT.code&&BT.room&&BT.room.st==='wait'&&BT.code!==String(code)){ try{ await btLeave(true); }catch(e){} }
   toast(`✅ ${from} 친구가 대전을 수락했어요 — 방 ${code}에 들어가요`); try{ SND.coin(); }catch(e){}
   await dmJoin(code);
+}
+async function bossInvJoin(code){
+  ['ovDM','ovFr'].forEach(id=>{ if(el(id)) el(id).classList.remove('on'); });
+  if(typeof G!=='undefined'&&G&&!G.over&&(G.mode==='battle'||G.mode==='boss')) return toast('지금 하는 판을 끝내고 들어가 주세요');
+  if(BT.code&&BT.room&&BT.room.st==='wait'){ try{ await btLeave(); }catch(e){} }
+  joinBossRoom(String(code));
 }
 async function dmJoin(code){
   ['ovDM','ovFr'].forEach(id=>{ if(el(id)) el(id).classList.remove('on'); });
@@ -20041,7 +20059,7 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
       <b>같은 방에서 바로 다음 보스</b><small>학생들은 그대로 남아 대기실로 돌아가요 (결과 화면에 있는 학생만 · '처음으로'를 누른 학생은 방 번호로 다시 들어와요)</small>
       <div class="rn-row"><select id="tbNxT">${SCHOOLS.flatMap(x=>x.topics).map(k=>`<option value="${k}"${k===(BOSS.nx&&BOSS.nx.t||r.t)?' selected':''}>${topicOf(k).n}</option>`).join('')}</select>
       <div class="segs" id="tbNxG">${BOSS_GRS.map(g=>`<button class="sg${g===(BOSS.nx&&BOSS.nx.g||gr)?' on':''}" data-g="${g}">${g}</button>`).join('')}</div>
-      <button class="btn primary" id="tbNext">▶ 다음 보스 소환</button></div></div>`:''}${r.state==='wait'?bossQuickHTML(r)+bossEdHTML(r):''}<div class="raid ${r.state}${A?' atk':''}">
+      <button class="btn primary" id="tbNext">▶ 다음 보스 소환</button></div></div>`:''}${r.state==='wait'?bossQuickHTML(r)+`<button class="btn btinvb" id="bsInvH" type="button">👥 지금 접속한 학생 초대하기 <small>· 모두 초대도 돼요</small></button>`+bossEdHTML(r):''}<div class="raid ${r.state}${A?' atk':''}">
     <div class="raid-top"><span>방 번호 <b>${r.code}</b></span><span>${esc(bossTopicsTxt(r))} · ${gBadge(gr)}</span>
       <span class="raid-n">⚔ 참여 <b>${mem.length}</b>명</span><span class="raid-t">⏱ <b id="tbClock">${r.state==='wait'?clock(r.sec):r.state==='play'?clock(left):bossClear(r)||clock(0)}</b>${r.state==='win'?' 만에 격파':r.state==='play'?' 남음':''}</span></div>
     <div class="raid-atk" id="tbAtk">${A?`⚠ ${A.bt&&MB?esc(bossLookOf(A.bt).n)+'의':'보스의'} 반격! 🎯 <b>${mem.filter(m=>aT[m.sid]).map(m=>esc(String(m.nk||m.sid).slice(0,8))).join(' · ')}</b> · <b id="tbAtkT">${Math.max(0,Math.ceil((A.until-now0)/1000))}</b>초 안에 막아라!`:''}</div>
@@ -20108,6 +20126,8 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
     if(!rq) return fake();
     try{ const pr=rq.call(tb); if(pr&&pr.catch) pr.catch(fake); else setTimeout(()=>{ if(!bossFsEl()) fake(); },400); }catch(e){ fake(); } };
   bossQuickWire(r); bossEdWire(r);
+  if(el('bsInvH')) el('bsInvH').onclick=()=>btInvOpen('bs');
+  if(INVK==='bs'&&el('ovInv')&&el('ovInv').classList.contains('on')) btInvPaint();
   if(el('tbNext')){
     BOSS.nx=BOSS.nx||{t:r.t,g:gr};
     el('tbNxT').onchange=e=>{ BOSS.nx.t=e.target.value; };
@@ -20198,8 +20218,10 @@ function paintBossLobby(r){
     </div>
     <div style="text-align:center;font-size:14.5px;font-weight:800;color:var(--blue);margin-bottom:10px">선생님이 시작 버튼을 누르면 다 함께 출발해요! (지금 ${mem.length}명 대기 중)</div>
     <div class="bs-roster">${mem.map(m=>`<div class="bs-mem"><div class="av">${avatarSVG(m.ch||{},{tight:true})}</div><b>${whoHTML(m.sid,m)}</b></div>`).join('')}</div>
-    <div style="text-align:center;margin-top:16px"><button class="btn" onclick="bossLeave()">나가기</button></div>
+    <div style="text-align:center;margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${ME&&!ME.guest?'<button class="btn" id="bsInvS" type="button">👥 친구 초대</button>':''}<button class="btn" onclick="bossLeave()">나가기</button></div>
   </div>`;
+  if(el('bsInvS')) el('bsInvS').onclick=()=>btInvOpen('bs');
+  if(INVK==='bs'&&el('ovInv')&&el('ovInv').classList.contains('on')) btInvPaint();
   show('s-boss');
 }
 function startBossPlay(r){
