@@ -1609,6 +1609,34 @@ div.smt{cursor:default}
 .btboss{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin:10px 0 0;padding:10px 12px;background:#f3ecff;border-color:#c9b4ff;color:#5b2bd6;font-weight:900}
 .btboss small{font-weight:700;font-size:11.5px;color:#7a5ad8}
 .btboss[disabled]{opacity:.5}
+.bsext{display:flex;flex-direction:column;gap:6px;grid-column:1/-1}
+.bsext-l{font-size:12.5px;font-weight:800;color:var(--dim)}.bsext-l small{font-weight:700}
+.bsext-c{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bsx{display:inline-flex;align-items:center;gap:4px;background:#ede7ff;color:#4b2fd1;border-radius:99px;padding:5px 10px;font-size:13px;font-weight:800}
+.bsx.main{background:#2f5bea;color:#fff}.bsx button{border:0;background:none;color:inherit;font-size:15px;font-weight:900;cursor:pointer;padding:0 0 0 2px;line-height:1}
+.bsext-c select{font:inherit;font-size:13px;padding:6px 8px;border:1px dashed #9b87f5;border-radius:99px;background:#fff;color:#4b2fd1;font-weight:800}
+.bsmulti-pv{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.bsmulti-pv span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.bsmulti-pv i.bsav{display:block;width:62px;height:62px}.bsmulti-pv i.bsav svg{width:100%;height:100%}.bsmulti-pv small{font-size:11.5px;font-weight:800;opacity:.85}
+.bsmulti-pv.lobby i.bsav{width:72px;height:72px}
+.bsmulti-pv.lobby span{max-width:96px;text-align:center}
+.raid-bosses{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;align-items:end;margin:4px 0 6px}
+.raid-bosses .rb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.raid-bosses .rb .bsav{width:min(150px,100%);aspect-ratio:1}.raid-bosses .rb .bsav svg{width:100%;height:100%}
+.raid-bosses .rb b{font-size:14px;color:#fff;text-align:center;line-height:1.2}.raid-bosses .rb small{font-size:11.5px;color:#c7d2fe;font-weight:700}
+.raid-bosses .rb.dead{opacity:.55;filter:grayscale(.8)}
+.bshp-big.sm{height:16px;width:100%;margin-top:4px}.bshp-big.sm em{font-size:11px}
+#tBody:fullscreen .raid-bosses .rb .bsav,#tBody.fsx .raid-bosses .rb .bsav{width:min(22vh,100%)}
+#tBody:fullscreen .raid-bosses .rb b,#tBody.fsx .raid-bosses .rb b{font-size:2.2vh}
+.bs-hud-r.m{flex:1;min-width:0}
+.bsms{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px;margin-top:4px}
+.bsm{display:flex;align-items:center;gap:4px;padding:3px 4px;border-radius:10px;border:2px solid transparent;min-width:0;transition:border-color .15s,background .15s}
+.bsm.on{border-color:#ffd23f;background:rgba(255,210,63,.14)}
+.bsm .bsav{width:34px!important;height:34px!important;flex:none;position:relative}.bsm .bsav svg{width:100%;height:100%}
+.bsm-r{flex:1;min-width:0}.bsm-r b{display:block;font-size:10.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsm-r .bs-hpbar{height:6px;margin:2px 0 1px}.bsm-r small{font-size:9.5px;font-weight:800;opacity:.85}
+.bsm.dead{opacity:.45;filter:grayscale(.9)}
+.bsm .bsdmg.mini{font-size:12px!important;top:-4px}
+.bsq.tgt{background:#ffd23f;color:#3a2a00;border-radius:6px;padding:1px 6px;font-size:.92em}
 .bsed{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .bsed>summary{cursor:pointer;font-weight:900;font-size:14.5px;list-style:none}
 .bsed>summary::-webkit-details-marker{display:none}
@@ -2681,7 +2709,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.04 09:40';
+const APP_VER='12.04 10:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -16595,6 +16623,7 @@ function next(){
   }else if(G.mode==='battle'){
     return;   /* 친구 대전은 btTick 이 모두 함께 다음 문제로 넘깁니다 */
   }else if(G.mode==='boss'){
+    bossPickT();
     const want2=(G.force2||0)>0; if(want2) G.force2--;
     const f=G.ak?realPick(G.t,G.qi+1,G.recent,null,{want2,w:bossW(G.t,G.ak,G.score)}):realPick(G.t,G.qi+1,G.recent,G.L,{want2}); G.qLv=f._rl||1;
     G.recent.push(f.key); if(G.recent.length>12) G.recent.shift();
@@ -16604,8 +16633,8 @@ function next(){
 function qLabel(){
   if(G.mode==='real'){ const RS=realStagesOf(G.t), S=RS.length, lv=Math.min(S,G.qLv||1);
     return `난이도 ${lv} / ${S} · ${RS[lv-1].name}`; }
-  if(G.mode==='boss'){ const RS=realStagesOf(G.t), S=RS.length, lv=Math.min(S,G.qLv||1);
-    return G.def?`<span class="bsq def">🛡 방어 · 어려운 문제</span> 시간 안에 풀어서 막아요 · ${RS[lv-1].name}`:`<span class="bsq atk">⚔ 공격 · 쉬운 문제</span> ${RS[lv-1].name}`; }
+  if(G.mode==='boss'){ const RS=realStagesOf(G.t), S=RS.length, lv=Math.min(S,G.qLv||1), mt=BOSS.room&&bossMulti(BOSS.room)?`<b class="bsq tgt">🎯 ${esc(topicOf(G.t).n)}</b> `:'';
+    return mt+(G.def?`<span class="bsq def">🛡 방어 · 어려운 문제</span> 시간 안에 풀어서 막아요 · ${RS[lv-1].name}`:`<span class="bsq atk">⚔ 공격 · 쉬운 문제</span> ${RS[lv-1].name}`); }
   if(G.mode==='battle') return btQLabel();
   if(G.mode==='note') return G.step===2?'확인 문제 — 같은 계산을 다른 모양으로 한 번 더!':'다시 풀기 — 방금 본 풀이대로';
   return `${G.st}단계 · ${stageOf(G.t,G.st).name}`;
@@ -19372,14 +19401,15 @@ function bossHitFx(box,n,who,lab,tier){
   if(!box||!(n>0)) return;
   box.classList.remove('hit'); void box.offsetWidth; box.classList.add('hit');
   const d=document.createElement('span'); d.className='bsdmg'+(who==='me'?' me':'');
-  d.textContent=who==='me'?(lab?`${lab} −${n}`:`−${n}`):`−${n} 친구들 공격!`;
+  const mini=!!(box.closest&&box.closest('.bsm'));   /* 여러 보스의 작은 칸에서는 숫자만 작게 */
+  d.textContent=mini?`−${n}`:who==='me'?(lab?`${lab} −${n}`:`−${n}`):`−${n} 친구들 공격!`; if(mini) d.classList.add('mini');
   if(lab) d.classList.add('crit'); else if(tier===2) d.classList.add('mid');
   if(who==='me'&&tier===3) bossQuakeHud();   /* 내 강한 공격은 보스 판만 흔들어요 (문제·키패드는 그대로) */
   d.style.left=(30+Math.random()*40)+'%'; box.appendChild(d); setTimeout(()=>d.remove(),1000);
 }
 /* 내 공격 — 문제 카드에서 보스 쪽으로 빛 구슬이 날아가요 */
-function raidAttack(m,d){
-  const from=document.querySelector('#rp_'+CSS.escape(m.sid)+' .rp-av'), to=el('tbBossAv'); if(!from||!to) return;
+function raidAttack(m,d,t){
+  const from=document.querySelector('#rp_'+CSS.escape(m.sid)+' .rp-av'), to=(t&&el('tbBossAv_'+t))||el('tbBossAv'); if(!from||!to) return;
   from.classList.add('atk'); setTimeout(()=>from.classList.remove('atk'),420);
   const a=from.getBoundingClientRect(), b=to.getBoundingClientRect();
   const o=document.createElement('div'); o.className='bsshot'; o.style.left=(a.left+a.width/2-11)+'px'; o.style.top=(a.top+a.height/2-11)+'px';
@@ -19393,7 +19423,7 @@ function raidAttack(m,d){
 const BOSS_LAB3=['⚡ 번개 일격!','💥 치명타!','🔥 불꽃 강타!','🌟 필살기!'], BOSS_LAB2=['빠른 공격!','콤보 공격!','날카롭게!'];
 function bossShoot(dm,lab,tier){
   tier=tier||(lab||dm>=6?3:dm>=4?2:1);
-  const from=el('card'), to=document.querySelector('#bsHud .bsav'); if(!from||!to) return;
+  const from=el('card'), to=document.querySelector('#bsHud .bsm.on .bsav')||document.querySelector('#bsHud .bsav'); if(!from||!to) return;
   if(!lab&&tier===3) lab=BOSS_LAB3[Math.floor(Math.random()*BOSS_LAB3.length)];
   const a=from.getBoundingClientRect(), b=to.getBoundingClientRect();
   const o=document.createElement('div'); o.className='bsshot';
@@ -19457,7 +19487,19 @@ function bossPer(t,g){ const c=bossCut(t); return Math.max(5,Math.round(c[BOSS_G
 function bossDmgAvg(t,sec){ const c=bossCut(t), x=sec/(60/c[0]);   /* 속도가 고르지 않으니 2·4·6 사이를 부드럽게 */
   return x<=1?6:x<=2?6-2*(x-1):x<=3?4-2*(x-2):2; }
 function bossPerHPof(t,g){ const c=bossCut(t), q=c[BOSS_GR[g].ci]; return Math.round(bossPer(t,g)*bossDmgAvg(t,60/q*.85)); }
-const bossPerHP=r=>r.per||bossPerHPof(r.t,bossGrOf(r));
+/* 12.04 여러 보스 — r.ts 에 단원이 2개 이상이면 단원마다 보스 한 마리. 보스마다 HP = (한 마리일 때 1인당 HP ÷ 보스 수) × 인원
+   → 전체 분량은 한 마리일 때와 비슷하고, 문제만 섞여요. 그 단원 문제를 맞히면 그 보스가 맞아요 */
+const bossTs=r=>{ const L=(Array.isArray(r&&r.ts)?r.ts:Object.values((r&&r.ts)||{})).filter(t=>TOPICS[t]); return L.length>1?L:[r&&r.t]; };
+const bossMulti=r=>bossTs(r).length>1;
+const bossPerT=(r,t)=>Math.max(3,Math.round(bossPerHPof(t,bossGrOf(r))/bossTs(r).length));
+const bossNOf=r=>Math.max(1,Object.keys((r&&r.p)||{}).length);
+const bossTgtT=(r,t)=>r.state!=='wait'&&r.tg&&r.tg[t]!=null?+r.tg[t]:bossNOf(r)*bossPerT(r,t);
+const bossSumT=(r,t)=>Object.values((r&&r.p)||{}).reduce((a,x)=>a+(+(((x&&x.db)||{})[t])||0),0);
+const bossAlive=r=>bossTs(r).filter(t=>bossSumT(r,t)<bossTgtT(r,t));
+const bossWon=r=>bossMulti(r)?bossAlive(r).length===0:bossSum(r)>=r.target;
+const bossRemain=r=>bossMulti(r)?bossTs(r).reduce((a,t)=>a+Math.max(0,bossTgtT(r,t)-bossSumT(r,t)),0):Math.max(0,r.target-bossSum(r));
+const bossTopicsTxt=r=>bossTs(r).map(t=>topicOf(t).n).join(' + ');
+const bossPerHP=r=>bossMulti(r)?bossTs(r).reduce((a,t)=>a+bossPerT(r,t),0):(r.per||bossPerHPof(r.t,bossGrOf(r)));
 const bossTargetNow=(r,n)=>r.state!=='wait'?r.target:Math.max(1,n)*bossPerHP(r);
 const bossClear=r=>r&&r.startedAt&&r.endedAt?clock(Math.max(0,(r.endedAt-r.startedAt)/1000)):'';
 const bossD=x=>+(x&&(x.d!=null?x.d:x.n))||0;
@@ -19489,8 +19531,7 @@ async function attachBossHost(code){
     if(!r){ BOSS.code=''; BOSS.room=null; bossStopWatch(); if(bossHostOn()) paintTBoss(); return; }
     BOSS.room=r;
     if(r.state==='play'){
-      const sum=bossSum(r);
-      if(sum>=r.target) dbUpdate('bosses/'+code,{state:'win',endedAt:serverNow()});
+      if(bossWon(r)) dbUpdate('bosses/'+code,{state:'win',endedAt:serverNow()});
       else if(bossAllDown(r)) dbUpdate('bosses/'+code,{state:'fail',why:'down',endedAt:serverNow()});
     }
     if(bossHostOn()) paintTBossLive(el('tBody'));
@@ -19536,6 +19577,7 @@ function paintTBoss(){
       <label>단원(주제)<select id="tbTopic">${topics.map(k=>`<option value="${k}"${k===tTopic?' selected':''}>${topicOf(k).n}</option>`).join('')}</select></label>
       <label>보스 이름 (선택)<input id="tbName" maxlength="24" placeholder="비우면 보스 이름 그대로"></label>
     </div>
+    <div id="tbExtW" style="margin-bottom:12px"></div>
     <div style="font-size:12.5px;font-weight:800;color:var(--dim);margin-bottom:6px">보스 등급 — 학생이 모이면 인원수에 맞춰 HP가 정해져요</div>
     <div class="segs" id="tbGr" style="margin-bottom:6px">${BOSS_GRS.map(g=>`<button class="sg${g==='S'?' on':''}" data-g="${g}">${g}</button>`).join('')}</div>
     <div id="tbGrInfo" class="hint" style="margin-bottom:12px"></div>
@@ -19543,19 +19585,23 @@ function paintTBoss(){
     <div class="bs-preview" id="tbPrev"></div>
     <button class="btn primary" id="tbOpen" style="width:100%">⚔ 반 보스전 방 만들기</button>
   </div>`;
-  let gr='S';
+  let gr='S'; BOSS.ext=(BOSS.ext||[]);
+  const xw=()=>{ const t=el('tbTopic').value; BOSS.ext=BOSS.ext.filter(x=>x!==t); el('tbExtW').innerHTML=bossExtHTML('tbExt',t,BOSS.ext); bossExtWire('tbExt',BOSS.ext,()=>{ xw(); pv(); }); };
   const pv=()=>{ const t=el('tbTopic').value, per=bossPerHPof(t,gr), G_=BOSS_GR[gr], c=bossCut(t);
     el('tbPrev').innerHTML=`<div class="bsav big">${bossAv(t)}</div><b>${esc(bossLookOf(t).n)}</b><small>${esc(topicOf(t).n)} 보스 · ${gr}등급</small>`;
     el('tbGrInfo').innerHTML=`<b>${gr}등급</b> · ${G_.desc}<br>보스 HP = 참여 인원 × 1인당 HP <b>${per}</b> (실전 1분 ${gr} 기준 ${c[BOSS_GR[gr].ci]}개 × ${BOSS_MIN}분 × 그 속도의 평균 대미지 ${bossDmgAvg(t,60/c[BOSS_GR[gr].ci]*.85).toFixed(1)}) · <b>${gr}등급</b> 실력의 반이 딱 깰 만큼 · 제한 시간 <b>${clock(BOSS_SEC)}</b> (격파하면 걸린 시간도 기록돼요)<br>보스 반격 : <b>HP 70% · 40% · 15% 도달 시</b> 또는 남은 시간 <b>${BOSS_ATK_AT}초</b>부터 발동! → <b>${G_.aw}초</b> 안에 방어 문제를 못 풀면 <b>끝까지 부상(대미지 절반)</b> · 전원이 부상이면 패배<br>격파 보상 <b>${G_.win}코인 + 기여 1문제당 3코인(최대 75)</b> · 실패해도 최대 <b>${G_.fail}코인</b>`;
-    el('tbGr').querySelectorAll('.sg').forEach(b=>b.classList.toggle('on',b.dataset.g===gr)); };
+    el('tbGr').querySelectorAll('.sg').forEach(b=>b.classList.toggle('on',b.dataset.g===gr));
+    if(BOSS.ext.length){ const ts=[t].concat(BOSS.ext), k=ts.length, fake={t,ts,grade:gr,state:'wait',p:{}};
+      el('tbPrev').innerHTML=`<div class="bsmulti-pv">${ts.map(x=>`<span><i class="bsav">${bossAv(x)}</i><small>${esc(topicOf(x).n)}</small></span>`).join('')}</div><b>보스 ${k}마리 연합</b><small>${gr}등급 · 문제가 ${k}개 단원에서 섞여 나와요</small>`;
+      el('tbGrInfo').innerHTML+=`<br>🐲 보스 ${k}마리 — 보스마다 1인당 HP ${ts.map(x=>`${topicOf(x).n} ${bossPerT(fake,x)}`).join(' · ')} (한 마리일 때 HP ÷ ${k}) · 합계는 한 마리일 때와 비슷해요`; } };
   /* 공격(쉬움) · 방어(어려움) 문제 — 주제마다 미리 정해 둔 단계를 보여 주기만 해요 */
   const pp=()=>{ const t=el('tbTopic').value, P=bossPoolAuto(t,gr), box=el('tbPool');
     const ex=L=>L.map(n=>{ try{ const f=realPick(t,1,[],null,{w:bossW(t,[n])}); if(!f) return ''; const q=f.eq?f.eq.map(x=>typeof x==='object'?'( )':x==='?'?'□':x).join(' '):''; return f.cond?String(f.cond).replace(/<[^>]+>/g,'')+(q&&q.length>5?' → '+q:''):q; }catch(e){ return ''; } }).filter(Boolean).slice(0,2).join('  /  ');
     box.innerHTML=`<h5>⚔ 공격 문제 — 쉬운 문제를 빠르게 여러 개<small>보스를 때릴 때</small></h5><div class="pex"><b>${esc(bossStNames(t,P.ak))}</b> · 예) ${esc(ex(P.ak))}</div>
       <h5 style="margin-top:8px">🛡 방어 문제 — 어려운 문제 한 개<small>보스가 반격할 때 · ${BOSS_GR[gr].aw}초 안에</small></h5><div class="pex"><b>${esc(bossStNames(t,P.dk))}</b> · 예) ${esc(ex(P.dk))}</div>`; };
-  el('tbTopic').onchange=()=>{ pv(); pp(); };
+  el('tbTopic').onchange=()=>{ xw(); pv(); pp(); };
   el('tbGr').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ gr=b.dataset.g; pv(); pp(); });
-  pv(); pp();
+  xw(); pv(); pp();
   el('tbOpen').onclick=()=>hostBossRoom(gr);
   /* 3시간 지난 보스 방 자동 정리 + 새로고침으로 끊긴 활성 방 복구 배너 표시 */
   bossCleanOld().then(live=>{
@@ -19567,11 +19613,13 @@ function paintTBoss(){
 async function hostBossRoom(grade){
   grade=BOSS_GR[grade]?grade:'S';
   const t=el('tbTopic').value||tTopic, per=bossPerHPof(t,grade), target=per, sec=BOSS_SEC;
-  const T=topicOf(t), bossName=(el('tbName').value||'').trim()||bossLookOf(t).n;
+  const ts=[t].concat((BOSS.ext||[]).filter(x=>x!==t&&TOPICS[x])).slice(0,BOSS_MAXN);
+  const T=topicOf(t), bossName=(el('tbName').value||'').trim()||(ts.length>1?`보스 ${ts.length}마리 연합`:bossLookOf(t).n);
   let code='';
   for(let i=0;i<8;i++){ const c=String(1000+Math.floor(Math.random()*9000)), ex=await dbGet('bosses/'+c,null); if(!ex||ex.state==='win'||ex.state==='fail'){ code=c; break; } }
   if(!code) return toast('방 번호를 만들지 못했어요 — 다시 눌러 주세요');
   const room={code, host:isTeacher?TEACHER_ID:ME.sid, t, bossName, grade, per, target, sec, state:'wait', p:{}, createdAt:Date.now()};
+  if(ts.length>1) room.ts=ts;
   if(!(await dbSet('bosses/'+code,room))) toast('서버에 방을 저장하지 못했어요 — 이 기기에서만 보여요. 인터넷 연결이나 Firebase 규칙(bosses)을 확인해 주세요');
   BOSS.code=code; BOSS.room=room; BOSS.host=true; BOSS.tSeen=null; BOSS.tN={}; BOSS.tK={}; BOSS.log=[]; BOSS.atkFor=null; BOSS.atkRes=''; BOSS.tAtk='';
   bossStopWatch();
@@ -19579,8 +19627,7 @@ async function hostBossRoom(grade){
     if(!r){ BOSS.code=''; BOSS.room=null; bossStopWatch(); if(bossHostOn()) paintTBoss(); return; }
     BOSS.room=r;
     if(r.state==='play'){
-      const sum=bossSum(r);
-      if(sum>=r.target) dbUpdate('bosses/'+code,{state:'win',endedAt:serverNow()});
+      if(bossWon(r)) dbUpdate('bosses/'+code,{state:'win',endedAt:serverNow()});
       else if(bossAllDown(r)) dbUpdate('bosses/'+code,{state:'fail',why:'down',endedAt:serverNow()});
     }
     if(bossHostOn()) paintTBossLive(el('tBody'));
@@ -19609,7 +19656,7 @@ function bossAtkTick(r){
   /* 보스는 HP 70% · 40% · 15% 구간에 도달하거나 남은 시간이 BOSS_ATK_AT 초 이하일 때 반격해요 */
   if(r.endAt-now<4000) return;
   if(BOSS.atkFor!==r.startedAt){ BOSS.atkFor=r.startedAt; BOSS.nextAtk=0; BOSS.hpPhase=0; }
-  const ratio=Math.max(0,r.target-bossSum(r))/Math.max(1,r.target);
+  const ratio=bossRemain(r)/Math.max(1,r.target);
   const phaseNeed=ratio<=.15?3:ratio<=.40?2:ratio<=.70?1:0;
   const hpTrig=phaseNeed>(BOSS.hpPhase||0);
   const timeTrig=(r.endAt-now<=BOSS_ATK_AT*1000)&&(now>=BOSS.nextAtk);
@@ -19621,12 +19668,24 @@ function bossAtkTick(r){
   const k=Math.min(mem.length,Math.max(1,Math.round(mem.length*rage.k))), t={};
   pool.slice(0,k).forEach(sid=>t[sid]=1);
   BOSS.nextAtk=now+(g.aw+rage.gap*g.gap/30)*1000;
-  dbUpdate('bosses/'+r.code,{atk:{id:'a'+now,at:now,until:now+g.aw*1000,t}});
+  const al=bossAlive(r), bt=bossMulti(r)&&al.length?al[Math.floor(Math.random()*al.length)]:null;   /* 여러 보스면 살아 있는 보스 하나가 반격 */
+  dbUpdate('bosses/'+r.code,{atk:Object.assign({id:'a'+now,at:now,until:now+g.aw*1000,t},bt?{bt}:{})});
 }
 /* 같은 방 번호 그대로 다음 보스 — 참여 학생은 남기고 기록만 새로 */
 /* 12.02 방을 만든 뒤에도(시작 전) 보스 바꾸기 — 주제(문제)·보스 모습·등급·이름 */
+/* 함께 나올 보스(단원) 고르기 — 첫 단원 + 최대 3개 더 */
+const BOSS_MAXN=4;
+function bossExtHTML(id,main,ext){
+  const topics=SCHOOLS.flatMap(x=>x.topics).filter(k=>TOPICS[k]&&k!==main&&!ext.includes(k));
+  return `<div class="bsext" id="${id}"><span class="bsext-l">함께 나올 보스 <small>(선택 · 최대 ${BOSS_MAXN}마리 · 그 단원 문제를 맞히면 그 보스가 맞아요)</small></span>
+    <div class="bsext-c"><span class="bsx main">${esc(topicOf(main).n)}</span>${ext.map(t=>`<span class="bsx">${esc(topicOf(t).n)}<button data-x="${t}" aria-label="빼기">×</button></span>`).join('')}
+    ${ext.length<BOSS_MAXN-1?`<select data-add><option value="">+ 보스 추가</option>${topics.map(k=>`<option value="${k}">${topicOf(k).n}</option>`).join('')}</select>`:''}</div></div>`; }
+function bossExtWire(id,ext,re){ const b=el(id); if(!b) return;
+  b.querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>{ const i=ext.indexOf(x.dataset.x); if(i>=0) ext.splice(i,1); re(); });
+  const a=b.querySelector('[data-add]'); if(a) a.onchange=()=>{ if(a.value&&!ext.includes(a.value)&&ext.length<BOSS_MAXN-1) ext.push(a.value); re(); }; }
 function bossEdHTML(r){
-  const ed=BOSS.ed&&BOSS.ed.code===r.code?BOSS.ed:(BOSS.ed={code:r.code,t:r.t,lk:r.lk||'',g:bossGrOf(r),nm:r.bossName&&r.bossName!==bossLookOf(bossLkOf(r)).n?r.bossName:''});
+  const ed=BOSS.ed&&BOSS.ed.code===r.code?BOSS.ed:(BOSS.ed={code:r.code,t:r.t,lk:r.lk||'',g:bossGrOf(r),nm:r.bossName&&r.bossName!==bossLookOf(bossLkOf(r)).n&&!bossMulti(r)?r.bossName:'',ext:bossMulti(r)?bossTs(r).slice(1):[]});
+  ed.ext=(ed.ext||[]).filter(t=>t!==ed.t);
   const topics=SCHOOLS.flatMap(x=>x.topics).filter(k=>TOPICS[k]);
   const lkN=k=>bossLookOf(k).n;
   return `<details class="bsed" id="tbEd"${BOSS.edOpen?' open':''}><summary>🔁 보스 바꾸기 <small>방은 그대로 · 시작 전이면 언제든</small></summary>
@@ -19634,8 +19693,9 @@ function bossEdHTML(r){
       <label>단원(문제)<select id="tbEdT">${topics.map(k=>`<option value="${k}"${k===ed.t?' selected':''}>${topicOf(k).n}</option>`).join('')}</select></label>
       <label>보스 모습<select id="tbEdLk"><option value=""${ed.lk?'':' selected'}>단원 보스 그대로 (${esc(lkN(ed.t))})</option>${Object.keys(BOSS_LOOK).filter(k=>TOPICS[k]).map(k=>`<option value="${k}"${k===ed.lk?' selected':''}>${esc(lkN(k))}</option>`).join('')}</select></label>
       <label>보스 이름<input id="tbEdNm" maxlength="24" value="${esc(ed.nm)}" placeholder="${esc(lkN(ed.lk||ed.t))}"></label>
+      ${bossExtHTML('tbEdX',ed.t,ed.ext)}
       <div class="bsed-g"><span>등급</span><div class="segs" id="tbEdG">${BOSS_GRS.map(g=>`<button class="sg${g===ed.g?' on':''}" data-g="${g}">${g}</button>`).join('')}</div></div>
-      <div class="bsed-pv"><span class="bsav">${bossAv(ed.lk||ed.t,{tight:true})}</span><b>${esc(ed.nm||lkN(ed.lk||ed.t))}</b><small>${esc(topicOf(ed.t).n)} 문제 · ${ed.g}등급</small></div>
+      <div class="bsed-pv">${ed.ext.length?[ed.t].concat(ed.ext).map(t=>`<span class="bsav">${bossAv(t,{tight:true})}</span>`).join('')+`<b>보스 ${ed.ext.length+1}마리</b>`:`<span class="bsav">${bossAv(ed.lk||ed.t,{tight:true})}</span><b>${esc(ed.nm||lkN(ed.lk||ed.t))}</b>`}<small>${esc([ed.t].concat(ed.ext).map(t=>topicOf(t).n).join(' + '))} 문제 · ${ed.g}등급</small></div>
       <button class="btn primary" id="tbEdGo">이 보스로 바꾸기</button>
     </div></details>`;
 }
@@ -19649,11 +19709,13 @@ function bossEdWire(r){
   el('tbEdNm').oninput=e=>{ ed.nm=e.target.value; const pb=document.querySelector('#tbEd .bsed-pv b'); if(pb) pb.textContent=ed.nm.trim()||bossLookOf(ed.lk||ed.t).n; };
   [el('tbEdT'),el('tbEdLk'),el('tbEdNm')].forEach(x=>x.onblur=fin);
   el('tbEdG').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ ed.g=b.dataset.g; re(); });
+  bossExtWire('tbEdX',ed.ext,re);
   el('tbEdGo').onclick=async()=>{
     const R=BOSS.room; if(!R||R.code!==ed.code) return;
     if(R.state!=='wait') return toast('이미 시작한 보스전은 바꿀 수 없어요');
     const g=BOSS_GR[ed.g]?ed.g:'S', per=bossPerHPof(ed.t,g), nm=(ed.nm||'').trim().slice(0,24)||bossLookOf(ed.lk||ed.t).n;
-    const upd={t:ed.t, lk:ed.lk||null, grade:g, per, target:per, bossName:nm};
+    const ts=[ed.t].concat((ed.ext||[]).filter(t=>t!==ed.t)).slice(0,BOSS_MAXN);
+    const upd={t:ed.t, lk:ts.length>1?null:(ed.lk||null), ts:ts.length>1?ts:null, grade:g, per, target:per, bossName:ts.length>1&&!(ed.nm||'').trim()?`보스 ${ts.length}마리 연합`:nm};
     Object.assign(R,upd); BOSS.edOpen=false;
     if(!(await dbUpdate('bosses/'+R.code,upd))&&FB_READY) toast('서버에 저장하지 못했어요 — 인터넷 연결을 확인해 주세요');
     else toast(`${nm}(으)로 바꿨어요 · 학생 화면에도 바로 보여요`);
@@ -19670,8 +19732,8 @@ async function bossNextRoom(r,t,g){
   paintTBossLive(el('tBody')); toast(`${bossLookOf(t).n} 소환! 시작 버튼을 누르면 출발해요`);
 }
 /* 보스가 반격할 때 — 노리는 학생 캐릭터에게 붉은 탄이 날아가요 */
-function bossBeams(sids){
-  const from=el('tbBossAv'); if(!from) return; const a=from.getBoundingClientRect();
+function bossBeams(sids,bt){
+  const from=(bt&&el('tbBossAv_'+bt))||el('tbBossAv')||document.querySelector('.raid-bosses .bsav'); if(!from) return; const a=from.getBoundingClientRect();
   sids.forEach((sid,i)=>{ const to=document.querySelector('#rp_'+CSS.escape(sid)+' .rp-av'); if(!to) return;
     const b=to.getBoundingClientRect(), o=document.createElement('div'); o.className='bsshot boss';
     o.style.left=(a.left+a.width/2-14)+'px'; o.style.top=(a.top+a.height/2-14)+'px';
@@ -19712,7 +19774,7 @@ function paintTBossLive(box){
   if((r.state==='win'||r.state==='fail')&&document.activeElement&&document.activeElement.id==='tbNxT'&&el('tbNxT')) return;
   if(r.state==='wait'&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tbEd')&&/^(SELECT|INPUT)$/.test(document.activeElement.tagName)){ BOSS.edDirty=1; return; }   /* 고르는 중엔 다시 그리지 않아요 (끝나면 다시 그려요) */   /* 모바일 선택창이 열려 있을 땐 다시 그리지 않아요 */
   if((r.state==='win'||r.state==='fail')&&document.fullscreenElement&&innerWidth<=760&&BOSS.fsOut!==r.createdAt+'_'+(r.round||1)){ BOSS.fsOut=r.createdAt+'_'+(r.round||1); document.exitFullscreen().catch(()=>{}); }
-  const mem=bossMembers(r), sum=bossSum(r), tg=bossTargetNow(r,mem.length), rem=Math.max(0,tg-sum), hpPct=Math.max(0,Math.round(rem/Math.max(1,tg)*100)), gr=bossGrOf(r);
+  const MB=bossMulti(r), mem=bossMembers(r), sum=bossSum(r), tg=bossTargetNow(r,mem.length), rem=MB&&r.state!=='wait'?bossRemain(r):Math.max(0,tg-sum), hpPct=Math.max(0,Math.round(rem/Math.max(1,tg)*100)), gr=bossGrOf(r);
   const left=r.state==='play'?Math.min(r.sec,Math.max(0,(r.endAt-serverNow())/1000)):r.sec;
   if(r.state==='play'&&serverNow()<(+r.startedAt||0)-300&&BOSS.cdFor!==r.startedAt){ BOSS.cdFor=r.startedAt; bossCountdown(+r.startedAt); }
   const url=location.origin+location.pathname+'?boss='+r.code;
@@ -19727,17 +19789,21 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
       <div class="rn-row"><select id="tbNxT">${SCHOOLS.flatMap(x=>x.topics).map(k=>`<option value="${k}"${k===(BOSS.nx&&BOSS.nx.t||r.t)?' selected':''}>${topicOf(k).n}</option>`).join('')}</select>
       <div class="segs" id="tbNxG">${BOSS_GRS.map(g=>`<button class="sg${g===(BOSS.nx&&BOSS.nx.g||gr)?' on':''}" data-g="${g}">${g}</button>`).join('')}</div>
       <button class="btn primary" id="tbNext">▶ 다음 보스 소환</button></div></div>`:''}${r.state==='wait'?bossEdHTML(r):''}<div class="raid ${r.state}${A?' atk':''}">
-    <div class="raid-top"><span>방 번호 <b>${r.code}</b></span><span>${esc(topicOf(r.t).n)} · ${gBadge(gr)}</span>
+    <div class="raid-top"><span>방 번호 <b>${r.code}</b></span><span>${esc(bossTopicsTxt(r))} · ${gBadge(gr)}</span>
       <span class="raid-n">⚔ 참여 <b>${mem.length}</b>명</span><span class="raid-t">⏱ <b id="tbClock">${r.state==='wait'?clock(r.sec):r.state==='play'?clock(left):bossClear(r)||clock(0)}</b>${r.state==='win'?' 만에 격파':r.state==='play'?' 남음':''}</span></div>
-    <div class="raid-atk" id="tbAtk">${A?`⚠ 보스의 반격! 🎯 <b>${mem.filter(m=>aT[m.sid]).map(m=>esc(String(m.nk||m.sid).slice(0,8))).join(' · ')}</b> · <b id="tbAtkT">${Math.max(0,Math.ceil((A.until-now0)/1000))}</b>초 안에 막아라!`:''}</div>
+    <div class="raid-atk" id="tbAtk">${A?`⚠ ${A.bt&&MB?esc(bossLookOf(A.bt).n)+'의':'보스의'} 반격! 🎯 <b>${mem.filter(m=>aT[m.sid]).map(m=>esc(String(m.nk||m.sid).slice(0,8))).join(' · ')}</b> · <b id="tbAtkT">${Math.max(0,Math.ceil((A.until-now0)/1000))}</b>초 안에 막아라!`:''}</div>
     <div class="raid-boss">
       ${r.round>1?`<div class="raid-round">${r.round}번째 보스</div>`:''}
-      <div class="bsav huge${A?' cast':''}${r.state==='win'?' dead':r.state==='fail'?' laugh':r.state==='wait'?' idle':''}" id="tbBossAv">${bossAvR(r)}</div>
+      ${MB?`<div class="raid-bosses" style="--n:${bossTs(r).length}">${bossTs(r).map(t=>{ const tgt=bossTgtT(r,t), x=Math.max(0,tgt-bossSumT(r,t)), dead=r.state!=='wait'&&x<=0;
+          return `<div class="rb${dead?' dead':''}"><div class="bsav big${A&&A.bt===t?' cast':''}${dead||r.state==='win'?' dead':r.state==='fail'?' laugh':r.state==='wait'?' idle':''}" id="tbBossAv_${t}">${bossAv(t)}</div>
+            <b>${esc(bossLookOf(t).n)}</b><small>${esc(topicOf(t).n)}</small><div class="bshp-big sm"><i style="width:${Math.round(x/Math.max(1,tgt)*100)}%"></i><em>${r.state==='wait'?`HP ${tgt}`:x>0?`${x} / ${tgt}`:'격파!'}</em></div></div>`; }).join('')}</div>`
+      :`<div class="bsav huge${A?' cast':''}${r.state==='win'?' dead':r.state==='fail'?' laugh':r.state==='wait'?' idle':''}" id="tbBossAv">${bossAvR(r)}</div>`}
       <h3>${r.state==='win'?`🎉 보스 격파 성공! <small class="raid-clr">⏱ ${bossClear(r)}</small>`:r.state==='fail'?(r.why==='down'?'💀 전원 쓰러졌어요 · 보스의 승리!':'⏰ 시간 종료 · 아쉽지만 잘 싸웠어요!'):esc(r.bossName)}</h3>
       <div class="bshp-big"><i style="width:${hpPct}%"></i><em>${r.state==='wait'?`HP ${tg}`:`${rem} / ${r.target}`}</em></div>
       <div class="raid-sub">${r.state==='wait'?`${mem.length}명 × 1인당 HP ${bossPerHP(r)} = 보스 HP <b>${tg}</b> · 학생이 더 들어오면 HP가 늘어나요 · 제한 시간 ${clock(r.sec)}`:`풀이 ${mem.reduce((a,m)=>a+(m.n||0),0)}문제 · 남은 HP <b>${rem}</b>`}</div>
     </div>
-    ${r.state==='wait'?(()=>{ const P=bossPoolOf(r); return `<div class="bspool"><span class="atk">⚔ 공격 문제 · ${esc(bossStNames(r.t,P.ak))}</span><span class="def">🛡 방어 문제 · ${esc(bossStNames(r.t,P.dk))}</span></div>`; })():''}
+    ${r.state==='wait'&&MB?`<div class="bspool"><span class="atk">⚔ 공격 문제 · ${bossTs(r).length}개 단원의 쉬운 문제가 섞여 나와요</span><span class="def">🛡 방어 문제 · 반격한 보스 단원의 어려운 문제</span></div>`:''}
+    ${r.state==='wait'&&!MB?(()=>{ const P=bossPoolOf(r); return `<div class="bspool"><span class="atk">⚔ 공격 문제 · ${esc(bossStNames(r.t,P.ak))}</span><span class="def">🛡 방어 문제 · ${esc(bossStNames(r.t,P.dk))}</span></div>`; })():''}
     <div class="raid-ground"></div>
     <div class="raid-party">${party.length?party.map(m=>{ const k=rankOf[m.sid];
       const tgd=A&&aT[m.sid], blk=tgd&&m.blk===A.id, hit=tgd&&m.hit===A.id, hu=+m.hurtUntil||0;
@@ -19763,8 +19829,10 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
   BOSS.tK=BOSS.tK||{};
   const nmOf=m=>esc(String(m.nk||m.sid||'').slice(0,8));
   if(A&&BOSS.tAtk!==A.id){ BOSS.tAtk=A.id; BOSS.log=(BOSS.log||[]).concat(`<em class="lg-boss">👿 보스의 반격 → ${mem.filter(m=>aT[m.sid]).map(nmOf).join(' · ')}</em>`).slice(-6); }
+  BOSS.tNT=BOSS.tNT||{};
   mem.forEach(m=>{ const prev=BOSS.tN[m.sid], now=bossD(m);
-    if(r.state==='play'&&prev!=null&&now>prev) raidAttack(m,now-prev);
+    if(MB){ bossTs(r).forEach(t=>{ const k=m.sid+'|'+t, p0=BOSS.tNT[k], n1=+((m.db||{})[t])||0; if(r.state==='play'&&p0!=null&&n1>p0) raidAttack(m,n1-p0,t); BOSS.tNT[k]=n1; }); }
+    else if(r.state==='play'&&prev!=null&&now>prev) raidAttack(m,now-prev);
     BOSS.tN[m.sid]=now;
     const key=(m.blk||'')+'|'+(m.hit||''), was=BOSS.tK[m.sid];
     if(was!=null&&was!==key){ if(m.blk&&!String(was).startsWith(m.blk+'|')) BOSS.log=BOSS.log.concat(`<em class="lg-blk">🛡 ${nmOf(m)} 방어 성공! 반격</em>`).slice(-6);
@@ -19775,7 +19843,10 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
   if(el('tbStart')) el('tbStart').onclick=async()=>{
     const now=serverNow(), n=Math.max(1,bossMembers(BOSS.room||r).length);
     const st=now+BOSS_CD;   /* 3·2·1 카운트다운 뒤에 다 함께 출발 */
-    await dbUpdate('bosses/'+r.code,{state:'play',startedAt:st,endAt:st+r.sec*1000,target:n*bossPerHP(r),n0:n,atk:null});
+    const R0=BOSS.room||r, upd={state:'play',startedAt:st,endAt:st+r.sec*1000,n0:n,atk:null};
+    if(bossMulti(R0)){ upd.tg={}; bossTs(R0).forEach(t=>upd.tg[t]=n*bossPerT(R0,t)); upd.target=Object.values(upd.tg).reduce((a,x)=>a+x,0); }
+    else upd.target=n*bossPerHP(R0);
+    await dbUpdate('bosses/'+r.code,upd);
   };
   el('tbFs').onclick=()=>{ const tb=el('tBody');
     if(bossFsEl()){ const fake=tb.classList.contains('fsx'); bossFsOff(); if(fake) paintTBossLive(tb); return; }
@@ -19790,7 +19861,7 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
     el('tbNxG').querySelectorAll('.sg').forEach(b=>b.onclick=()=>{ BOSS.nx.g=b.dataset.g; el('tbNxG').querySelectorAll('.sg').forEach(x=>x.classList.toggle('on',x===b)); });
     el('tbNext').onclick=()=>bossNextRoom(r,BOSS.nx.t||r.t,BOSS.nx.g||gr);
   }
-  if(A&&BOSS.tBeam!==A.id){ BOSS.tBeam=A.id; setTimeout(()=>bossBeams(Object.keys(aT)),60);
+  if(A&&BOSS.tBeam!==A.id){ BOSS.tBeam=A.id; setTimeout(()=>bossBeams(Object.keys(aT),A.bt),60);
     try{ SND.roar(); }catch(e){} const rd=box.querySelector('.raid'); if(rd){ rd.classList.remove('bsquake'); void rd.offsetWidth; rd.classList.add('bsquake'); } }
   { const rt=box.querySelector('.raid-top'), ra=el('tbAtk'); if(rt&&ra) ra.style.setProperty('--atkTop',(rt.offsetTop+rt.offsetHeight+6)+'px'); }   /* 반격 경고는 위쪽 정보 줄 바로 아래에 떠요 */
   fitBossFs();
@@ -19800,7 +19871,7 @@ ${r.state==='win'||r.state==='fail'?`<div class="raid-next top">
     el('bqUrl').textContent=url;
     openM('ovBQr');
   };
-  if(el('tbStop')) el('tbStop').onclick=async()=>{ if(confirm('보스전을 지금 종료할까요?')) await dbUpdate('bosses/'+r.code,{state:sum>=r.target?'win':'fail',endedAt:serverNow()}); };
+  if(el('tbStop')) el('tbStop').onclick=async()=>{ if(confirm('보스전을 지금 종료할까요?')) await dbUpdate('bosses/'+r.code,{state:bossWon(r)?'win':'fail',endedAt:serverNow()}); };
   el('tbClose').onclick=async()=>{
     if(r.state==='play'&&!confirm('진행 중인 보스전 방을 닫을까요?')) return;
     const c=r.code; bossStopWatch(); BOSS.code=''; BOSS.room=null; BOSS.host=false;
@@ -19823,7 +19894,7 @@ async function paintBossRooms(){
   if(!el('ovBossJoin').classList.contains('on')&&!el('ovBossJoin').classList.contains('show')&&getComputedStyle(el('ovBossJoin')).display==='none') return;
   box.innerHTML=L.length?L.map(r=>{ const n=Object.keys(r.p||{}).length;
       return `<button class="bsroom" data-c="${esc(r.code)}"><span class="tsym sm">${symHTML(topicOf(r.t))}</span>
-        <span class="bsri"><b>${esc(r.bossName||'보스')}</b><small>${esc(topicOf(r.t).n)} · ${r.grade||''}등급 · ${n}명 참가${r.state==='play'?' · <em>진행 중</em>':''}</small></span>
+        <span class="bsri"><b>${esc(r.bossName||'보스')}</b><small>${esc(bossTopicsTxt(r))} · ${r.grade||''}등급 · ${n}명 참가${r.state==='play'?' · <em>진행 중</em>':''}</small></span>
         <span class="bsrc">${esc(r.code)}</span></button>`; }).join('')
     :'<div class="btempty">지금 열린 방이 없어요 · 선생님이 방을 열면 여기에 보여요</div>';
   box.querySelectorAll('.bsroom').forEach(b=>b.onclick=()=>{ close_('ovBossJoin'); joinBossRoom(b.dataset.c); });
@@ -19850,7 +19921,7 @@ async function joinBossRoom(code){
     if(r.state==='play'){
       if(!G||G.mode!=='boss'||G.code!==code) startBossPlay(r);
       else{ paintBossHud(r); const my=(r.p||{})[ME.sid]||{}; if(+my.hurtUntil>G.hurtUntil) G.hurtUntil=+my.hurtUntil; bossCheckAtk(r); }
-      if(bossSum(r)>=r.target) dbUpdate('bosses/'+code,{state:'win',endedAt:serverNow()});
+      if(bossWon(r)) dbUpdate('bosses/'+code,{state:'win',endedAt:serverNow()});
       else if(bossAllDown(r)) dbUpdate('bosses/'+code,{state:'fail',why:'down',endedAt:serverNow()});
     }else if(r.state==='win'||r.state==='fail'){
       finishBossPlay(r);
@@ -19867,10 +19938,10 @@ function paintBossLobby(r){
   const mem=bossMembers(r);
   el('bsBody').innerHTML=`<div class="bs-board">
     <div class="bs-hero">
-      <div style="font-size:13px;opacity:.85">방 번호 <b>${r.code}</b> · ${esc(topicOf(r.t).n)}</div>
-      <div class="bsav huge idle">${bossAvR(r)}</div>
+      <div style="font-size:13px;opacity:.85">방 번호 <b>${r.code}</b> · ${esc(bossTopicsTxt(r))}</div>
+      ${bossMulti(r)?`<div class="bsmulti-pv lobby">${bossTs(r).map(t=>`<span><i class="bsav idle">${bossAv(t)}</i><small>${esc(topicOf(t).n)}</small></span>`).join('')}</div>`:`<div class="bsav huge idle">${bossAvR(r)}</div>`}
       <h3>${esc(r.bossName)}</h3>
-      <div style="font-size:14px;opacity:.92">${gBadge(bossGrOf(r))} · 보스 HP <b>${bossTargetNow(r,mem.length)}</b> (참여 인원 × 1인당 HP ${bossPerHP(r)})<br><small>⚔ 공격은 <b>쉬운 문제</b>를 빠르게 여러 개! 빨리 풀수록 큰 대미지 · 🛡 보스가 나를 노리면 <b>어려운 문제</b>를 시간 안에 풀어 막아요</small>${(()=>{ const P=bossPoolOf(r); return `<div class="bspool"><span class="atk">⚔ 공격 문제 · ${esc(bossStNames(r.t,P.ak))}</span><span class="def">🛡 방어 문제 · ${esc(bossStNames(r.t,P.dk))}</span></div>`; })()} · 제한 시간 <b>${clock(r.sec)}</b></div>
+      <div style="font-size:14px;opacity:.92">${gBadge(bossGrOf(r))} · 보스 HP <b>${bossTargetNow(r,mem.length)}</b> (참여 인원 × 1인당 HP ${bossPerHP(r)})<br><small>⚔ 공격은 <b>쉬운 문제</b>를 빠르게 여러 개! 빨리 풀수록 큰 대미지 · 🛡 보스가 나를 노리면 <b>어려운 문제</b>를 시간 안에 풀어 막아요</small>${bossMulti(r)?`<div class="bspool"><span class="atk">⚔ ${bossTs(r).length}개 단원 문제가 섞여 나와요 · 맞힌 문제의 단원 보스가 맞아요</span><span class="def">🛡 반격한 보스 단원의 어려운 문제로 막아요</span></div>`:(()=>{ const P=bossPoolOf(r); return `<div class="bspool"><span class="atk">⚔ 공격 문제 · ${esc(bossStNames(r.t,P.ak))}</span><span class="def">🛡 방어 문제 · ${esc(bossStNames(r.t,P.dk))}</span></div>`; })()} · 제한 시간 <b>${clock(r.sec)}</b></div>
     </div>
     <div style="text-align:center;font-size:14.5px;font-weight:800;color:var(--blue);margin-bottom:10px">선생님이 시작 버튼을 누르면 다 함께 출발해요! (지금 ${mem.length}명 대기 중)</div>
     <div class="bs-roster">${mem.map(m=>`<div class="bs-mem"><div class="av">${avatarSVG(m.ch||{},{tight:true})}</div><b>${whoHTML(m.sid,m)}</b></div>`).join('')}</div>
@@ -19885,8 +19956,9 @@ function startBossPlay(r){
      sec:r.sec, endAt:r.endAt||(serverNow()+r.sec*1000), L:1, qLv:1, recent:[], badPicks:new Set(),
      phase:'q', typed:'', clean:true, locked:false};
   { const S=realStagesOf(r.t).length, g=BOSS_GR[bossGrOf(r)]; G.L=1+(S-1)*g.st; G.Ltop=Math.max(1.5,1+(S-1)*g.cap+.5); G.gain=g.gain; G.defL=1+(S-1)*g.def+.6; }
-  G.dmg=+my.d||0; G.hurtUntil=+my.hurtUntil||0; G.defDone=my.blk||my.hit||'';
+  G.dmg=+my.d||0; G.hurtUntil=+my.hurtUntil||0; G.defDone=my.blk||my.hit||''; G.db=Object.assign({},my.db||{});
   { const P=bossPoolOf(r); G.ak=P.ak; G.dk=P.dk; }
+  BOSS.seenT={}; bossTs(r).forEach(t=>BOSS.seenT[t]=bossSumT(r,t));
   setupHUD(); show('s-play');
   paintBossHud(r);
   G.tId=setInterval(()=>{
@@ -19895,7 +19967,7 @@ function startBossPlay(r){
     el('hTime').innerHTML=`남은 시간 <b>${clock(left)}</b>`;
     if(G.cd) return;
     if(left<=0&&!G.endSent&&BOSS.room&&BOSS.room.state==='play'){ G.endSent=true;
-      dbUpdate('bosses/'+G.code,{state:bossSum(BOSS.room)>=BOSS.room.target?'win':'fail',endedAt:serverNow()}); }
+      dbUpdate('bosses/'+G.code,{state:bossWon(BOSS.room)?'win':'fail',endedAt:serverNow()}); }
     el('tbar').querySelector('i').style.width=(Math.max(0,left/Math.max(1,G.sec))*100)+'%';
     el('tbar').classList.toggle('warn',left<=20);
     bossStTick();
@@ -19908,13 +19980,22 @@ function startBossPlay(r){
   bossCheckAtk(r);
 }
 /* ── 보스 반격 (학생) ── */
+/* 여러 보스 — 살아 있는 보스들의 단원에서 골고루 (같은 단원이 너무 이어지지 않게) */
+function bossPickT(forT){
+  const r=BOSS.room; if(!G||!r||!bossMulti(r)) return;
+  let t=forT;
+  if(!t){ const al=bossAlive(r), L=al.length?al:bossTs(r); const cand=L.length>1?L.filter(x=>x!==G.lastT||Math.random()<.35):L; t=cand[Math.floor(Math.random()*cand.length)]||L[0]; }
+  G.t=t; G.lastT=t; const P=bossPoolAuto(t,bossGrOf(r)); G.ak=P.ak; G.dk=P.dk;
+  document.querySelectorAll('#bsHud .bsm').forEach(e=>e.classList.toggle('on',e.dataset.t===t));
+}
 function bossCheckAtk(r){
   const a=r&&r.atk; if(!a||!G||G.mode!=='boss'||G.over||G.cd) return;
   if(!a.t||!a.t[ME.sid]){ bossOthersHit(r,a); return; }
   if(G.def||G.defDone===a.id||serverNow()>a.until-600) return;
   G.def={id:a.id,until:a.until}; G.defDone=a.id;
   document.body.classList.remove('btpen'); document.body.classList.add('bsdef');
-  const hb=document.querySelector('#bsHud .bsav'); if(hb){ hb.classList.remove('cast'); void hb.offsetWidth; hb.classList.add('cast'); }
+  if(bossMulti(r)) bossPickT(a.bt&&TOPICS[a.bt]?a.bt:null);   /* 반격한 보스의 단원 어려운 문제로 막아요 */
+  const hb=document.querySelector(a.bt?`#bsHud .bsm[data-t="${a.bt}"] .bsav`:'#bsHud .bsav')||document.querySelector('#bsHud .bsav'); if(hb){ hb.classList.remove('cast'); void hb.offsetWidth; hb.classList.add('cast'); }
   bossFlash('def'); bossIncoming();
   const f=G.dk?realPick(G.t,G.qi+1,G.recent,null,{w:bossW(G.t,G.dk)}):realPick(G.t,G.qi+1,G.recent,G.defL); G.qLv=f._rl||1;
   G.recent.push(f.key); if(G.recent.length>12) G.recent.shift();
@@ -19926,9 +20007,9 @@ function bossDefEnd(ok){
   const p=`bosses/${G.code}/p/${ME.sid}`;
   if(ok){
     const dm=bossDmg(G.t,0,serverNow()<G.hurtUntil);   /* 막으면 반격 — 가장 큰 대미지 */
-    G.dmg+=dm; BOSS.seen=(BOSS.seen||0)+dm;
+    G.dmg+=dm; BOSS.seen=(BOSS.seen||0)+dm; bossAddT(dm);
     G.blkN=(G.blkN||0)+1;
-    dbUpdate(p,{blk:d.id,d:G.dmg,n:G.score,bk:G.blkN,at:Date.now()});
+    dbUpdate(p,Object.assign({blk:d.id,d:G.dmg,n:G.score,bk:G.blkN,at:Date.now()},BOSS.room&&bossMulti(BOSS.room)?{db:G.db}:{}));
     bossShoot(dm,'🛡 방어 성공! 반격'); if(BOSS.room) bossHpPaint(BOSS.room,BOSS.seen);
     toast('🛡 방어 성공! 반격으로 −'+dm);
   }else{
@@ -19978,6 +20059,14 @@ function paintBossHud0(r){
   const box=el('bsHud'); if(!box||!r) return;
   const sum=bossSum(r), rem=Math.max(0,r.target-sum), pct=Math.max(0,Math.round(rem/Math.max(1,r.target)*100));
   box.style.display='';
+  if(bossMulti(r)){ const key=r.code+'_'+r.createdAt+'_m'+bossTs(r).join(',');
+    if(box.dataset.code!==key){ box.dataset.code=key; BOSS.seen=sum; BOSS.seenT={}; bossTs(r).forEach(t=>BOSS.seenT[t]=bossSumT(r,t));
+      box.innerHTML=`<div class="bs-hud-r m"><div class="bs-hud-top"><span>${gBadge(bossGrOf(r))} 보스 ${bossTs(r).length}마리</span><span id="bsSt" class="bsst"></span><span id="bsHpT"></span></div>
+        <div class="bsms" style="--n:${bossTs(r).length}">${bossTs(r).map(t=>`<div class="bsm${G&&G.t===t?' on':''}" data-t="${t}"><div class="bsav" aria-hidden="true">${bossAv(t,{tight:true})}</div>
+          <div class="bsm-r"><b>${esc(topicOf(t).n)}</b><div class="bs-hpbar"><i id="bsHpI_${t}"></i></div><small id="bsHpT_${t}"></small></div></div>`).join('')}</div></div>`; }
+    bossTs(r).forEach(t=>{ const s0=(BOSS.seenT||{})[t]||0, s1=bossSumT(r,t); if(s1>s0){ bossHitFx(box.querySelector(`.bsm[data-t="${t}"] .bsav`),s1-s0,'team'); BOSS.seenT[t]=s1; } });
+    if(sum>(BOSS.seen||0)) BOSS.seen=sum;
+    bossHpPaint(r,sum); return; }
   if(!box.querySelector('.bsav')||box.dataset.code!==r.code+'_'+r.createdAt){ box.dataset.code=r.code+'_'+r.createdAt; BOSS.seen=sum;
     box.innerHTML=`<div class="bsav" aria-hidden="true">${bossAvR(r,{tight:true})}</div>
       <div class="bs-hud-r"><div class="bs-hud-top"><span>${gBadge(bossGrOf(r))} ${esc(r.bossName)}</span><span id="bsSt" class="bsst"></span><span id="bsHpT"></span></div>
@@ -19986,7 +20075,13 @@ function paintBossHud0(r){
   if(sum>(BOSS.seen||0)){ bossHitFx(box.querySelector('.bsav'),sum-(BOSS.seen||0),'team'); BOSS.seen=sum; }
   bossHpPaint(r,Math.max(sum,BOSS.seen||0));
 }
+function bossAddT(dm){ if(!G||!BOSS.room||!bossMulti(BOSS.room)) return; G.db=G.db||{}; G.db[G.t]=(G.db[G.t]||0)+dm; BOSS.seenT=BOSS.seenT||{}; BOSS.seenT[G.t]=(BOSS.seenT[G.t]||0)+dm; }
 function bossHpPaint(r,sum){
+  if(bossMulti(r)){ const tot=r.target||bossTs(r).reduce((a,t)=>a+bossTgtT(r,t),0); let rem=0;
+    bossTs(r).forEach(t=>{ const tg=bossTgtT(r,t), got=Math.max(bossSumT(r,t),(BOSS.seenT||{})[t]||0), x=Math.max(0,tg-got); rem+=x;
+      const pc=Math.round(x/Math.max(1,tg)*100), I=el('bsHpI_'+t), T=el('bsHpT_'+t), M=document.querySelector(`#bsHud .bsm[data-t="${t}"]`);
+      if(I){ I.style.width=pc+'%'; I.classList.toggle('low',pc<=25); } if(T) T.textContent=x>0?`HP ${x}`:'격파!'; if(M) M.classList.toggle('dead',x<=0); });
+    if(el('bsHpT')) el('bsHpT').innerHTML=`HP <b>${rem}</b> / ${tot}`; return; }
   const rem=Math.max(0,r.target-sum), pct=Math.max(0,Math.round(rem/Math.max(1,r.target)*100));
   if(el('bsHpT')) el('bsHpT').innerHTML=`HP <b>${rem}</b> / ${r.target}`;
   if(el('bsHpI')){ el('bsHpI').style.width=pct+'%'; el('bsHpI').classList.toggle('low',pct<=25); }
@@ -20002,8 +20097,8 @@ function bossAnswer(ok,f){
     const full=hurt?dm*2:dm, tier=full>=6?3:full>=4?2:1;   /* 3 빠름 · 2 보통 · 1 느림 */
     G.tierN=G.tierN||[0,0,0,0]; G.tierN[tier]++; G.secSum=(G.secSum||0)+sec;
     updHUD();
-    BOSS.seen=(BOSS.seen||0)+dm; bossShoot(dm,'',tier); if(BOSS.room) bossHpPaint(BOSS.room,BOSS.seen);
-    dbUpdate(`bosses/${G.code}/p/${ME.sid}`,{n:G.score,d:G.dmg,combo:G.best,cr:G.tierN[3],at:Date.now()});
+    BOSS.seen=(BOSS.seen||0)+dm; bossAddT(dm); bossShoot(dm,'',tier); if(BOSS.room) bossHpPaint(BOSS.room,BOSS.seen);
+    dbUpdate(`bosses/${G.code}/p/${ME.sid}`,Object.assign({n:G.score,d:G.dmg,combo:G.best,cr:G.tierN[3],at:Date.now()},BOSS.room&&bossMulti(BOSS.room)?{db:G.db}:{}));
     setTimeout(()=>{ if(G&&G.mode==='boss'&&!G.over&&!G.frozen&&!G.def) next(); },180);
     return;
   }
@@ -20066,10 +20161,10 @@ async function finishBossPlay(r){
       </div></div>`:'';
   el('bsBody').innerHTML=`<div class="bs-board">
     <div class="bs-hero">
-      <div class="bsav huge${win?' dead':' laugh'}">${bossAvR(r)}</div>
+      ${bossMulti(r)?`<div class="bsmulti-pv lobby">${bossTs(r).map(t=>`<span><i class="bsav${bossSumT(r,t)>=bossTgtT(r,t)?' dead':' laugh'}">${bossAv(t)}</i><small>${esc(topicOf(t).n)}${bossSumT(r,t)>=bossTgtT(r,t)?' ✔':''}</small></span>`).join('')}</div>`:`<div class="bsav huge${win?' dead':' laugh'}">${bossAvR(r)}</div>`}
       <h3>${win?'🎉 반 전체 보스 격파 성공!':(r.why==='down'?'💀 전원 쓰러졌어요 · 다음엔 방어를 꼭 막아요!':'⏰ 시간 종료 · 멋진 협동이었어요!')} ${gBadge(bossGrOf(r))}</h3>
       ${win?`<div class="raid-clr" style="font-size:16px;margin-bottom:4px">⏱ 격파 시간 <b>${bossClear(r)}</b> / ${clock(r.sec)}</div>`:''}
-      <div style="font-size:15px">보스 HP <b>${Math.min(sum,r.target)}</b> / ${r.target} 깎음 · 내 풀이 <b>${myN}문제</b> · 내 대미지 <b>${bossD((r.p||{})[ME.sid])}</b>${reward?` · 보상 <b>+${reward}코인</b>`:''}</div>
+      <div style="font-size:15px">보스 HP <b>${Math.max(0,r.target-bossRemain(r))}</b> / ${r.target} 깎음${bossMulti(r)?` · 보스 ${bossTs(r).length-bossAlive(r).length}/${bossTs(r).length}마리 격파`:''} · 내 풀이 <b>${myN}문제</b> · 내 대미지 <b>${bossD((r.p||{})[ME.sid])}</b>${reward?` · 보상 <b>+${reward}코인</b>`:''}</div>
     </div>
     ${myBox}
     <div class="bs-roster">${mem.map((m,i)=>`<div class="bs-mem${m.sid===ME.sid?' me':''}">
