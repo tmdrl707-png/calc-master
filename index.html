@@ -2752,7 +2752,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.04 15:30';
+const APP_VER='12.04 15:50';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -17193,9 +17193,9 @@ function dmInbox(v){
       if(DM.off&&from!==TEACHER_ID) return;
       if(now-m.at>DM_STALE||BT.code===String(m.code)){ dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null); return; }
       if(inPlay()){ DM.peek=DM.peek||{}; if(DM.peek[from]!==m.at){ DM.peek[from]=m.at; const c=m.code;
-          chatPeek(`⚔️ ${from===TEACHER_ID?'선생님':from} · 대전 초대`,`방 ${c} — 이 판이 끝나면 들어갈 수 있어요`,()=>toast('지금 판을 끝내고 친구 메뉴에서 들어가 주세요')); }
+          chatPeek(`⚔️ ${from===TEACHER_ID?'선생님':from} · ${m.rq?'대전 신청':'대전 초대'}`,`방 ${c} — 이 판이 끝나면 들어갈 수 있어요`,()=>toast('지금 판을 끝내고 친구 메뉴에서 들어가 주세요')); }
         return; }
-      dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null); invCard(from,String(m.code)); return; }
+      dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null); invCard(from,String(m.code),m.rq); return; }
     if(DM.off) return;
     if(m.k==='bta'&&m.code){ dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null);   /* 12.04 친구가 내 대전 신청을 수락 → 자동으로 그 방에 들어가요 */
       if(now-m.at<3*60e3) dmAutoJoin(from,m.code); return; }
@@ -17251,7 +17251,7 @@ async function dmOpen(sid){
       :m.k==='bt'&&!m.code
       ?`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>⚔️ ${m.f===ME.sid?'대전을 신청했어요':'대전 신청이 왔어요!'}</span>${m.acc?`<small>✅ 수락됨 · 방 ${esc(m.acc)}</small>`:serverNow()-(m.at||0)>DM_STALE?'<small>시간이 지나 끝난 신청이에요</small>':m.f!==ME.sid?`<button class="btn sm primary" data-acc="${esc(m.id)}" style="margin-top:6px">✅ 수락하고 바로 대전</button>`:'<small>친구가 수락하면 자동으로 같은 방에 들어가요</small>'}<small>${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`
       :m.k==='bt'
-      ?`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>⚔️ ${m.f===ME.sid?'대전 방에 초대했어요':'대전 방 초대가 왔어요!'} (방 ${esc(m.code)})</span>${m.f!==ME.sid&&serverNow()-(m.at||0)>DM_STALE?'<small>시간이 지나 끝난 신청이에요</small>':m.f!==ME.sid?`<button class="btn sm primary" data-join="${esc(m.code)}" style="margin-top:6px">들어가기</button>`:''}<small>${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`
+      ?`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>⚔️ ${m.rq?(m.f===ME.sid?'대전을 신청했어요 · 내가 방장':'대전 신청이 왔어요!'):(m.f===ME.sid?'대전 방에 초대했어요':'대전 방 초대가 왔어요!')} (방 ${esc(m.code)})</span>${m.f!==ME.sid&&serverNow()-(m.at||0)>DM_STALE?'<small>시간이 지나 끝난 신청이에요</small>':m.f!==ME.sid?`<button class="btn sm primary" data-join="${esc(m.code)}" style="margin-top:6px">${m.rq?'✅ 수락하고 바로 대전':'들어가기'}</button>`:m.rq?'<small>친구가 수락하면 내 방으로 자동으로 들어와요</small>':''}<small>${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`
       :`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>${esc(m.x)}</span><small>${m.f===ME.sid?'나':esc(m.f)} · ${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')||'<div class="cempty">첫 인사를 건네 보세요</div>';
     th.scrollTop=th.scrollHeight;
     th.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>dmJoin(b.dataset.join));
@@ -17269,7 +17269,7 @@ async function dmSend(to,m){
   DM.lastSend=Date.now();
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6), at=serverNow();
   const ok=await dbSet(`dm/${dmKey(ME.sid,to)}/${id}`,Object.assign({f:ME.sid,at},m.k?Object.assign({k:m.k},m.code?{code:m.code}:{}):{x}));
-  dbSet(`dmi/${to}/${ME.sid}`,Object.assign({at,x:m.k==='bta'?'✅ 대전 수락':m.k?'⚔️ 대전 신청':x.slice(0,40),k:m.k||''},m.code?{code:m.code}:{}));
+  dbSet(`dmi/${to}/${ME.sid}`,Object.assign({at,x:m.k==='bta'?'✅ 대전 수락':m.k?'⚔️ 대전 신청':x.slice(0,40),k:m.k||''},m.code?{code:m.code}:{},m.rq?{rq:1}:{}));
   if(!ok&&FB_READY) toast('보내지 못했어요 — 인터넷 연결이나 Firebase 규칙(dm)을 확인해 주세요');
   return true;
 }
@@ -17312,13 +17312,13 @@ async function btInvite(to,quiet){
   if(!quiet) toast(`${to} 친구에게 초대를 보냈어요`);
 }
 /* 받은 쪽 — 초대 카드 (들어가기 / 나중에) */
-function invCard(from,code){
+function invCard(from,code,rq){
   let o=el('ovInvIn');
   if(!o){ o=document.createElement('div'); o.className='overlay'; o.id='ovInvIn'; document.body.appendChild(o); }
   const who=from===TEACHER_ID?'선생님이':`${esc(from)} 친구가`;
-  o.innerHTML=`<div class="modal" style="max-width:320px;text-align:center"><div style="font-size:40px">⚔️</div><h3 style="margin:4px 0 6px">대전 초대</h3>
-    <p style="margin:0 0 14px">${who} <b>방 ${esc(code)}</b>에 초대했어요!</p>
-    <div class="row"><button class="btn" data-no>나중에</button><button class="btn primary" data-go>들어가기</button></div></div>`;
+  o.innerHTML=`<div class="modal" style="max-width:320px;text-align:center"><div style="font-size:40px">⚔️</div><h3 style="margin:4px 0 6px">${rq?'대전 신청':'대전 초대'}</h3>
+    <p style="margin:0 0 14px">${rq?`${who} 대전을 신청했어요!<br><small>수락하면 친구 방(<b>${esc(code)}</b>)으로 바로 들어가요</small>`:`${who} <b>방 ${esc(code)}</b>에 초대했어요!`}</p>
+    <div class="row"><button class="btn" data-no>나중에</button><button class="btn primary" data-go>${rq?'✅ 수락하고 대전':'들어가기'}</button></div></div>`;
   o.querySelector('[data-no]').onclick=()=>o.classList.remove('on');
   o.querySelector('[data-go]').onclick=()=>{ o.classList.remove('on'); dmJoin(code); };
   o.classList.add('on'); try{ SND.coin(); }catch(e){}
@@ -17329,10 +17329,23 @@ async function dmBattle(to){
   if(typeof G!=='undefined'&&G&&!G.over&&(G.mode==='battle'||G.mode==='boss')) return toast('지금 하는 판을 끝내고 신청해 주세요');
   /* 친구가 먼저 나에게 신청해 둔 게 있으면 → 그 신청을 수락해요 (방이 두 개 생기지 않게) */
   let L=(DM.thread||{})[to]; if(!L){ try{ L=dmList(await dbGet('dm/'+dmKey(ME.sid,to),{})); }catch(e){ L=[]; } }
-  const theirs=(L||[]).filter(m=>m.k==='bt'&&!m.code&&!m.acc&&m.f===to&&serverNow()-(m.at||0)<=DM_STALE).pop();
-  if(theirs) return dmAccept(to,theirs.id);
-  DM.lastSend=0; await dmSend(to,{k:'bt'});
-  toast(`${to} 친구에게 대전을 신청했어요 — 친구가 수락하면 자동으로 같은 방에 들어가요`);
+  const theirs=(L||[]).filter(m=>m.k==='bt'&&!m.acc&&m.f===to&&serverNow()-(m.at||0)<=DM_STALE).pop();
+  if(theirs&&theirs.code) return dmJoin(theirs.code);   /* 친구가 먼저 신청 → 친구 방으로 들어가요 */
+  if(theirs) return dmAccept(to,theirs.id);              /* 예전 버전에서 온 신청 */
+  /* 12.04 신청한 사람이 방장 — 내 방을 먼저 만들고, 친구가 수락하면 내 방으로 자동으로 들어와요 */
+  if(DM.accBusy) return; DM.accBusy=1;
+  try{
+    ['ovDM','ovFr'].forEach(k=>{ if(el(k)) el(k).classList.remove('on'); });
+    if(!(typeof BT!=='undefined'&&BT.code&&BT.room&&BT.room.st==='wait'&&BT.room.host===ME.sid)){
+      if(BT.code){ try{ await btLeave(true); }catch(e){} }
+      openBattle(); await new Promise(r=>setTimeout(r,350));
+      if(el('btMake')) await btMake();
+    }
+    for(let i=0;i<20&&!(BT.code&&BT.room);i++) await new Promise(r=>setTimeout(r,150));
+    if(!BT.code) return toast('대전 방을 만들지 못했어요 — 다시 눌러 주세요');
+    DM.lastSend=0; await dmSend(to,{k:'bt',code:BT.code,rq:1});
+    toast(`${to} 친구에게 대전을 신청했어요 — 내가 방장이에요. 친구가 수락하면 이 방(${BT.code})으로 들어와요`);
+  } finally { DM.accBusy=0; }
 }
 /* 수락 — 내가 방을 만들고 들어간 뒤, 신청한 친구에게 방 번호를 보내요 (친구는 자동으로 들어와요) */
 async function dmAccept(from,id){
