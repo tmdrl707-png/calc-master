@@ -2753,7 +2753,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.04 16:40';
+const APP_VER='12.04 16:50';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -16363,10 +16363,10 @@ const hsOpen=()=>canSeeAll()||gradDone('m');   /* 고등 전용 · 고등학교�
 const shopOpenNow=()=>CFG.shop&&CFG.shop.open===true;   /* 상점은 처음에 잠겨 있고 선생님이 열어 줄 때까지 코인만 모입니다 */
 /* 12.04 시험용 계정은 모드 잠금과 상관없이 모든 주제·모드가 열려요 (선생님 모드 화면은 그대로 잠금 상태를 보여 줘요) */
 const testAll=()=>!isTeacher&&!!(ME&&!ME.guest&&ME.sid&&isTestSid(ME.sid));
-const modeOpen=(t,m)=>testAll()?!!TOPICS[t]:((CFG.tl[m]||[]).includes(t)||gradOpenT(t))&&topicSeen(t);
+const modeOpen=(t,m)=>testAll()?!!TOPICS[t]:(CFG.tl[m]||[]).includes(t)&&topicSeen(t);   /* 12.04 졸업해도 선생님 모드 잠금은 그대로 지켜요 */
 /* ═══ 12.04 졸업 — 한 학교의 실전 모드를 모두 A등급 이상 받으면 졸업 ═══
-   졸업하면 축하 + 코인, 다음 학교 주제(연습·실전·대전)가 선생님 잠금과 상관없이 열려요.
-   초등 → 중학교 열림 (학년에 맞는 주제만) · 중학교 → 고등학교 열림. 기록은 users/{학번}/grd = {e:시각, m:시각, h:시각} */
+   졸업하면 축하 + 코인. 모드 잠금은 졸업과 상관없이 선생님 설정 그대로예요.
+   중학교를 졸업하면 고등학교 주제가 보이기 시작해요 (열리는 건 선생님이 연 것만). 기록은 users/{학번}/grd = {e:시각, m:시각, h:시각} */
 const GRAD_NEED='A', GRAD_COIN={e:1000,m:2000,h:3000}, GRAD_NEXT={e:'m',m:'h'};
 const gradDone=k=>!isTeacher&&!!(ME&&!ME.guest&&ME.grd&&ME.grd[k]);
 function gradOpenT(t){ if(isTeacher||!ME||ME.guest) return false; const sc=SCHOOLS.find(s=>s.topics.includes(t)); if(!sc) return false;
@@ -16404,7 +16404,7 @@ function gradCeleb(k){
       <div class="grdcap">🎓</div><h3>${sc.n} 졸업을 축하해요!</h3>
       <p>${sc.n} 실전 모드 <b>${gradTopics(k).length}개 주제</b>를 모두 <b>${GRAD_NEED}등급 이상</b> 받았어요.</p>
       <div class="grdprize"><span class="coin"><i></i>+${GRAD_COIN[k]}</span><small>졸업 축하 코인</small></div>
-      ${nx?`<div class="grdopen">🔓 이제 <b>${nx.n}</b> 유형에 도전할 수 있어요!${k==='e'?'<br><small>내 학년까지 배운 중학교 주제가 열려요</small>':''}</div>`:'<div class="grdopen">🏆 계산 마스터 과정을 모두 마쳤어요!</div>'}
+      ${nx?`<div class="grdopen">🚀 이제 <b>${nx.n}</b> 유형에 도전해 보세요!<br><small>선생님이 열어 둔 유형부터 차례로 열려요</small></div>`:'<div class="grdopen">🏆 계산 마스터 과정을 모두 마쳤어요!</div>'}
       <div class="row">${nx?`<button class="btn" data-x>닫기</button><button class="btn primary" data-go>${nx.n}로 가기 →</button>`:'<button class="btn primary" data-x>고마워요!</button>'}</div></div>`;
     const done=()=>{ o.classList.remove('on'); res(); };
     o.querySelector('[data-x]').onclick=done;
@@ -16420,7 +16420,7 @@ function gradMineHTML(){
       ${d?'':`<div class="grdbar"><i style="width:${st.T.length?Math.round(st.k/st.T.length*100):0}%"></i></div>
       <div class="grdmiss">${miss.slice(0,12).map(c=>`<span class="${c.g?'g'+c.g:'g0'}">${esc(topicOf(c.t).n)} <b>${c.g||'기록 없음'}</b>${c.cut!=null?` <em>→ ${c.cut}개</em>`:''}</span>`).join('')}${miss.length>12?`<span>외 ${miss.length-12}개</span>`:''}</div>`}</div>`; }).join('');
   return `<div class="mphd"><h3>🎓 졸업 <small>한 학교의 실전 모드를 모두 ${GRAD_NEED}등급 이상 받으면 졸업</small></h3></div>${L}
-    <p class="mpgrnote">졸업하면 축하 코인을 받고 다음 학교 유형이 열려요 (초등 ${GRAD_COIN.e} · 중등 ${GRAD_COIN.m} · 고등 ${GRAD_COIN.h}코인)</p>`;
+    <p class="mpgrnote">졸업하면 축하 코인을 받아요 · 유형 잠금은 선생님 설정 그대로 (초등 ${GRAD_COIN.e} · 중등 ${GRAD_COIN.m} · 고등 ${GRAD_COIN.h}코인)</p>`;
 }
 const topicOpen=t=>modeOpen(t,'p')||modeOpen(t,'r')||modeOpen(t,'b');
 function topicShut(t){ toast('아직 잠겨 있어요 — 선생님이 열어 주면 할 수 있어요'); }
