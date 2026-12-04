@@ -2752,7 +2752,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.04 15:10';
+const APP_VER='12.04 15:30';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -11202,10 +11202,12 @@ const ag3=(w,n)=>F({key:'AG3'+w+'_'+n, sk:'AG3', t:'angle', k:'ag3', w, n,
 const ag4=(w,n)=>F({key:'AG4'+w+'_'+n, sk:'AG4', t:'angle', k:'ag4', w, n,
   cond:w==='x'?`정${KN(n)}각형 한 외각`:w==='n'?`한 외각 ${360/n}° → 정다각형`:`한 내각 ${180-360/n}° → 정다각형`, cb:true,
   eq:w==='x'?['?',DEG]:['정','?',{u:'각형'}], ans:w==='x'?360/n:n});
-function genAG1(){ for(let g=0;g<40;g++){ const a=ri(3,16)*5, b=ri(3,16)*5; if(a+b<=165) return ag1(Math.random()<.55?'i':'e',a,b); } return ag1('i',50,60); }
+/* 12.04 암산용으로 쉽게 — 대부분 10의 배수, 5의 배수는 가끔 (한 각만) */
+function genAG1(){ for(let g=0;g<40;g++){ const a=ri(2,8)*10, b=Math.random()<.25?ri(4,15)*5:ri(2,8)*10; if(a+b>=60&&a+b<=150) return ag1(Math.random()<.55?'i':'e',Math.random()<.5?a:b,Math.random()<.5?b:a); } return ag1('i',50,60); }
 function genAG2(){ const r=Math.random(); if(r<.4) return ag2('v',ri(2,16)*10); if(r<.75) return ag2('b',ri(7,17)*5); return ag2('x',ri(2,14)*10); }
-function genAG3(){ const r=Math.random(); if(r<.4) return ag3('s',ri(4,10)); if(r<.8) return ag3('r',pickOne([5,6,8,9,10])); return ag3('d',ri(4,10)); }
-function genAG4(){ const r=Math.random(), n=pickOne(AG_REG.filter(n=>n>=4)); return ag4(r<.45?'x':r<.75?'n':'k',n); }
+function genAG3(){ const r=Math.random(); if(r<.45) return ag3('s',ri(4,8)); if(r<.75) return ag3('r',pickOne([4,5,6,6,8,10])); return ag3('d',ri(4,8)); }
+function genAG4(){ const r=Math.random(), w=r<.5?'x':r<.85?'n':'k';
+  return ag4(w, pickOne(w==='k'?[4,6,6,10]:[3,4,5,6,8,9,10])); }
 /* 그림 — 각의 크기에 맞춰 그린 삼각형 */
 function agSVG(f){
   let A,B,lab;   /* A 왼쪽 밑, B 오른쪽 밑 */
@@ -12735,10 +12737,11 @@ const DG=v=>v+'°';
 /* 1단계 — 삼각형 : i 두 내각 → 나머지 내각 · e 두 내각 → 외각 · x 외각과 한 내각 → 다른 내각 */
 const agT=(w,p,q)=>F({key:'AGt'+w+'_'+p+'_'+q, sk:'AG1', t:'angle', k:'agT', w, p, q, fig:true, cb:true,
   eq:['?',DEG], ans:w==='i'?180-p-q:w==='e'?p+q:p-q});
-function genAGt(){ for(let g=0;g<60;g++){ const r=Math.random();
-  if(r<.38){ const a=ri(5,26)*5, b=ri(5,26)*5; if(a+b<=160) return agT('i',a,b); }
-  else if(r<.72){ const a=ri(5,22)*5, c=ri(5,22)*5; if(a+c<=160&&a+c>=60) return agT('e',a,c); }
-  else { const E=ri(14,32)*5, a=ri(5,24)*5; if(E-a>=25&&E<=160) return agT('x',E,a); } } return agT('i',50,60); }
+/* 12.04 암산용 — 10의 배수 위주, 5의 배수는 한 각에만 가끔 */
+function genAGt(){ for(let g=0;g<80;g++){ const r=Math.random(), five=Math.random()<.25, a=ri(3,9)*10;
+  if(r<.4){ const b=five?ri(6,23)*5:ri(3,10)*10; if(a+b>=70&&a+b<=150) return agT('i',a,b); }
+  else if(r<.75){ const c=five?ri(6,19)*5:ri(3,9)*10; if(a+c>=60&&a+c<=150) return agT('e',a,c); }
+  else { const E=ri(8,15)*10, b=five?ri(6,19)*5:ri(3,10)*10; if(E-b>=30) return agT('x',E,b); } } return agT('i',50,60); }
 function agTSVG(f){
   if(f.w==='i') return rvFig({I:[f.p,f.q,180-f.p-f.q],draw:[32,130],marks:[{v:0,lab:DG(f.p)},{v:1,lab:DG(f.q)},{v:2,lab:'?'}]});
   if(f.w==='e') return rvFig({I:[f.p,180-f.p-f.q,f.q],draw:[32,130],marks:[{v:0,lab:DG(f.p)},{v:2,lab:DG(f.q)},{v:1,ext:1,lab:'?'}]});
@@ -12748,19 +12751,19 @@ function agTSVG(f){
 const agD=(w,n)=>F({key:'AGd'+w+'_'+n, sk:'AG2', t:'angle', k:'agD', w, n, fig:true,
   cb:false, cond:w==='d'?'대각선의 개수':w==='v'?'빨간 꼭짓점에서 그을 수 있는 대각선':'빨간 꼭짓점에서 대각선을 모두 그으면 생기는 삼각형',
   eq:['?',{u:'개'}], ans:w==='d'?n*(n-3)/2:w==='v'?n-3:n-2});
-const genAGd=()=>{ const r=Math.random(); return agD(r<.55?'d':r<.82?'v':'t',r<.55?ri(4,12):ri(5,12)); };
+const genAGd=()=>{ const r=Math.random(); return agD(r<.5?'d':r<.8?'v':'t',r<.5?ri(4,8):ri(5,12)); };
 const agDSVG=f=>rvFig({I:range(1,f.n).map(()=>180*(f.n-2)/f.n),reg:true,dots:true,hl:f.w==='d'?-1:0,center:KN(f.n)+'각형',fill:'#f8f9fa',H:210});
 /* 3단계 — 내각 : s 내각의 합 · r 정다각형의 한 내각 · u 모르는 한 내각 */
 const agI=(w,n,A,q)=>F({key:'AGi'+w+'_'+n+(A?'_'+A.join('_')+'_'+q:''), sk:'AG3', t:'angle', k:'agI', w, n, A, q, fig:true, cb:true,
   cond:w==='s'?'내각의 크기의 합':'', eq:['?',DEG], ans:w==='s'?180*(n-2):w==='r'?180*(n-2)/n:A[q]});
-function rvAngles(n,lo,hi){ const S=180*(n-2);
-  for(let g=0;g<500;g++){ const A=[]; let s=0; for(let i=0;i<n-1;i++){ const v=ri(lo/5,hi/5)*5; A.push(v); s+=v; }
-    const last=S-s; if(last>=lo&&last<=hi&&last%5===0){ A.push(last); return shuffle(A); } }
+function rvAngles(n,lo,hi,st){ const S=180*(n-2); st=st||5;
+  for(let g=0;g<500;g++){ const A=[]; let s=0; for(let i=0;i<n-1;i++){ const v=ri(Math.ceil(lo/st),Math.floor(hi/st))*st; A.push(v); s+=v; }
+    const last=S-s; if(last>=lo&&last<=hi&&last%st===0){ A.push(last); return shuffle(A); } }
   return range(1,n).map(()=>S/n); }
 function genAGi(){ const r=Math.random();
-  if(r<.3) return agI('s',ri(4,10));
-  if(r<.6) return agI('r',pickOne([5,6,8,9,10,12]));
-  const n=pickOne([4,4,5,5,6]), A=rvAngles(n,n===4?60:80,n===4?140:160); return agI('u',n,A,ri(0,n-1)); }
+  if(r<.35) return agI('s',ri(4,8));
+  if(r<.7) return agI('r',pickOne([4,5,6,6,8,10]));
+  const n=Math.random()<.75?4:5, A=rvAngles(n,n===4?60:90,n===4?130:140,10); return agI('u',n,A,ri(0,n-1)); }
 function agISVG(f){
   if(f.w==='s') return rvFig({I:rvAngles(f.n,180*(f.n-2)/f.n-25,Math.min(170,180*(f.n-2)/f.n+25)),marks:range(0,f.n-1).map(v=>({v,r:16})),center:KN(f.n)+'각형'});
   if(f.w==='r') return rvFig({I:range(1,f.n).map(()=>180*(f.n-2)/f.n),reg:true,ticks:true,marks:[{v:1,lab:'?'}],center:'정'+KN(f.n)+'각형'});
@@ -12771,10 +12774,10 @@ const agE=(w,n,A,q)=>F({key:'AGe'+w+'_'+n+(A?'_'+A.join('_')+'_'+q:''), sk:'AG4'
   eq:w==='n'||w==='k'?['정','?',{u:'각형'}]:['?',DEG], ans:w==='x'?360/n:w==='u'?A[q]:n});
 const AG_NR=[5,6,8,9,10,12,15,18,20];
 function genAGe(){ const r=Math.random();
-  if(r<.3) return agE('x',pickOne([3,4,5,6,8,9,10,12]));
-  if(r<.6){ const n=pickOne([4,5,5,6]); for(let g=0;g<300;g++){ const A=[]; let s=0; for(let i=0;i<n-1;i++){ const v=ri(5,26)*5; A.push(v); s+=v; }
-      const l=360-s; if(l>=25&&l<=130){ A.push(l); return agE('u',n,shuffle(A),ri(0,n-1)); } } return agE('u',4,[80,100,90,90],0); }
-  return agE(r<.82?'n':'k',pickOne(AG_NR)); }
+  if(r<.35) return agE('x',pickOne([3,4,5,6,8,9,10,12]));
+  if(r<.6){ const n=Math.random()<.7?4:5; for(let g=0;g<300;g++){ const A=[]; let s=0; for(let i=0;i<n-1;i++){ const v=ri(4,13)*10; A.push(v); s+=v; }
+      const l=360-s; if(l>=30&&l<=130){ A.push(l); return agE('u',n,shuffle(A),ri(0,n-1)); } } return agE('u',4,[80,100,90,90],0); }
+  return r<.85?agE('n',pickOne(AG_NR)):agE('k',pickOne([4,5,6,8,10,12])); }
 function agESVG(f){
   const reg=n=>range(1,n).map(()=>180*(n-2)/n);
   if(f.w==='x') return rvFig({I:reg(f.n),reg:true,ticks:true,marks:[{v:1,ext:1,lab:'?'}],center:'정'+KN(f.n)+'각형'});
