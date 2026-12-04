@@ -2709,7 +2709,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.04 12:20';
+const APP_VER='12.04 13:00';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -14614,7 +14614,7 @@ function btRandPool(){
   const minG=st.length?Math.min(...st.map(s=>{ const c=+String(s)[0]; return c>=1&&c<=3?c:3; })):9;
   const ok=t=>{ const sc=SCHOOLS.find(x=>x.topics.includes(t)); if(!sc) return true;
     if(sc.k==='h') return !st.length; if(sc.k==='m'){ const g=parseInt(topicOf(t).gr); return !(g>0)||g<=minG; } return true; };
-  const L=btAllTopics().filter(t=>(CFG.tl.b||[]).includes(t)&&ok(t));
+  const L=btAllTopics().filter(t=>((testAll()&&!st.length)||(CFG.tl.b||[]).includes(t))&&ok(t));   /* 시험용 계정끼리면 잠금과 상관없이 */
   return L.length?L:[CUR.topic||'addsub'];
 }
 /* 11-28 선생님 요청
@@ -16308,7 +16308,9 @@ function topicSeen(t){
 }
 const hsOpen=()=>canSeeAll();   /* 고등 전용 · 고등학교는 시험용 계정과 선생님에게만 */
 const shopOpenNow=()=>CFG.shop&&CFG.shop.open===true;   /* 상점은 처음에 잠겨 있고 선생님이 열어 줄 때까지 코인만 모입니다 */
-const modeOpen=(t,m)=>(CFG.tl[m]||[]).includes(t)&&topicSeen(t);
+/* 12.04 시험용 계정은 모드 잠금과 상관없이 모든 주제·모드가 열려요 (선생님 모드 화면은 그대로 잠금 상태를 보여 줘요) */
+const testAll=()=>!isTeacher&&!!(ME&&!ME.guest&&ME.sid&&isTestSid(ME.sid));
+const modeOpen=(t,m)=>testAll()?!!TOPICS[t]:(CFG.tl[m]||[]).includes(t)&&topicSeen(t);
 const topicOpen=t=>modeOpen(t,'p')||modeOpen(t,'r')||modeOpen(t,'b');
 function topicShut(t){ toast('아직 잠겨 있어요 — 선생님이 열어 주면 할 수 있어요'); }
 const LOCKI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>';
@@ -17067,6 +17069,8 @@ function dmInbox(v){
   if(DM.off) return; let pop=null; const now=serverNow();
   Object.entries(v).forEach(([from,m])=>{ if(!m) return;
     if(m.at<=(DM.seen[from]||0)) return;
+    if(m.k==='bta'&&m.code){ dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null);   /* 12.04 친구가 내 대전 신청을 수락 → 자동으로 그 방에 들어가요 */
+      if(now-m.at<3*60e3) dmAutoJoin(from,m.code); return; }
     if(now-m.at>DM_STALE){ dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null); return; }   /* 오래된 알림은 조용히 정리 */
     if(!pop||m.at>pop.at) pop={from,at:m.at,k:m.k}; });
   if(pop){ dmMarkSeen(pop.from,pop.at); dbSet(`dmi/${ME.sid}/${pop.from}`,null);   /* 띄우자마자 읽음 처리 + 서버 알림 지우기 */
@@ -17110,11 +17114,17 @@ async function dmOpen(sid){
   if(DM.curOff){ try{ DM.curOff(); }catch(e){} }
   DM.cur=sid;
   DM.curOff=await dbOn('dm/'+dmKey(ME.sid,sid),v=>{ const L=dmList(v), th=o.querySelector('.cthread');
-    th.innerHTML=L.slice(-40).map(m=>m.k==='bt'
+    th.innerHTML=L.slice(-40).map(m=>m.k==='bta'
+      ?`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>✅ ${m.f===ME.sid?'대전을 수락했어요':'친구가 대전을 수락했어요'} (방 ${esc(m.code)})</span><small>${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`
+      :m.k==='bt'&&!m.code
+      ?`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>⚔️ ${m.f===ME.sid?'대전을 신청했어요':'대전 신청이 왔어요!'}</span>${m.acc?`<small>✅ 수락됨 · 방 ${esc(m.acc)}</small>`:serverNow()-(m.at||0)>DM_STALE?'<small>시간이 지나 끝난 신청이에요</small>':m.f!==ME.sid?`<button class="btn sm primary" data-acc="${esc(m.id)}" style="margin-top:6px">✅ 수락하고 바로 대전</button>`:'<small>친구가 수락하면 자동으로 같은 방에 들어가요</small>'}<small>${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`
+      :m.k==='bt'
       ?`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>⚔️ ${m.f===ME.sid?'대전을 신청했어요':'대전 신청이 왔어요!'} (방 ${esc(m.code)})</span>${m.f!==ME.sid&&serverNow()-(m.at||0)>DM_STALE?'<small>시간이 지나 끝난 신청이에요</small>':m.f!==ME.sid?`<button class="btn sm primary" data-join="${esc(m.code)}" style="margin-top:6px">들어가기</button>`:''}<small>${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`
       :`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>${esc(m.x)}</span><small>${m.f===ME.sid?'나':esc(m.f)} · ${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')||'<div class="cempty">첫 인사를 건네 보세요</div>';
     th.scrollTop=th.scrollHeight;
     th.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>dmJoin(b.dataset.join));
+    th.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>dmAccept(sid,b.dataset.acc));
+    DM.thread=DM.thread||{}; DM.thread[sid]=L;
     const last=L.filter(m=>m.f!==ME.sid).map(m=>m.at||0).pop(); if(last) dmMarkSeen(sid,last); });
   o.querySelector('form').onsubmit=async e=>{ e.preventDefault(); const i=o.querySelector('.cin'); if(await dmSend(sid,{x:i.value})) i.value=''; };
   o.querySelector('[data-x]').onclick=()=>{ o.classList.remove('on'); if(DM.curOff){ DM.curOff(); DM.curOff=null; } DM.cur=''; };
@@ -17126,23 +17136,46 @@ async function dmSend(to,m){
   const x=m.k?'':dmClean(m.x).trim(); if(!m.k&&!x) return false;
   DM.lastSend=Date.now();
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6), at=serverNow();
-  const ok=await dbSet(`dm/${dmKey(ME.sid,to)}/${id}`,Object.assign({f:ME.sid,at},m.k?{k:m.k,code:m.code}:{x}));
-  dbSet(`dmi/${to}/${ME.sid}`,{at,x:m.k?'⚔️ 대전 신청':x.slice(0,40),k:m.k||''});
+  const ok=await dbSet(`dm/${dmKey(ME.sid,to)}/${id}`,Object.assign({f:ME.sid,at},m.k?Object.assign({k:m.k},m.code?{code:m.code}:{}):{x}));
+  dbSet(`dmi/${to}/${ME.sid}`,Object.assign({at,x:m.k==='bta'?'✅ 대전 수락':m.k?'⚔️ 대전 신청':x.slice(0,40),k:m.k||''},m.code?{code:m.code}:{}));
   if(!ok&&FB_READY) toast('보내지 못했어요 — 인터넷 연결이나 Firebase 규칙(dm)을 확인해 주세요');
   return true;
 }
-/* 대전 신청 — 내가 방을 만들고(이미 대기실이면 그 방으로) 방 번호를 보내요 */
+/* 12.04 대전 신청 — 신청만 보내요. 친구가 수락하면 그때 방이 하나 만들어지고, 두 사람 모두 자동으로 들어가요 */
 async function dmBattle(to){
   if(!to) return;
-  if(!(typeof BT!=='undefined'&&BT.code&&BT.room&&BT.room.st==='wait')){
-    openBattle(); await new Promise(r=>setTimeout(r,350));
-    if(el('btMake')) await btMake();
-  }
-  for(let i=0;i<20&&!(BT.code&&BT.room);i++) await new Promise(r=>setTimeout(r,150));
-  if(!BT.code) return toast('대전 방을 만들지 못했어요');
-  DM.lastSend=0; await dmSend(to,{k:'bt',code:BT.code});
-  ['ovDM','ovFr'].forEach(id=>{ if(el(id)) el(id).classList.remove('on'); });
-  toast(`${to} 친구에게 대전을 신청했어요 — 방 ${BT.code}에서 기다려요`);
+  if(typeof G!=='undefined'&&G&&!G.over&&(G.mode==='battle'||G.mode==='boss')) return toast('지금 하는 판을 끝내고 신청해 주세요');
+  /* 친구가 먼저 나에게 신청해 둔 게 있으면 → 그 신청을 수락해요 (방이 두 개 생기지 않게) */
+  let L=(DM.thread||{})[to]; if(!L){ try{ L=dmList(await dbGet('dm/'+dmKey(ME.sid,to),{})); }catch(e){ L=[]; } }
+  const theirs=(L||[]).filter(m=>m.k==='bt'&&!m.code&&!m.acc&&m.f===to&&serverNow()-(m.at||0)<=DM_STALE).pop();
+  if(theirs) return dmAccept(to,theirs.id);
+  DM.lastSend=0; await dmSend(to,{k:'bt'});
+  toast(`${to} 친구에게 대전을 신청했어요 — 친구가 수락하면 자동으로 같은 방에 들어가요`);
+}
+/* 수락 — 내가 방을 만들고 들어간 뒤, 신청한 친구에게 방 번호를 보내요 (친구는 자동으로 들어와요) */
+async function dmAccept(from,id){
+  if(DM.accBusy) return; DM.accBusy=1;
+  try{
+    if(typeof G!=='undefined'&&G&&!G.over&&(G.mode==='battle'||G.mode==='boss')) return toast('지금 하는 판을 끝내고 수락해 주세요');
+    ['ovDM','ovFr'].forEach(k=>{ if(el(k)) el(k).classList.remove('on'); });
+    if(!(typeof BT!=='undefined'&&BT.code&&BT.room&&BT.room.st==='wait'&&BT.room.host===ME.sid)){
+      openBattle(); await new Promise(r=>setTimeout(r,350));
+      if(el('btMake')) await btMake();
+    }
+    for(let i=0;i<20&&!(BT.code&&BT.room);i++) await new Promise(r=>setTimeout(r,150));
+    if(!BT.code) return toast('대전 방을 만들지 못했어요 — 다시 눌러 주세요');
+    dbUpdate(`dm/${dmKey(ME.sid,from)}/${id}`,{acc:BT.code});
+    DM.lastSend=0; await dmSend(from,{k:'bta',code:BT.code});
+    toast(`대전을 수락했어요 — 방 ${BT.code}에서 ${from} 친구가 곧 들어와요`);
+  } finally { DM.accBusy=0; }
+}
+/* 신청한 쪽 — 친구가 수락하면 자동으로 들어가요 */
+async function dmAutoJoin(from,code){
+  if(BT.code===String(code)) return;
+  if(typeof G!=='undefined'&&G&&!G.over&&(G.mode==='battle'||G.mode==='boss')){ toast(`${from} 친구가 대전을 수락했어요 — 지금 판을 끝내면 대화창에서 들어갈 수 있어요`); return; }
+  if(typeof BT!=='undefined'&&BT.code&&BT.room&&BT.room.st==='wait'&&BT.code!==String(code)){ try{ await btLeave(true); }catch(e){} }
+  toast(`✅ ${from} 친구가 대전을 수락했어요 — 방 ${code}에 들어가요`); try{ SND.coin(); }catch(e){}
+  await dmJoin(code);
 }
 async function dmJoin(code){
   ['ovDM','ovFr'].forEach(id=>{ if(el(id)) el(id).classList.remove('on'); });
