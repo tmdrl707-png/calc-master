@@ -2040,6 +2040,38 @@ body.bsdef .qlab{color:#e11d48;font-weight:900}
 #tBody:fullscreen > .bs-board > div:not(.raid):not(.raid-next):hover,#tBody:fullscreen > .bs-board > div:has(#tbStart),#tBody.fsx > .bs-board > div:not(.raid):not(.raid-next):hover,#tBody.fsx > .bs-board > div:has(#tbStart){opacity:1}
 #tBody:fullscreen > .bs-board > div:has(#tbStart),#tBody.fsx > .bs-board > div:has(#tbStart){left:0;right:0;bottom:3vh;justify-content:center}
 #tBody:fullscreen #tbStart,#tBody.fsx #tbStart{font-size:2.6vh;padding:1.4vh 3vw}
+
+/* 12.05 휴대폰 세로 전체 화면 — 글자는 화면 폭 기준으로, 이름은 한 줄(학번·비회원 표시는 숨김), 아래 버튼은 가운데 */
+@media (orientation:portrait){
+#tBody:fullscreen .raid,#tBody.fsx .raid{padding:1.6vh 3vw calc(7.5vh + env(safe-area-inset-bottom,0px));gap:1vh}
+#tBody:fullscreen .raid-top,#tBody.fsx .raid-top{font-size:3.6vw;gap:.6vh 3vw;justify-content:center}
+#tBody:fullscreen .raid-top b,#tBody.fsx .raid-top b{font-size:5.4vw}
+#tBody:fullscreen .raid-top .gbadge,#tBody.fsx .raid-top .gbadge{font-size:3.4vw;height:5.6vw;min-width:5.6vw;padding:0 1.6vw;border-radius:1.4vw;vertical-align:middle}
+#tBody:fullscreen .raid-t,#tBody.fsx .raid-t{padding:.4vh 5vw}
+#tBody:fullscreen .raid-t b,#tBody.fsx .raid-t b{font-size:11vw}
+#tBody:fullscreen .raid-round,#tBody.fsx .raid-round{font-size:3.6vw}
+#tBody:fullscreen .bsav.huge,#tBody.fsx .bsav.huge{width:calc(min(30vh,62vw)*var(--bz,1));height:calc(min(30vh,62vw)*var(--bz,1))}
+#tBody:fullscreen .raid-boss h3,#tBody.fsx .raid-boss h3{font-size:calc(7.4vw*var(--bz,1))}
+#tBody:fullscreen .raid-boss .bshp-big,#tBody.fsx .raid-boss .bshp-big{height:7.4vw;max-width:90vw}
+#tBody:fullscreen .raid-boss .bshp-big em,#tBody.fsx .raid-boss .bshp-big em{font-size:4.6vw}
+#tBody:fullscreen .raid-sub,#tBody.fsx .raid-sub{font-size:3.8vw}
+#tBody:fullscreen .raid-atk,#tBody.fsx .raid-atk{font-size:4vw}
+#tBody:fullscreen .raid-bosses .rb .bsav,#tBody.fsx .raid-bosses .rb .bsav{width:min(20vh,100%)}
+#tBody:fullscreen .raid-bosses .rb b,#tBody.fsx .raid-bosses .rb b{font-size:3.8vw}
+#tBody:fullscreen .raid-bosses .rb small,#tBody.fsx .raid-bosses .rb small{font-size:3vw}
+#tBody:fullscreen .raid-party,#tBody.fsx .raid-party{gap:calc(1.2vh*var(--rz,1)) calc(2vw*var(--rz,1));justify-content:center}
+#tBody:fullscreen .rp,#tBody.fsx .rp{width:calc(26vw*var(--rz,1))}
+#tBody:fullscreen .rp-av,#tBody.fsx .rp-av{width:calc(15vw*var(--rz,1));height:calc(15vw*var(--rz,1))}
+#tBody:fullscreen .rp b,#tBody.fsx .rp b{font-size:calc(3.6vw*max(var(--rz,1),.7));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+#tBody:fullscreen .rp b .nsid,#tBody.fsx .rp b .nsid{display:none}
+#tBody:fullscreen .rp em,#tBody.fsx .rp em{font-size:calc(3.4vw*max(var(--rz,1),.7));white-space:nowrap}
+#tBody:fullscreen .rp-mk,#tBody.fsx .rp-mk{font-size:5vw}
+#tBody:fullscreen .raid-log,#tBody.fsx .raid-log{font-size:3.8vw;min-height:calc(3 * 5.4vw)}
+#tBody:fullscreen > .bs-board > div:not(.raid):not(.raid-next),#tBody.fsx > .bs-board > div:not(.raid):not(.raid-next){left:0;right:0;bottom:calc(1vh + env(safe-area-inset-bottom,0px));justify-content:center;gap:2vw;opacity:.85}
+#tBody:fullscreen > .bs-board > div:not(.raid):not(.raid-next) .btn,#tBody.fsx > .bs-board > div:not(.raid):not(.raid-next) .btn{font-size:3.6vw;padding:1.2vh 4vw}
+#tBody:fullscreen #tbStart,#tBody.fsx #tbStart{font-size:4.4vw;padding:1.6vh 6vw}
+#tBody:fullscreen .raid-ground,#tBody.fsx .raid-ground{margin:1vh -3vw}
+}
 /* 전체 화면을 지원하지 않는 기기(아이폰·아이패드 사파리 등) — 화면을 꽉 채우는 대체 모드 */
 #tBody.fsx{position:fixed;inset:0;z-index:9000;width:auto;height:auto;margin:0}
 body.fsxon{overflow:hidden}
@@ -2755,7 +2787,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.04 18:00';
+const APP_VER='12.05 16:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -16557,8 +16589,8 @@ function paintPlayAv(){
   const ps=el('pSide'); if(ps){ const sav=ps.querySelector('.sav'); if(sav) sav.innerHTML=avatarSVG(ME.ch,{mood:m}); }
 }
 function paintMe(){
-  const h=meBarHTML();
-  ['meBar','meBar2','meBar3','meBar4','meBar5','meBar6','meBar7'].forEach(id=>{ const n=el(id); if(n) n.innerHTML=h; });
+  /* 12.05 칸마다 따로 그려요 — 같은 HTML을 복사하면 그라데이션 색 id가 겹쳐, 숨은 화면의 것을 가리키다 색이 다르게 나와요(휴대폰) */
+  ['meBar','meBar2','meBar3','meBar4','meBar5','meBar6','meBar7'].forEach(id=>{ const n=el(id); if(n) n.innerHTML=meBarHTML(); });
   if(!ME) return;
   el('hMe').innerHTML=`<span class="hmav" style="width:28px;height:28px;display:block">${avatarSVG(ME.ch,{tight:true,mood:curMood()})}</span>
     <b style="font-size:13px;font-variant-numeric:tabular-nums">${esc(whoPlain(ME.sid))}</b>`;
