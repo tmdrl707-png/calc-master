@@ -1878,6 +1878,26 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rmtcoin{float:right;display:inline-flex;align-items:center;gap:4px;font-weight:900;color:var(--ink);background:#fff6d1;border-radius:99px;padding:1px 8px}
 .rmduel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rmduel span{background:#f1f3f8;border-radius:99px;padding:6px 11px;font-size:13px;font-weight:800}.rmduel span.ok{background:#e6f6ee;color:#12804a}
 .rmdrow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.btn.rmpzb{background:#f1fbf5;border-color:#bfe8cf;color:#12804a}.pzdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5484d;margin-left:3px;vertical-align:2px}
+.pzhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.pzhead .ok{color:#12a05c;font-weight:800;font-size:13px}.pzhead .cn{font-size:12.5px;font-weight:800;color:#8a6d00;background:#fff6d1;border-radius:99px;padding:2px 8px}
+.pzrule{font-size:12.5px;color:var(--dim);margin:6px 0 10px;line-height:1.5;word-break:keep-all}
+.pzsd{display:grid;grid-template-columns:repeat(6,1fr);width:min(100%,300px);margin:0 auto;border:2.5px solid #1f2433;border-radius:8px;overflow:hidden}
+.pzsd button{aspect-ratio:1;border:0;border-right:1px solid #cfd5e2;border-bottom:1px solid #cfd5e2;background:#fff;font:inherit;font-size:20px;font-weight:800;color:#2f5bea;cursor:pointer;padding:0}
+.pzsd button.giv{color:#1f2433;background:#f3f5fa;cursor:default}.pzsd button.sel{background:#dfe7ff}.pzsd button.bad{color:#e5484d;background:#ffecee}
+.pzsd button.br{border-right:2.5px solid #1f2433}.pzsd button.bb{border-bottom:2.5px solid #1f2433}.pzsd button:nth-child(6n){border-right:0}.pzsd button:nth-last-child(-n+6){border-bottom:0}
+.pzpad{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}.pzpad button{min-width:42px;height:42px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}.pzpad button[data-v="0"]{font-size:13px;padding:0 10px}
+.pznn{display:grid;grid-template-columns:auto repeat(5,1fr);width:min(100%,290px);margin:0 auto;gap:2px;align-items:end}
+.pznn .cc{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:900;color:#2f5bea;padding-bottom:3px;line-height:1.25}
+.pznn .rc{font-size:13px;font-weight:900;color:#2f5bea;text-align:right;padding-right:6px;align-self:center;white-space:nowrap}
+.pznn button{aspect-ratio:1;border:1.5px solid #cfd5e2;border-radius:6px;background:#fff;cursor:pointer;font:inherit;font-size:16px;color:#9aa3b5;padding:0}.pznn button.f{background:#1f2433;border-color:#1f2433}
+.pzmode{display:flex;gap:6px;justify-content:center;margin-top:10px}.pzmode button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.pzmode button.on{background:#1f2433;color:#fff;border-color:#1f2433}
+.pzh{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;height:170px}
+.pzh button{position:relative;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:3px;border:1.5px solid var(--line);border-radius:12px;background:#fbf7f0;padding:8px 2px 8px;cursor:pointer;border-bottom:6px solid #a77b4f}
+.pzh button.hold{background:#eef2ff;border-color:#9fb4ff}
+.pzh .pole{position:absolute;left:50%;bottom:0;top:16px;width:5px;margin-left:-2.5px;background:#a77b4f;border-radius:3px;z-index:0}
+.pzh span{position:relative;z-index:1;height:16px;border-radius:7px;box-shadow:0 2px 0 rgba(0,0,0,.18);transition:transform .12s}.pzh span.up{transform:translateY(-12px)}
+.pzhinfo{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;font-size:13px}
+.pzwin{margin-top:10px;text-align:center;font-weight:900;font-size:16px;color:#12804a;background:#e6f6ee;border-radius:12px;padding:8px}
 .btn.rmduelb{background:#fff0f2;border-color:#ffc9d1;color:#c8243c}
 .rmch{position:absolute;pointer-events:auto;display:flex;flex-direction:column;align-items:center}
 .rmav{position:relative;width:100%;aspect-ratio:1;transition:transform .1s}
@@ -2988,7 +3008,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.06 23:15';
+const APP_VER='12.06 23:45';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -16357,7 +16377,7 @@ function mergeFrom(u){
   ME.own=uniq(ME.own,u.own).filter(id=>ITEM(id));
   ME.ownS=uniq(ownShapes(),u.ownS).filter(k=>CH_SHAPES.some(x=>x.k===k));
   ME.ownC=uniq(ownColors(),u.ownC).filter(k=>CH_COLORS.some(x=>x.k===k));
-  if(u.rm&&typeof u.rm==='object'){ const a=ME.rm||(ME.rm={}), b=u.rm; a.lv=Math.max(a.lv||0,b.lv||0); if(b.st) a.st=1;
+  if(u.rm&&typeof u.rm==='object'){ const a=ME.rm||(ME.rm={}), b=u.rm; a.lv=Math.max(a.lv||0,b.lv||0); if(b.st) a.st=1; if(b.pz&&(!a.pz||(b.pz.d||0)>(a.pz.d||0))) a.pz=b.pz;
     a.inv=Object.assign({},b.inv||{},a.inv||{}); Object.keys(b.inv||{}).forEach(k=>{ a.inv[k]=Math.max(+a.inv[k]||0,+b.inv[k]||0); });
     a.fl=uniq(arr(a.fl),arr(b.fl)); a.wl=uniq(arr(a.wl),arr(b.wl)); }
   if(u.grd&&typeof u.grd==='object'){ const G0=ME.grd||(ME.grd={}); Object.keys(u.grd).forEach(k=>{ const v=+u.grd[k]||0; if(v&&(!G0[k]||v<G0[k])) G0[k]=v; }); }
@@ -21107,7 +21127,7 @@ function rmBuild(){
     <div class="rmctl" id="rmCtl">
       <div class="rmjoy" id="rmJoy"><i></i></div>
       <div class="rmside"><button class="btn primary rmact" id="rmAct" style="display:none"></button>
-        <div class="rmems" id="rmEms"><button class="btn sm rmduelb" id="rmDuelB" style="display:none">⚔️ 다 같이 대결</button></div>
+        <div class="rmems" id="rmEms"><button class="btn sm rmpzb" id="rmPzB"></button><button class="btn sm rmduelb" id="rmDuelB" style="display:none">⚔️ 다 같이 대결</button></div>
         <div class="cthread rmthread" id="rmLog"></div>
         <form class="crow rmtalk" id="rmTalk"><input class="cin" id="rmIn" maxlength="40" placeholder="메시지를 써요" autocomplete="off"><button class="btn primary" type="submit">보내기</button></form></div>
     </div>
@@ -21116,6 +21136,7 @@ function rmBuild(){
   el('rmTalk').onsubmit=e=>{ e.preventDefault(); rmSay(el('rmIn').value); el('rmIn').value=''; el('rmIn').blur(); };
   el('rmAct').onclick=()=>rmDoAct();
   el('rmDuelB').onclick=()=>rmDuelAsk();
+  el('rmPzB').onclick=()=>pzOpen(); rmPzBtn();
   el('rmStage').addEventListener('pointerdown',rmStageTap);
   document.addEventListener('keydown',rmKey); document.addEventListener('keyup',rmKey);
   if(!rmBuild.rs){ rmBuild.rs=1; addEventListener('resize',()=>rmLayout()); }
@@ -21598,7 +21619,7 @@ async function rmTrophy(){
 /* ── 12.06 다 같이 대결 — 방에 있는 친구 모두에게 신청 → 모두 '참여'하면 대결 대기실로 → 끝나면 이 방으로 돌아와요 ──
    roomDuel/{주인} = {id, by, nk, at, who:{학번:1}, ok:{학번:1}, no:{학번:이름}, code} */
 const RM_DUEL_T=40000, RM_DUEL_DONE={};
-function rmDuelBtnPaint(){ const b=el('rmDuelB'); if(b&&ROOM){ const on=Object.keys(ROOM.others).length>0; b.style.display=on?'':'none'; const w=el('rmEms'); if(w) w.style.display=on?'':'none'; } }
+function rmDuelBtnPaint(){ const b=el('rmDuelB'); if(b&&ROOM){ const on=Object.keys(ROOM.others).length>0; b.style.display=on?'':'none'; } }
 async function rmDuelAsk(){
   const R=ROOM; if(!R) return; const who=[ME.sid,...Object.keys(R.others)];
   if(who.length<2) return toast('같이 대결할 친구가 방에 있어야 해요');
@@ -21652,6 +21673,82 @@ async function rmDuelGo(v){
   if(v.by===ME.sid) await btEnter(v.code); else await btJoin(v.code);
   BT.home=own;
 }
+/* ── 12.06 오늘의 퍼즐 — 마이룸에서만 하는 하루 한 판 (스도쿠 · 네모로직 · 하노이 탑이 날마다 돌아가요) ──
+   모두 같은 날엔 같은 퍼즐 · 하루 첫 성공에 코인 조금 · 기록은 ME.rm.pz={d:날짜, s:연속 일수, t:푼 날 수} */
+const PZ_COIN=20, PZ_KIND=['sudoku','nono','hanoi'], PZ_NM={sudoku:'🔢 6×6 스도쿠',nono:'⬛ 5×5 네모로직',hanoi:'🗼 하노이 탑'};
+const pzDay=t=>{ const d=new Date(t==null?serverNow():t); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); };
+function pzRng(seed){ let a=seed>>>0; return ()=>{ a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const pzShuf=(a,r)=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function pzOk(g,r,c,v){ for(let k=0;k<6;k++) if(g[r*6+k]===v||g[k*6+c]===v) return false;
+  const br=r-r%2, bc=c-c%3; for(let y=br;y<br+2;y++) for(let x=bc;x<bc+3;x++) if(g[y*6+x]===v) return false; return true; }
+function pzCnt(g,lim){ const i=g.indexOf(0); if(i<0) return 1; const r=Math.floor(i/6), c=i%6; let n=0;
+  for(let v=1;v<=6;v++) if(pzOk(g,r,c,v)){ g[i]=v; n+=pzCnt(g,lim); g[i]=0; if(n>=lim) return n; } return n; }
+function pzSudoku(r){
+  const band=pzShuf([0,1,2],r).flatMap(b=>pzShuf([0,1],r).map(x=>b*2+x)), stack=pzShuf([0,1],r).flatMap(s=>pzShuf([0,1,2],r).map(x=>s*3+x)), dig=pzShuf([1,2,3,4,5,6],r);
+  const sol=[]; for(let y=0;y<6;y++) for(let x=0;x<6;x++){ const R=band[y], C=stack[x]; sol.push(dig[(3*(R%2)+Math.floor(R/2)+C)%6]); }
+  const g=sol.slice(); for(const i of pzShuf([...Array(36).keys()],r)){ if(g.filter(Boolean).length<=13) break; const v=g[i]; g[i]=0; if(pzCnt(g.slice(),2)!==1) g[i]=v; }
+  return {g,sol}; }
+const pzRuns=a=>{ const o=[]; let n=0; a.forEach(v=>{ if(v===1) n++; else if(n){ o.push(n); n=0; } }); if(n) o.push(n); return o.length?o:[0]; };
+function pzNono(r){ let s; do{ s=Array.from({length:25},()=>r()<.56?1:0); } while(s.filter(Boolean).length<10);
+  const row=i=>s.slice(i*5,i*5+5), col=i=>[0,1,2,3,4].map(k=>s[k*5+i]);
+  return {rc:[0,1,2,3,4].map(i=>pzRuns(row(i))), cc:[0,1,2,3,4].map(i=>pzRuns(col(i))), s}; }
+function pzToday(){ const d=pzDay(), dn=Math.round(Date.UTC(Math.floor(d/1e4),Math.floor(d/100)%100-1,d%100)/864e5), r=pzRng(d*7919+13), kind=PZ_KIND[dn%3];
+  return Object.assign({d,kind}, kind==='sudoku'?pzSudoku(r):kind==='nono'?pzNono(r):{n:5}); }
+let PZ=null;   /* 지금 풀고 있는 판 (창을 닫아도 오늘 안에는 이어서) */
+function pzOpen(){
+  const P=pzToday(); if(!PZ||PZ.P.d!==P.d) PZ={P, sd:P.g?P.g.slice():null, sel:-1, nn:Array(25).fill(0), mode:1, hp:[[...Array(P.n||5).keys()].map(i=>(P.n||5)-i),[],[]], hold:-1, mv:0, won:false};
+  rmOv('rmOvPz',`🧩 오늘의 퍼즐 · ${Math.floor(P.d/100)%100}월 ${P.d%100}일`); pzPaint();
+}
+function pzPaint(){
+  const o=el('rmOvPz'); if(!o||!PZ) return; const P=PZ.P, r=rmMine(), done=r.pz&&r.pz.d===P.d, B=o.querySelector('.rmovb');
+  const rule={sudoku:'가로줄 · 세로줄 · 굵은 상자(2×3)에 1~6이 한 번씩 들어가요',nono:'옆과 위의 수만큼 이어서 칠해요 · 수 사이에는 한 칸 이상 비워요',hanoi:`원판을 모두 오른쪽 기둥으로 옮겨요 · 큰 원판은 작은 원판 위에 못 올려요 · 최소 ${2**P.n-1}번`}[P.kind];
+  let board='';
+  if(P.kind==='sudoku'){ const g=PZ.sd, bad=new Set();
+    g.forEach((v,i)=>{ if(!v) return; const y=Math.floor(i/6), x=i%6; g[i]=0; if(!pzOk(g,y,x,v)) bad.add(i); g[i]=v; });
+    board=`<div class="pzsd">${g.map((v,i)=>`<button data-i="${i}" class="${P.g[i]?'giv':''}${PZ.sel===i?' sel':''}${bad.has(i)?' bad':''}${i%6===2?' br':''}${[1,3].includes(Math.floor(i/6))?' bb':''}">${v||''}</button>`).join('')}</div>
+      <div class="pzpad">${[1,2,3,4,5,6].map(v=>`<button data-v="${v}">${v}</button>`).join('')}<button data-v="0">지우기</button></div>`; }
+  else if(P.kind==='nono'){
+    board=`<div class="pznn"><i></i>${P.cc.map(c=>`<b class="cc">${c.map(n=>`<span>${n}</span>`).join('')}</b>`).join('')}
+      ${[0,1,2,3,4].map(y=>`<b class="rc">${P.rc[y].join(' ')}</b>${[0,1,2,3,4].map(x=>{ const v=PZ.nn[y*5+x]; return `<button data-i="${y*5+x}" class="${v===1?'f':v===2?'x':''}">${v===2?'✕':''}</button>`; }).join('')}`).join('')}</div>
+      <div class="pzmode"><button data-m="1" class="${PZ.mode===1?'on':''}">■ 칠하기</button><button data-m="2" class="${PZ.mode===2?'on':''}">✕ 빈칸 표시</button></div>`; }
+  else { const n=P.n;
+    board=`<div class="pzh">${PZ.hp.map((p,i)=>`<button data-p="${i}" class="${PZ.hold===i?'hold':''}"><i class="pole"></i>${p.map((d,j)=>`<span style="width:${24+d*(68/n)}%;background:${RM_COL[d%RM_COL.length]}" class="${PZ.hold===i&&j===p.length-1?'up':''}"></span>`).join('')}</button>`).join('')}</div>
+      <div class="pzhinfo">움직인 횟수 <b>${PZ.mv}</b> · 최소 ${2**n-1}번 <button class="btn sm" data-reset>처음부터</button></div>`; }
+  B.innerHTML=`<div class="pzhead"><b>${PZ_NM[P.kind]}</b>${done?'<span class="ok">✅ 오늘 풀었어요</span>':`<span class="cn">성공하면 +${PZ_COIN}코인</span>`}</div>
+    <p class="pzrule">${rule}</p>${board}
+    ${PZ.won?`<div class="pzwin">🎉 성공!${P.kind==='hanoi'&&PZ.mv===2**P.n-1?' 최소 횟수로 풀었어요!':''}</div>`:''}
+    <p class="frnote">${r.pz?`🔥 연속 ${r.pz.d>=pzDay(serverNow()-864e5)?r.pz.s:0}일 · 지금까지 ${r.pz.t}일 풀었어요 · `:''}퍼즐은 날마다 바뀌고, 같은 날엔 모두 같은 퍼즐이에요</p>`;
+  const on=(s,f)=>B.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b));
+  on('.pzsd [data-i]',b=>{ const i=+b.dataset.i; if(P.g[i]||PZ.won) return; PZ.sel=i; pzPaint(); });
+  on('.pzpad [data-v]',b=>{ if(PZ.sel<0||PZ.won) return toast('먼저 빈칸을 눌러요'); PZ.sd[PZ.sel]=+b.dataset.v; pzCheck(); });
+  on('.pznn [data-i]',b=>{ if(PZ.won) return; const i=+b.dataset.i; PZ.nn[i]=PZ.nn[i]===PZ.mode?0:PZ.mode; pzCheck(); });
+  on('.pzmode [data-m]',b=>{ PZ.mode=+b.dataset.m; pzPaint(); });
+  on('.pzh [data-p]',b=>{ if(PZ.won) return; const i=+b.dataset.p, H=PZ.hp;
+    if(PZ.hold<0){ if(H[i].length) PZ.hold=i; }
+    else if(PZ.hold===i) PZ.hold=-1;
+    else { const d=H[PZ.hold][H[PZ.hold].length-1], t=H[i][H[i].length-1]; if(t&&t<d){ toast('큰 원판은 작은 원판 위에 못 올려요'); PZ.hold=-1; } else { H[i].push(H[PZ.hold].pop()); PZ.mv++; PZ.hold=-1; } }
+    pzCheck(); });
+  on('[data-reset]',()=>{ const n=P.n; PZ.hp=[[...Array(n).keys()].map(i=>n-i),[],[]]; PZ.hold=-1; PZ.mv=0; PZ.won=false; pzPaint(); });
+}
+function pzCheck(){
+  const P=PZ.P; let ok=false;
+  if(P.kind==='sudoku'){ const g=PZ.sd; ok=g.every(Boolean)&&g.every((v,i)=>{ g[i]=0; const k=pzOk(g,Math.floor(i/6),i%6,v); g[i]=v; return k; }); }
+  else if(P.kind==='nono'){ const f=PZ.nn.map(v=>v===1?1:0), eq=(a,b)=>a.join()===b.join();
+    ok=[0,1,2,3,4].every(i=>eq(pzRuns(f.slice(i*5,i*5+5)),P.rc[i])&&eq(pzRuns([0,1,2,3,4].map(k=>f[k*5+i])),P.cc[i])); }
+  else ok=PZ.hp[2].length===P.n;
+  if(ok&&!PZ.won){ PZ.won=true; pzWin(); }
+  pzPaint();
+}
+async function pzWin(){
+  const r=rmMine(), d=PZ.P.d; try{ SND.clear(); }catch(e){}
+  if(r.pz&&r.pz.d===d) return toast('🎉 또 성공! 코인은 하루 한 번만 받아요');
+  const y=pzDay(serverNow()-864e5), p=r.pz||{s:0,t:0};
+  r.pz={d, s:p.d===y?(p.s||0)+1:1, t:(p.t||0)+1};
+  ME.coin+=PZ_COIN; await saveMe(); paintMe(); pzPaint(); rmPzBtn();
+  toast(`🧩 오늘의 퍼즐 성공! +${PZ_COIN}코인 · 연속 ${r.pz.s}일`);
+  if(ROOM) rmSay(`🧩 오늘의 퍼즐을 풀었어요! (연속 ${r.pz.s}일)`,true);
+}
+function rmPzBtn(){ const b=el('rmPzB'); if(!b) return; const r=ME&&ME.rm, done=r&&r.pz&&r.pz.d===pzDay(); b.innerHTML=done?'🧩 오늘의 퍼즐 ✅':'🧩 오늘의 퍼즐 <i class="pzdot"></i>'; }
 /* 대결을 마치고 마이룸으로 */
 async function rmBackHome(){ const h=BT.home; BT.home=null; if(BT.code){ try{ await btLeave(); }catch(e){} } if(h) openRoom(h); else openSchool(); }
 
