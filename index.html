@@ -1851,8 +1851,11 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rmjoy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:linear-gradient(180deg,#4f7cff,#2f5bea);box-shadow:0 4px 10px rgba(47,91,234,.4);pointer-events:none}
 .rmside{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
 .rmact{width:100%}
-.rmtalk{display:flex;gap:6px}.rmtalk input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;font:inherit;font-size:15px}
-.rmemo{display:flex;gap:4px;flex-wrap:wrap}.rmemo button{border:1px solid var(--line);background:#fff;border-radius:10px;font-size:18px;padding:3px 6px;cursor:pointer}
+
+.rmtalk{margin:0}.rmthread{display:none;max-height:92px;min-height:0;overflow:auto;margin:0;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:#fafbfd}
+.rmthread.on{display:block}.rmthread .cbub{margin:3px 0}.rmthread .cbub span{font-size:13.5px;padding:5px 10px}
+.rmworld.editing .rmfloor::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(47,91,234,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(47,91,234,.13) 1px,transparent 1px);background-size:var(--T) var(--T);pointer-events:none}
+.btbar.roombtn.lk{opacity:.65}.rmlk{display:block;font-size:11.5px;color:var(--dim);font-weight:600}
 .rmedit{margin-top:10px}
 .rmeb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;margin-bottom:8px}.rmeb small{color:var(--dim);font-size:12px}
 .rmeb2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -2531,8 +2534,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
         <span class="btt"><b>친구와 대전</b></span></button>
       <button class="btbar bossbtn" onclick="openBossJoin()"><span class="bti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 4 6v6c0 5 3.4 9.2 8 10.5 4.6-1.3 8-5.5 8-10.5V6l-8-3.5z" fill="currentColor" opacity=".2"/><path d="M12 3.6 5.2 6.6V12c0 4.3 2.9 7.9 6.8 9.1 3.9-1.2 6.8-4.8 6.8-9.1V6.6L12 3.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12.2 11.2 14.4 15.5 9.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <span class="btt"><b>보스전</b></span></button>
-      <button class="btbar roombtn" onclick="openRoom()"><span class="bti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11 12 3.5 21 11v9.5a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></span>
-        <span class="btt"><b>마이룸</b></span></button></div>
+      <button class="btbar roombtn" id="roomBtn" onclick="openRoom()"><span class="bti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11 12 3.5 21 11v9.5a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="currentColor"/></svg></span>
+        <span class="btt"><b>마이룸</b><small class="rmlk" id="roomLk"></small></span></button></div>
   <div style="text-align:center;margin-top:16px"><button class="btn" id="troBtn" style="display:none" onclick="enterTeacherRO()">🧪 선생님 모드 보기 (시험용 · 보기 전용)</button></div>
   <div class="homebar">
     <button class="link" onclick="logout()">다른 학번으로 들어가기</button>
@@ -2920,7 +2923,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.06 19:30';
+const APP_VER='12.06 20:00';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -14264,6 +14267,9 @@ function paintTTl(){
     <div class="tbox"><h3>상점 <span>잠가 두어도 코인은 계속 모여요</span></h3>
       <div class="tlrow shoprow"><span class="cn">상점 (꾸미기·랜덤 상자·학급 아이템)</span>${sw(shopOpenNow(),'data-shop="1"')}</div>
       <div class="hint">잠겨 있으면 학생의 상점 버튼에 자물쇠가 보이고, 눌러도 들어갈 수 없어요. 문제를 풀어 얻는 코인은 그대로 쌓이고, 열리는 순간부터 쓸 수 있어요.</div></div>
+    <div class="tbox"><h3>마이룸 <span>처음에는 닫혀 있어요</span></h3>
+      <div class="tlrow shoprow"><span class="cn">마이룸 (내 방 꾸미기 · 친구 방 놀러 가기 · 말풍선 대화)</span>${sw(!!(CFG.room&&CFG.room.open),'data-room="1"')}</div>
+      <div class="hint">닫혀 있으면 학생의 마이룸 버튼에 자물쇠가 보이고 들어갈 수 없어요. 방에 있던 학생도 바로 나가져요. 말풍선 기록은 '지금 접속' 탭에서 볼 수 있어요.</div></div>
     <div class="tbox"><h3>학생 화면 랭킹 <span>잠긴 랭킹은 학생에게 자물쇠로 보여요</span></h3>
       ${RK_TABS.map(([k,n])=>`<div class="tlrow shoprow"><span class="cn">${n} 랭킹</span>${sw(rkTabOpen(k),`data-rk="${k}"`)}</div>`).join('')}
       <div class="hint">선생님 모드 랭킹은 잠금과 상관없이 모두 볼 수 있어요. 노력왕·연습왕·대전 랭킹은 선생님 모드에서만 보여요.</div></div>
@@ -14274,6 +14280,8 @@ function paintTTl(){
       ${sc.topics.map(t=>`<div class="tlrow"><span class="cn">${topicOf(t).n}</span>
         ${MODES.map(([m])=>sw(has(t,m),`data-t="${t}" data-m="${m}"`)).join('')}</div>`).join('')}</div>`).join('')}`;
   const save=async()=>{ await dbSet('config/tl',CFG.tl); paintTTl(); toast('저장했어요 · 학생 화면에 바로 반영돼요'); };
+  el('tBody').querySelectorAll('.tsw[data-room]').forEach(b=>b.onclick=async()=>{ CFG.room={open:!(CFG.room&&CFG.room.open)}; await dbSet('config/room',CFG.room); paintTTl();
+    toast(CFG.room.open?'마이룸을 열었어요':'마이룸을 닫았어요'); });
   el('tBody').querySelectorAll('.tsw[data-shop]').forEach(b=>b.onclick=async()=>{ CFG.shop={open:!shopOpenNow()}; await dbSet('config/shop',CFG.shop); paintTTl();
     toast(CFG.shop.open?'상점을 열었어요':'상점을 잠갔어요 · 코인은 계속 모여요'); });
   el('tBody').querySelectorAll('.tsw[data-rk]').forEach(b=>b.onclick=async()=>{ const k=b.dataset.rk, n=(RK_TABS.find(x=>x[0]===k)||[])[1];
@@ -16544,6 +16552,7 @@ let CFG_OK=false;   /* 설정을 서버에서 한 번이라도 읽었는지 — 
 async function loadCfg(){
   try{ const c=await dbGet('config',null); CFG_OK=true;
     if(c&&c.shop) CFG.shop={open:c.shop.open===true};
+    CFG.room={open:!!(c&&c.room&&c.room.open===true)};
     if(c&&c.rk) CFG.rk=Object.assign({today:true,all:true,class:true,coin:true},c.rk);
     if(c&&c.lock) CFG.lock={on:c.lock.on!==false, goal:Object.assign({},c.lock.goal||{})};
     if(c&&c.tl){ const vs=x=>Object.values(x||{}).filter(v=>typeof v==='string'&&TOPICS[v]);
@@ -16694,7 +16703,7 @@ function openSchool(){
   /* 우리 반 색이 바뀌었으면 내 캐릭터에도 반영 (학급 아이템이 그 색으로 그려져요) */
   loadClass().catch(()=>{});
 }
-function paintSchools(){
+function paintSchools(){ if(typeof paintRoomBtn==='function') setTimeout(paintRoomBtn,0);
   el('schoolList').innerHTML=SCHOOLS.map(s=>{
     if(s.k==='h'&&!s.topics.some(topicOpen)) return '';   /* 고등은 선생님이 주제를 하나라도 열어야 보여요 */
     const last=ME.sc===s.k, seenN=s.topics.filter(topicSeen).length;
@@ -17377,14 +17386,13 @@ function paintTLive(){
     ${T_RO?'':`    <div class="btlab" style="margin-top:16px">👥 학생끼리 대화 <button class="btn sm" id="tDmTog">${TDM.off?'꺼져 있어요 · 켜기':'켜져 있어요 · 끄기'}</button></div>
     <div class="btkhelp">학생들은 '👥 친구'에서 접속한 친구에게 말을 걸고 대전을 신청할 수 있어요. 험한 말은 ○○ 로 가려지고, 아래에서 최근 대화를 볼 수 있어요.</div>
     <div id="tDmLog" class="dmlogs"></div>
-    <div class="btlab" style="margin-top:16px">🏠 마이룸 놀러 가기 <button class="btn sm" id="tRmTog">${TDM.roomOff?'꺼져 있어요 · 켜기':'켜져 있어요 · 끄기'}</button> <button class="btn sm" id="tRmLogB">💬 마이룸 말풍선 기록</button></div>
-    <div class="btkhelp">끄면 다른 친구 방에 놀러 갈 수 없어요(자기 방은 꾸밀 수 있어요). 말풍선은 '학생끼리 대화'를 끄면 함께 꺼져요.</div>
+    <div class="btlab" style="margin-top:16px">🏠 마이룸 <button class="btn sm" id="tRmLogB">💬 말풍선 기록 보기</button></div>
+    <div class="btkhelp">마이룸 열기·닫기는 '모드 열기' 탭에 있어요. 말풍선은 '학생끼리 대화'를 끄면 함께 꺼져요.</div>
     <div id="tRmLog" class="dmlogs"></div>
 `}
     ${FB_READY?'':'<div class="btkhelp">Firebase 가 연결되지 않아 이 기기 안에서만 보여요.</div>'}</div>`;
   if(!T_RO){ tDmWatch(); paintTDmLog(); }
   if(el('tDmTog')) el('tDmTog').onclick=async()=>{ await dbSet('config/dmOff',TDM.off?null:true); toast(TDM.off?'학생끼리 대화를 켰어요':'학생끼리 대화를 껐어요'); };
-  if(el('tRmTog')) el('tRmTog').onclick=async()=>{ await dbSet('config/roomOff',TDM.roomOff?null:true); TDM.roomOff=!TDM.roomOff; toast(TDM.roomOff?'마이룸 놀러 가기를 껐어요':'마이룸 놀러 가기를 켰어요'); paintTLive(); };
   if(el('tRmLogB')) el('tRmLogB').onclick=async()=>{ const v=await dbGet('roomChat',{})||{}, L=[];
     Object.entries(v).forEach(([own,o])=>Object.values(o||{}).forEach(m=>m&&L.push(Object.assign({own},m))));
     L.sort((a,b)=>(b.at||0)-(a.at||0));
@@ -17443,7 +17451,8 @@ const BAD_W=['씨발','시발','ㅅㅂ','ㅆㅂ','병신','ㅂㅅ','개새','지
 const dmClean=x=>{ let s=String(x||'').slice(0,200); BAD_W.forEach(w=>{ s=s.split(w).join('○'.repeat(w.length)); s=s.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),'○'.repeat(w.length)); }); return s; };
 async function dmStart(){
   dmStop(); if(!ME||isTeacher||ME.guest) return;
-  if(!DM.roomCfg) DM.roomCfg=await dbOn('config/roomOff',v=>{ CFG.room={off:!!v}; if(v&&typeof ROOM!=='undefined'&&ROOM&&!ROOM.mine&&!testAll()){ toast('선생님이 놀러 가기를 쉬게 했어요'); rmLeave(); } });
+  if(!DM.roomCfg) DM.roomCfg=await dbOn('config/room',v=>{ CFG.room={open:!!(v&&v.open)}; if(typeof paintRoomBtn==='function') paintRoomBtn();
+    if(!roomOpen()&&typeof ROOM!=='undefined'&&ROOM){ toast('선생님이 마이룸을 닫았어요'); rmLeave(); } });
   DM.offCfg=await dbOn('config/dmOff',v=>{ DM.off=!!v; paintFriendBtn(); if(DM.off&&el('ovDM')) el('ovDM').classList.remove('on'); if(el('ovFr')&&el('ovFr').classList.contains('on')) paintFriends(); });
   try{ DM.seen=LS.get('calcMaster_dmSeen_'+ME.sid,{})||{}; }catch(e){ DM.seen={}; }
   DM.inOff=await dbOn('dmi/'+ME.sid,v=>{ DM.last=v||{}; dmInbox(DM.last); });
@@ -17675,7 +17684,6 @@ let TDM={off:false, offW:null, v:{}, vOff:null};
 async function tDmWatch(){
   if(TDM.offW) return;
   TDM.offW=await dbOn('config/dmOff',v=>{ TDM.off=!!v; if(isTeacher&&tTab==='live') paintTLive(); });
-  if(!TDM.roomW) TDM.roomW=await dbOn('config/roomOff',v=>{ const nv=!!v; if(TDM.roomOff!==nv){ TDM.roomOff=nv; if(isTeacher&&tTab==='live') paintTLive(); } });
   TDM.vOff=await dbOn('dm',v=>{ TDM.v=v||{}; if(isTeacher&&tTab==='live'&&el('tDmLog')) paintTDmLog(); });
 }
 function paintTDmLog(){
@@ -20875,7 +20883,7 @@ const RM_ITEMS=[
   {k:'plant',n:'화분',cat:'fur',p:150,w:1,h:1,solid:1,d:c=>RBOX(11,20,18,16,c,5)+`<circle cx="20" cy="14" r="10" fill="#3fae6a"/><circle cx="12" cy="17" r="7" fill="#57c27f"/><circle cx="28" cy="17" r="7" fill="#2f9a5a"/>`},
   {k:'lamp',n:'스탠드',cat:'fur',p:180,w:1,h:1,solid:1,d:c=>`<ellipse cx="20" cy="33" rx="9" ry="4" fill="#555"/><rect x="18.5" y="14" width="3" height="19" fill="#666"/><path d="M8 16 L14 4 L26 4 L32 16 Z" fill="${c}"/><ellipse cx="20" cy="17" rx="10" ry="3" fill="#fff6c8" opacity=".9"/>`},
   {k:'shelf',n:'수학 책장',cat:'fur',p:420,w:2,h:1,solid:1,act:'note',d:c=>RBOX(3,0,74,38,RM_SHADE(c,-.35),6)+[0,1].map(r=>[0,1,2,3,4,5,6].map(i=>RB(8+i*9.5,4+r*15,7,12,RM_COL[(i+r)%6],1.5)).join('')).join('')},
-  {k:'rugXY',n:'좌표평면 러그',cat:'fur',p:350,w:3,h:2,rug:1,d:c=>RB(2,4,116,72,'#fff',8)+Array.from({length:11},(_,i)=>`<line x1="${6+i*10.8}" y1="8" x2="${6+i*10.8}" y2="72" stroke="${c}" stroke-opacity=".35"/>`).join('')+Array.from({length:7},(_,i)=>`<line x1="6" y1="${10+i*10.3}" x2="114" y2="${10+i*10.3}" stroke="${c}" stroke-opacity=".35"/>`).join('')+`<line x1="60" y1="8" x2="60" y2="72" stroke="#333" stroke-width="2"/><line x1="6" y1="40" x2="114" y2="40" stroke="#333" stroke-width="2"/><path d="M20 66 L100 14" stroke="${RM_SHADE(c,-.3)}" stroke-width="3"/>`+RT(108,36,'x',9,'#333')+RT(66,15,'y',9,'#333')},
+  {k:'rugXY',n:'좌표평면 러그',cat:'fur',hide:1,p:350,w:3,h:2,rug:1,d:c=>RB(2,4,116,72,'#fff',8)+Array.from({length:11},(_,i)=>`<line x1="${6+i*10.8}" y1="8" x2="${6+i*10.8}" y2="72" stroke="${c}" stroke-opacity=".35"/>`).join('')+Array.from({length:7},(_,i)=>`<line x1="6" y1="${10+i*10.3}" x2="114" y2="${10+i*10.3}" stroke="${c}" stroke-opacity=".35"/>`).join('')+`<line x1="60" y1="8" x2="60" y2="72" stroke="#333" stroke-width="2"/><line x1="6" y1="40" x2="114" y2="40" stroke="#333" stroke-width="2"/><path d="M20 66 L100 14" stroke="${RM_SHADE(c,-.3)}" stroke-width="3"/>`+RT(108,36,'x',9,'#333')+RT(66,15,'y',9,'#333')},
   {k:'rugPi',n:'π 러그',cat:'fur',p:320,w:2,h:2,rug:1,d:c=>`<circle cx="40" cy="40" r="35" fill="${RM_SHADE(c,.45)}" stroke="${c}" stroke-width="4"/>`+RT(40,54,'π',40,RM_SHADE(c,-.3),900)},
   {k:'rugTri',n:'삼각형 타일 러그',cat:'fur',p:280,w:2,h:2,rug:1,d:c=>RB(3,3,74,74,'#fff',6)+[0,1,2,3].map(r=>[0,1,2,3].map(q=>`<path d="M${5+q*18} ${5+r*18+18} L${5+q*18+9} ${5+r*18} L${5+q*18+18} ${5+r*18+18} Z" fill="${(q+r)%2?c:RM_SHADE(c,.5)}"/>`).join('')).join('')},
   /* ── 벽에 거는 것 ── */
@@ -20903,13 +20911,15 @@ const RM_ITEMS=[
   {k:'gb',n:'방명록 받침대',cat:'act',p:200,w:1,h:1,solid:1,act:'gb',d:c=>`<rect x="18" y="16" width="4" height="20" fill="#8b5a2b"/>`+RB(6,4,28,16,'#fff',3)+`<line x1="10" y1="9" x2="30" y2="9" stroke="${c}"/><line x1="10" y1="13" x2="26" y2="13" stroke="${c}"/>`}
 ];
 const RM_IT=k=>RM_ITEMS.find(x=>x.k===k);
-const RM_FL=[{k:'wood',n:'나무 마루',p:0,a:'#e9cfa6',b:'#e2c294'},{k:'tile',n:'바둑판 타일',p:180,a:'#f2f4f8',b:'#e1e5ee'},{k:'graph',n:'모눈 바닥',p:400,a:'#f7fbff',b:'#dbe8ff',grid:1},
-  {k:'mint',n:'민트 카펫',p:300,a:'#d6f3e6',b:'#c8edda'},{k:'tess',n:'테셀레이션',p:900,a:'#ffe7c2',b:'#ffd59a',tri:1},{k:'night',n:'별빛 바닥',p:2000,a:'#2a2f5c',b:'#232850',star:1,ms:1}];
+/* 12.06 기본은 깔끔한 무늬 없는 바닥 — 모눈·좌표평면처럼 보이는 격자 무늬는 쓰지 않아요 (꾸미기 중에만 옅은 칸 선이 보여요) */
+const RM_FL=[{k:'plain',n:'기본 바닥',p:0,a:'#f4f1ec'},{k:'wood',n:'나무 마루',p:180,a:'#ecd8b8',plank:'#e2c99f'},{k:'cream',n:'크림 카펫',p:220,a:'#fbf3e4'},
+  {k:'mint',n:'민트 카펫',p:300,a:'#dff4ea'},{k:'sky',n:'하늘 카펫',p:300,a:'#e3edff'},{k:'tess',n:'테셀레이션',p:900,a:'#ffe7c2',b:'#ffd59a',tri:1},{k:'night',n:'별빛 바닥',p:2000,a:'#2a2f5c',star:1,ms:1}];
 const RM_WL=[{k:'plain',n:'하얀 벽',p:0,a:'#f4f1ea'},{k:'stripe',n:'줄무늬 벽',p:160,a:'#eef3ff',s:'#dbe5ff'},{k:'peach',n:'살구 벽',p:160,a:'#ffe4d6'},
   {k:'chalk',n:'칠판 벽',p:500,a:'#2f5d4a'},{k:'formula',n:'공식 벽지',p:900,a:'#fdf7e7',f:1,ms:1},{k:'galaxy',n:'은하수 벽',p:2200,a:'#241a5c',star:1,hs:1}];
 let ROOM=null;   /* 지금 들어가 있는 방 */
-const rmMine=()=>{ const r=ME.rm||(ME.rm={}); r.inv=r.inv||{}; r.fl=arr(r.fl); r.wl=arr(r.wl); if(!r.fl.includes('wood')) r.fl.unshift('wood'); if(!r.wl.includes('plain')) r.wl.unshift('plain'); r.lv=r.lv||0; return r; };
-const rmOff=()=>!!(CFG.room&&CFG.room.off)&&!testAll();
+const rmMine=()=>{ const r=ME.rm||(ME.rm={}); r.inv=r.inv||{}; r.fl=arr(r.fl); r.wl=arr(r.wl); if(!r.fl.includes('plain')) r.fl.unshift('plain'); if(!r.wl.includes('plain')) r.wl.unshift('plain'); r.lv=r.lv||0; return r; };
+/* 12.06 마이룸은 선생님이 '모드 열기' 탭에서 열어야 쓸 수 있어요 (처음에는 닫혀 있어요 · 시험용 계정은 늘 열림) */
+const roomOpen=()=>testAll()||!!(CFG.room&&CFG.room.open===true);
 const rmTier=x=>x.hs&&!hsItemOpen()?'h':x.ms&&!msOpen()?'m':'';
 function rmPlacedCount(k){ return ROOM&&ROOM.data?Object.values(ROOM.data.it||{}).filter(i=>i&&i.k===k).length:0; }
 function rmName(u,sid){ return (u&&u.nm)||((whoPlain(sid)||sid)+'의 방'); }
@@ -20918,15 +20928,15 @@ async function openRoom(owner){
   if(!ME) return;
   owner=String(owner||ME.sid);
   if(ME.guest) return toast('마이룸은 학번으로 들어온 친구만 쓸 수 있어요');
-  if(rmOff()&&owner!==ME.sid) return toast('지금은 선생님이 놀러 가기를 쉬게 했어요');
+  if(!roomOpen()) return toast('마이룸은 아직 닫혀 있어요 · 선생님이 열면 들어갈 수 있어요');
   if(ROOM) await rmLeave(true);
   stopTimer(); G=null;
   let data=await dbGet('rooms/'+owner,null);
   if(!data&&owner!==ME.sid){
     const u=await dbGet('users/'+owner,null); if(!u) return toast('그 학번의 방이 없어요');
-    data={lv:0,fl:'wood',wl:'plain',it:{}};
+    data={lv:0,fl:'plain',wl:'plain',it:{}};
   }
-  data=data||{lv:rmMine().lv,fl:'wood',wl:'plain',it:{}};
+  data=data||{lv:rmMine().lv,fl:'plain',wl:'plain',it:{}};
   if(data.ban&&data.ban[ME.sid]&&serverNow()-data.ban[ME.sid]<10*60000) return toast('지금은 이 방에 들어갈 수 없어요');
   if(owner!==ME.sid){ const lv=await dbGet('roomLive/'+owner,{})||{}, n=Object.entries(lv).filter(([s,p])=>s!==ME.sid&&p&&serverNow()-(p.at||0)<20000).length;
     if(n>=RM_MAX) return toast(`방이 꽉 찼어요 (최대 ${RM_MAX}명)`); }
@@ -20960,13 +20970,12 @@ function rmBuild(){
     <div class="rmctl" id="rmCtl">
       <div class="rmjoy" id="rmJoy"><i></i></div>
       <div class="rmside"><button class="btn primary rmact" id="rmAct" style="display:none"></button>
-        <form class="rmtalk" id="rmTalk"><input id="rmIn" maxlength="40" placeholder="말풍선으로 말하기" autocomplete="off"><button class="btn primary" type="submit">말하기</button></form>
-        <div class="rmemo">${['😀','👍','😮','😂','❤️','⚔️','🎉','👋'].map(e=>`<button type="button" data-emo="${e}">${e}</button>`).join('')}</div></div>
+        <div class="cthread rmthread" id="rmLog"></div>
+        <form class="crow rmtalk" id="rmTalk"><input class="cin" id="rmIn" maxlength="40" placeholder="메시지를 써요" autocomplete="off"><button class="btn primary" type="submit">보내기</button></form></div>
     </div>
     <div class="rmedit" id="rmEdit"></div>`;
   rmHead(); rmPaintStatic(); rmJoyBind();
   el('rmTalk').onsubmit=e=>{ e.preventDefault(); rmSay(el('rmIn').value); el('rmIn').value=''; el('rmIn').blur(); };
-  b.querySelectorAll('[data-emo]').forEach(x=>x.onclick=()=>rmSay(x.dataset.emo));
   el('rmAct').onclick=()=>rmDoAct();
   el('rmStage').addEventListener('pointerdown',rmStageTap);
   document.addEventListener('keydown',rmKey); document.addEventListener('keyup',rmKey);
@@ -20994,12 +21003,12 @@ function rmLayout(){
   st.style.height=Math.min(ROOM.H*T+wh,maxH+wh)+'px';
   ROOM.wh=wh; rmPaintStatic();
 }
-function rmFloorCSS(f){ const T=ROOM.T||40;
-  if(f.grid) return `background:${f.a};background-image:linear-gradient(${f.b} 1px,transparent 1px),linear-gradient(90deg,${f.b} 1px,transparent 1px);background-size:${T/2}px ${T/2}px`;
+function rmFloorCSS(f){ const T=(ROOM&&ROOM.T)||40;
+  if(f.plank) return `background:${f.a};background-image:repeating-linear-gradient(0deg,${f.plank} 0 1.5px,transparent 1.5px ${T*.5}px)`;
   if(f.tri) return `background:${f.a};background-image:linear-gradient(135deg,${f.b} 25%,transparent 25%),linear-gradient(225deg,${f.b} 25%,transparent 25%);background-size:${T}px ${T}px`;
   if(f.star) return `background:${f.a};background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ffd23f 1px,transparent 1.5px);background-size:${T*1.3}px ${T*1.3}px,${T*2.1}px ${T*2.1}px;background-position:0 0,${T*.6}px ${T*.4}px`;
-  return `background:${f.a};background-image:linear-gradient(${f.b} 1.5px,transparent 1.5px),linear-gradient(90deg,${f.b} 1.5px,transparent 1.5px);background-size:${T}px ${T}px`; }
-function rmWallCSS(w){ const T=ROOM.T||40;
+  return `background:${f.a}`; }
+function rmWallCSS(w){ const T=(ROOM&&ROOM.T)||40;
   if(w.s) return `background:${w.a};background-image:repeating-linear-gradient(90deg,${w.s} 0 ${T/4}px,transparent ${T/4}px ${T/2}px)`;
   if(w.star) return `background:${w.a};background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:${T*.9}px ${T*.9}px`;
   if(w.f) return `background:${w.a}`;
@@ -21042,6 +21051,7 @@ function rmLive(v){
   if(!ROOM) return; const now=serverNow(), seen={};
   Object.entries(v).forEach(([sid,p])=>{ if(!p||sid===ME.sid||now-(p.at||0)>20000) return; seen[sid]=1;
     const o=ROOM.others[sid];
+    if(p.say&&p.sa&&(!o||o.sa!==p.sa)&&now-p.sa<8000) rmLogAdd(sid,p.nk,p.say,p.sa);
     if(!o) ROOM.others[sid]=Object.assign({},p,{x:p.x,y:p.y,tx:p.x,ty:p.y});
     else Object.assign(o,{tx:p.x,ty:p.y,d:p.d,nk:p.nk,ch:p.ch,say:p.say,sa:p.sa,at:p.at}); });
   Object.keys(ROOM.others).forEach(s=>{ if(!seen[s]) delete ROOM.others[s]; });
@@ -21137,14 +21147,24 @@ async function rmDoAct(){
 async function rmSay(x,sys){
   if(!ROOM) return; x=String(x||'').trim(); if(!x) return;
   if(!sys){ if(DM.off) return toast('지금은 선생님이 대화를 쉬게 했어요'); if(Date.now()-(ROOM.lastSay||0)<1000) return toast('조금 천천히 말해요'); x=dmClean(x).slice(0,40); }
-  ROOM.lastSay=Date.now(); ROOM.say={me:x,at:serverNow()}; rmSend(true);
+  ROOM.lastSay=Date.now(); ROOM.say={me:x,at:serverNow()}; rmSend(true); rmLogAdd(ME.sid,ME.nk,x,ROOM.say.at);
   if(!sys) dbSet(`roomChat/${ROOM.own}/${Date.now().toString(36)+Math.random().toString(36).slice(2,5)}`,{f:ME.sid,x,at:serverNow()});
 }
+/* 방 대화 기록 — 친구 대화창과 같은 모양 (방에 들어온 뒤의 말만, 최근 30개) */
+function rmLogAdd(sid,nk,x,at){
+  if(!ROOM) return; const L=ROOM.log||(ROOM.log=[]); if(L.some(m=>m.f===sid&&m.at===at)) return;
+  L.push({f:sid,nk,x,at}); if(L.length>30) L.shift();
+  const th=el('rmLog'); if(!th) return;
+  th.innerHTML=L.map(m=>`<div class="cbub ${m.f===ME.sid?'mine':''}"><span>${esc(m.x)}</span><small>${m.f===ME.sid?'나':esc(m.nk||m.f)} · ${new Date(m.at||0).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('');
+  th.classList.add('on'); th.scrollTop=th.scrollHeight;
+}
+/* 학교 고르기 화면의 마이룸 버튼 — 닫혀 있으면 자물쇠 */
+function paintRoomBtn(){ const b=el('roomBtn'), k=el('roomLk'); if(!b) return; const op=!ME||roomOpen(); b.classList.toggle('lk',!op); if(k) k.innerHTML=op?'':`${LOCKI} 선생님이 열면 들어갈 수 있어요`; }
 /* ── 꾸미기 (내 방만) ── */
 function rmEditToggle(){
   if(!ROOM||!ROOM.mine) return;
   ROOM.edit=!ROOM.edit; ROOM.sel=null; ROOM.place=null; ROOM.joy={x:0,y:0}; ROOM.tgt=null;
-  el('rmCtl').style.display=ROOM.edit?'none':''; rmHead(); rmLayout(); rmEditPaint();
+  el('rmCtl').style.display=ROOM.edit?'none':''; el('rmWorld').classList.toggle('editing',ROOM.edit); rmHead(); rmLayout(); rmEditPaint();
   if(!ROOM.edit) rmSave(true);
 }
 function rmInvLeft(k){ return ((rmMine().inv||{})[k]||0)-rmPlacedCount(k); }
@@ -21215,7 +21235,7 @@ function rmShop(){
   const cats=[['fur','🛋 가구'],['wall','🖼 벽에 걸기'],['math','📐 수학 기물'],['act','🎮 쓰는 기물'],['skin','🟫 바닥·벽지'],['size','📏 방 넓히기']];
   const card=(n,p,svg,state,k,kind,tier)=>`<button class="rmsh${state?' dis':''}" data-k="${k}" data-kind="${kind}"${tier?` data-t="${tier}"`:''}><span>${svg}</span><b>${esc(n)}</b>${state||`<small class="pr"><i></i>${p}</small>`}</button>`;
   let body='';
-  if(['fur','wall','math','act'].includes(RM_SHOP_CAT)) body=RM_ITEMS.filter(I=>I.cat===RM_SHOP_CAT).map(I=>{ const t=rmTier(I), n=r.inv[I.k]||0;
+  if(['fur','wall','math','act'].includes(RM_SHOP_CAT)) body=RM_ITEMS.filter(I=>I.cat===RM_SHOP_CAT&&(!I.hide||r.inv[I.k])).map(I=>{ const t=rmTier(I), n=r.inv[I.k]||0;
       const h=card(I.n,I.p,`<svg viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}">${I.d(RM_COL[0])}</svg>`,t?`<small class="lk">${LOCKI} ${t==='h'?'중등 우수':'초등 우수'}</small>`:'',I.k,'it',t);
       return n?h.replace(/<\/button>$/,`<em class="own">${n}개 있음</em></button>`):h; }).join('');
   else if(RM_SHOP_CAT==='skin') body=[['fl',RM_FL],['wl',RM_WL]].map(([kd,L])=>L.map(x=>{ const t=rmTier(x), has=r[kd].includes(x.k);
