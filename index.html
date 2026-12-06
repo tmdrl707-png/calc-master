@@ -1915,6 +1915,27 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rmvi{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px;font:inherit;cursor:pointer}
 .rmvi b{font-size:14px}.rmvi small{grid-column:1;color:var(--dim);font-size:11.5px}.rmvi span{grid-row:1/3;grid-column:2;align-self:center;font-weight:900}
 .mpchip.rmpkc{border:0;cursor:pointer;background:#fff6d1;font:inherit;font-weight:800;font-size:12.5px}
+.rmmodal{position:relative}
+.btn.rmgameb{background:#fff4e6;border-color:#ffd5a8;color:#b45f06}
+.rgps{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.rgp{display:inline-flex;align-items:center;gap:4px;background:#f1f3f8;border-radius:99px;padding:3px 9px 3px 3px;font-size:12.5px;font-weight:800;border:2px solid transparent}
+.rgp i{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px var(--pc);display:flex;overflow:hidden}.rgp i svg{width:100%;height:100%}.rgp.turn{border-color:#2f5bea;background:#e8eeff}.rgp.out{opacity:.4;text-decoration:line-through}.rgp small{font-size:10.5px;color:var(--dim)}
+.rgwait p{font-size:13px;color:var(--dim);line-height:1.5;margin:4px 0 8px}.rgtm{font-size:13.5px;font-weight:800;display:flex;gap:5px;align-items:center}
+.rgturn,.rgres{text-align:center;font-weight:900;font-size:14.5px;margin:2px 0 8px}.rgres{font-size:17px;color:#12804a}.rgturn b{color:#2f5bea}.rgturn b.hurry{color:#e5484d}.rgturn small,.rgres small{font-weight:600;color:var(--dim);font-size:11.5px}
+.rgom{display:grid;grid-template-columns:repeat(15,1fr);width:min(100%,340px);aspect-ratio:1;margin:0 auto;background:#e9c88a;border-radius:8px;padding:4px;box-shadow:inset 0 0 0 2px #c79a5a;box-sizing:border-box}
+.rgom button{position:relative;border:0;background:none;padding:0;cursor:pointer;aspect-ratio:1}
+.rgom button::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:#8b5a2b}.rgom button::after{content:'';position:absolute;top:0;bottom:0;left:50%;width:1px;background:#8b5a2b}
+.rgom button:nth-child(15n+1)::before{left:50%}.rgom button:nth-child(15n)::before{right:50%}.rgom button:nth-child(-n+15)::after{top:50%}.rgom button:nth-last-child(-n+15)::after{bottom:50%}
+.rgom button.s1,.rgom button.s2{z-index:1}.rgom button.s1::before,.rgom button.s2::before{content:'';position:absolute;inset:6%;height:auto;top:6%;left:6%;right:6%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#555,#111);box-shadow:0 1px 2px rgba(0,0,0,.5);z-index:2}
+.rgom button.s2::before{background:radial-gradient(circle at 35% 35%,#fff,#d8d8d8)}.rgom button.s1::after,.rgom button.s2::after{display:none}
+.rgom button.pv::before{opacity:.5}.rgom button.last::after{display:block;content:'';position:absolute;inset:38%;left:38%;top:38%;bottom:38%;width:auto;border-radius:50%;background:#e5484d;z-index:3}
+.rgom button.win::before{box-shadow:0 0 0 2px #ffd23f}
+.rghint{text-align:center;font-size:12px;color:var(--dim);margin:6px 0 0}
+.rgak{position:relative;width:min(100%,340px);aspect-ratio:1;margin:0 auto;background:radial-gradient(circle at 50% 50%,#3fae6a,#2a8a52);border-radius:10px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 0 0 6px #7a5230;touch-action:none;overflow:visible}
+.rgaim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
+.rgst{position:absolute;width:10.8%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--pc),0 3px 4px rgba(0,0,0,.35);overflow:hidden;z-index:2;transition:opacity .3s}
+.rgst svg{width:100%;height:100%;display:block}.rgst.dead{opacity:0;transform:translate(-50%,-50%) scale(.4);transition:opacity .4s,transform .4s}.rgst.mine{cursor:grab;box-shadow:0 0 0 3px var(--pc),0 0 0 6px rgba(255,210,63,.75),0 3px 4px rgba(0,0,0,.35)}
+.rgfoot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.rgch{display:flex;gap:6px}.rgch button{font-size:22px;border:1.5px solid var(--line);background:#fff;border-radius:12px;width:44px;height:44px;cursor:pointer}
+.rgfly{position:absolute;bottom:60px;font-size:30px;pointer-events:none;animation:rgFly 1.5s ease-out forwards;z-index:9}@keyframes rgFly{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-160px) scale(1.2);opacity:0}}
 .btn.rmpzb{background:#f1fbf5;border-color:#bfe8cf;color:#12804a}.pzdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5484d;margin-left:3px;vertical-align:2px}
 .pzhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.pzhead .ok{color:#12a05c;font-weight:800;font-size:13px}.pzhead .cn{font-size:12.5px;font-weight:800;color:#8a6d00;background:#fff6d1;border-radius:99px;padding:2px 8px}
 .pzrule{font-size:12.5px;color:var(--dim);margin:6px 0 10px;line-height:1.5;word-break:keep-all}
@@ -3045,7 +3066,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.07 02:00';
+const APP_VER='12.07 03:00';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -21122,6 +21143,9 @@ const RM_ITEMS=[
   {k:'trophy',n:'트로피 장식장',cat:'act',p:2000,w:2,h:1,solid:1,act:'trophy',d:c=>RBOX(2,4,76,32,RM_SHADE(c,-.35),6)+[14,40,66].map((x,i)=>`<path d="M${x-6} 9 h12 v5 a6 6 0 0 1 -12 0 Z" fill="${['#ffd23f','#c0c7d4','#d99a5b'][i]}"/><rect x="${x-1.5}" y="18" width="3" height="4" fill="#8b6b1f"/><rect x="${x-5}" y="22" width="10" height="3" fill="#8b6b1f"/>`).join('')},
   {k:'portal',n:'보스 포털',cat:'act',p:2800,w:2,h:2,act:'portal',rug:1,d:c=>`<ellipse cx="40" cy="44" rx="34" ry="24" fill="#2a1b5c"/><ellipse cx="40" cy="44" rx="27" ry="18" fill="none" stroke="${c}" stroke-width="5"/><ellipse cx="40" cy="44" rx="16" ry="10" fill="#7a4cf0" opacity=".8"/>`+RT(40,48,'BOSS',9,'#fff',900)},
   {k:'gb',n:'방명록 받침대',cat:'act',p:200,w:1,h:1,solid:1,act:'gb',d:c=>`<rect x="18" y="16" width="4" height="20" fill="#8b5a2b"/>`+RB(6,4,28,16,'#fff',3)+`<line x1="10" y1="9" x2="30" y2="9" stroke="${c}"/><line x1="10" y1="13" x2="26" y2="13" stroke="${c}"/>`},
+  /* ── 12.07 놀이 가구 — 방에 놓으면 친구들과 함께 해요 ── */
+  {k:'omok',n:'오목 테이블',cat:'act',p:2400,act:'omok',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RB(10,62,6,12,'#7a5230',2)+RB(64,62,6,12,'#7a5230',2)+RBOX(4,6,72,60,c,8)+RB(10,10,60,48,'#e9c88a',3)+Array.from({length:7},(_,i)=>`<line x1="${14+i*8.6}" y1="13" x2="${14+i*8.6}" y2="55" stroke="#8b5a2b" stroke-width=".7"/><line x1="13" y1="${14+i*6.8}" x2="67" y2="${14+i*6.8}" stroke="#8b5a2b" stroke-width=".7"/>`).join('')+[[31,28,'#1f2433'],[40,34,'#fff'],[48,28,'#1f2433'],[40,21,'#fff'],[57,41,'#1f2433']].map(([x,y,f])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${f}" stroke="#333" stroke-width=".5"/>`).join('')},
+  {k:'alkka',n:'알까기 경기장',cat:'act',p:4200,act:'alk',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RBOX(3,4,74,68,RM_SHADE(c,-.25),8)+RB(8,8,64,56,'#2f9a5a',4)+`<rect x="8" y="8" width="64" height="56" rx="4" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="3 3"/>`+[[24,22,'#2f5bea'],[40,20,'#2f5bea'],[56,22,'#2f5bea'],[26,50,'#e5484d'],[44,52,'#e5484d'],[58,46,'#e5484d']].map(([x,y,f])=>`<circle cx="${x}" cy="${y+2}" r="5.4" fill="rgba(0,0,0,.25)"/><circle cx="${x}" cy="${y}" r="5.4" fill="#fff" stroke="${f}" stroke-width="2.4"/>`).join('')},
   /* ── 12.06 비싼 물건 (희귀 · 영웅 · 전설) ── */
   {k:'hammock',n:'해먹',cat:'fur',p:2200,act:'lie',w:2,h:1,d:c=>`<path d="M4 6 L4 36 M76 6 L76 36" stroke="#8b5a2b" stroke-width="3"/><ellipse cx="40" cy="38" rx="34" ry="2.5" fill="rgba(0,0,0,.12)"/><path d="M5 10 Q40 40 75 10 Q40 30 5 10 Z" fill="${c}"/><path d="M5 10 Q40 30 75 10" stroke="${RM_SHADE(c,-.3)}" stroke-width="1.4" fill="none"/>`+[16,28,40,52,64].map(x=>`<path d="M${x} ${14+Math.sin((x-5)/70*Math.PI)*14} l0 4" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/>`).join('')},
   {k:'canopy',n:'캐노피 침대',cat:'fur',p:4800,act:'lie',w:2,h:2,solid:1,d:c=>RBOX(4,10,72,66,RM_SHADE(c,.4),10)+RB(9,14,62,16,'#fff',8)+RB(6,34,68,38,c,8)+RB(6,34,68,6,RM_SHADE(c,.3),3)+`<rect x="2" y="0" width="5" height="78" rx="2" fill="#c9a227"/><rect x="73" y="0" width="5" height="78" rx="2" fill="#c9a227"/><path d="M2 2 H78 L74 10 Q40 20 6 10 Z" fill="${RM_SHADE(c,-.15)}"/><path d="M7 8 Q12 40 9 72 M73 8 Q68 40 71 72" stroke="#fff" stroke-opacity=".75" stroke-width="3" fill="none"/>`},
@@ -21221,6 +21245,8 @@ async function openRoom(owner){
   if(ROOM.mine&&rmMigrate()) await rmSave(true);
   show('s-room'); rmBuild();
   ROOM.offs.push(await dbOn('roomLive/'+owner,v=>rmLive(v||{})));
+  RG=null; RG_UI.shown=''; ROOM.offs.push(await dbOn('roomGame/'+owner,v=>{ if(ROOM&&ROOM.own===owner) rgOn(v); }));
+  ROOM.offs.push(await dbOn('roomCheer/'+owner,v=>rgCheerOn(v)));
   ROOM.offs.push(await dbOn('roomDuel/'+owner,v=>{ if(ROOM&&ROOM.own===owner) rmDuelOn(v); }));
   ROOM.offs.push(await dbOn('roomLike/'+owner,v=>{ if(!ROOM||ROOM.own!==owner) return; v=v||{}; ROOM.likes=Object.keys(v).length; ROOM.liked=!!v[ME.sid]; rmHead(); }));
   ROOM.offs.push(await dbOn('rooms/'+owner,v=>{ if(!ROOM||ROOM.own!==owner||!v) return; if(ROOM.mine) return;   /* 내 방은 내가 바꾼 것이 언제나 최신 */
@@ -21273,7 +21299,8 @@ function rmRoomsPaint(){
   b.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>rmGo(x.dataset.go,1));
 }
 async function rmLeave(silent){
-  const R=ROOM; if(!R) return; if(R.mine||R.stay>5){ ROOM=R; rmStayFlush(); } ROOM=null; clearTimeout(R.duelTm); if(el('rmOvDuel')) el('rmOvDuel').classList.remove('on');
+  const R=ROOM; if(!R) return; if(R.mine||R.stay>5){ ROOM=R; rmStayFlush(); }
+  if(RG&&RG.st!=='end'&&rgMe()>=0){ try{ await rgQuit(); }catch(e){} } if(el('rmOvGame')) el('rmOvGame').classList.remove('on'); RG=null; ROOM=null; clearTimeout(R.duelTm); if(el('rmOvDuel')) el('rmOvDuel').classList.remove('on');
   cancelAnimationFrame(R.raf); R.offs.forEach(f=>{ try{ f(); }catch(e){} });
   try{ const db=await fbInit(); if(db) db.ref(ROOT+'/roomLive/'+R.own+'/'+ME.sid).onDisconnect().cancel(); }catch(e){}
   dbSet('roomLive/'+R.own+'/'+ME.sid,null);
@@ -21289,7 +21316,7 @@ function rmBuild(){
     <div class="rmctl" id="rmCtl">
       <div class="rmjoy" id="rmJoy"><i></i></div>
       <div class="rmside"><button class="btn primary rmact" id="rmAct" style="display:none"></button>
-        <div class="rmems" id="rmEms"><button class="btn sm rmpzb" id="rmPzB"></button><button class="btn sm rmduelb" id="rmDuelB" style="display:none">⚔️ 다 같이 대결</button></div>
+        <div class="rmems" id="rmEms"><button class="btn sm rmpzb" id="rmPzB"></button><button class="btn sm rmgameb" id="rmGameB" style="display:none"></button><button class="btn sm rmduelb" id="rmDuelB" style="display:none">⚔️ 다 같이 대결</button></div>
         <div class="cthread rmthread" id="rmLog"></div>
         <form class="crow rmtalk" id="rmTalk"><input class="cin" id="rmIn" maxlength="40" placeholder="메시지를 써요" autocomplete="off"><button class="btn primary" type="submit">보내기</button></form></div>
     </div>
@@ -21299,6 +21326,7 @@ function rmBuild(){
   el('rmAct').onclick=()=>rmDoAct();
   el('rmDuelB').onclick=()=>rmDuelAsk();
   el('rmPzB').onclick=()=>pzOpen(); rmPzBtn();
+  el('rmGameB').onclick=()=>rgModal(); rgChip();
   el('rmStage').addEventListener('pointerdown',rmStageTap);
   document.addEventListener('keydown',rmKey); document.addEventListener('keyup',rmKey);
   if(!rmBuild.rs){ rmBuild.rs=1; addEventListener('resize',()=>rmLayout()); }
@@ -21486,7 +21514,7 @@ function rmNear(){
     unit:'💡 단위원 켜기',fibo:'⛲ 분수대 보기',pc:'💻 연습·실전 하러 가기',trophy:'🏆 트로피 보기',portal:'🛡 보스전 들어가기',gb:'📒 방명록 쓰기',
     study:'✏️ 공부하기 (정리 노트)',sit:R.me.st?'🧍 일어나기':'🪑 앉기',lie:R.me.st?'🧍 일어나기':'😴 눕기',water:'💧 물 주기',lamp:best.it.on?'💡 불 끄기':'💡 불 켜기',window:'🪟 창밖 보기',clock:'🕐 시계 보기',
     piano:'🎹 피아노 치기',music:'🎵 음악 틀기',fish:'🐟 물고기 보기',cat:'🐱 쓰다듬기',dog:'🐶 같이 놀기',draw:'🎨 그림 그리기',ball:'⚽ 공 차기',cal:'📅 달력 보기',dart:'🎯 다트 던지기',
-    fire:'🔥 불 쬐기',crystal:'🔮 구슬 들여다보기',klein:'🫙 클라인 병 보기',spiral:'🌀 황금 나선 보기',planet:'🌌 별자리 켜기',claw:'🧸 인형 뽑기',
+    omok:'⚫ 오목 두기',alk:'🥌 알까기 하기',fire:'🔥 불 쬐기',crystal:'🔮 구슬 들여다보기',klein:'🫙 클라인 병 보기',spiral:'🌀 황금 나선 보기',planet:'🌌 별자리 켜기',claw:'🧸 인형 뽑기',
     abacus:'🧮 주판 놓기',tangram:'🧩 칠교 놀이',rubik:'🧊 큐브 돌리기',moebius:'➰ 뫼비우스 띠 보기',pascal:'🔺 포스터 보기',hour:'⏳ 모래시계 뒤집기'};
   b.textContent=LB[best.I.act]||'쓰기'; b.style.display='';
 }
@@ -21524,6 +21552,7 @@ const RM_FACT={
 const rmPick=a=>a[Math.floor(Math.random()*a.length)];
 async function rmDoAct(){
   const N=ROOM&&ROOM.near; if(!N) return; const a=N.I.act;
+  if(a==='omok'||a==='alk') return rgOpen(a);
   if(a==='note'||a==='study'){ const t=(CUR&&CUR.topic)||'addsub'; return openBookModal(t); }
   if(a==='sit'||a==='lie'){ const R=ROOM; if(R.me.st) return rmStand();
     const taken=Object.values(R.others).some(o=>o.st&&Math.abs(o.x-(N.it.x+N.I.w/2))<.6&&Math.abs(o.y-N.it.y)<N.I.h+.2);
@@ -21969,6 +21998,153 @@ async function pzWin(){
   if(ROOM) rmSay(`🧩 오늘의 퍼즐을 풀었어요! (연속 ${r.pz.s}일)`,true);
 }
 function rmPzBtn(){ const b=el('rmPzB'); if(!b) return; const r=ME&&ME.rm, done=r&&r.pz&&r.pz.d===pzDay(), G=done?{ok:1}:pzGate(); b.innerHTML=done?'🧩 오늘의 퍼즐 ✅':G.ok?'🧩 오늘의 퍼즐 <i class="pzdot"></i>':`🧩 오늘의 퍼즐 🔒 <small>미션 ${G.done}/${G.need}</small>`; }
+/* ── 12.07 방 안 놀이 — ⚫ 오목 테이블(1:1 · 관전·응원) · 🥌 알까기 경기장(2~4명 · 2:2 팀전) ──
+   방 주인이 놀이 가구를 놓으면 방에 온 친구는 누구나 무료로 참가해요. 한 집에 한 판씩.
+   roomGame/{주인} = {g:'omok'|'alk', id, st:'wait'|'run'|'end', host, o:[참가 학번…], nk:{}, ch:{}, tm:팀전, n:수 번호, t:차례(o 순번), tt:차례 시작
+     오목 b:'0…'(225칸, 1=흑 2=백) last 마지막 칸 · line 이긴 다섯 칸
+     알까기 S:[{x,y,o,a}] 지금 알, P:쏘기 전 알, mv:{s,vx,vy,by} 마지막 한 번 — 모두 같은 계산으로 다시 굴려서 보여 줘요
+     win: 학번 · 'T0'/'T1'(팀) · 'draw' }
+   roomCheer/{주인} = {e,f,at} 관전 응원 */
+const RG_T={omok:20000,alk:15000}, RG_WIN_COIN=40, RG_WIN_MAX=3, OM_N=15, AK_W=100, AK_R=5.4, AK_F=.972, AK_VMAX=3.1;
+const RG_NM={omok:'⚫ 오목',alk:'🥌 알까기'}, RG_MAXP={omok:2,alk:4}, AK_COL=['#2f5bea','#e5484d','#12a05c','#f08c00'];
+let RG=null, RG_UI={pv:-1, aim:null, anim:null, shown:'', seen:''};
+const rgMe=()=>RG&&Array.isArray(RG.o)?RG.o.indexOf(ME.sid):-1;
+const rgStale=v=>!v||v.st==='end'||(serverNow()-(v.tt||v.at||0)>(v.st==='wait'?10*60000:3*60000));
+function rgOn(v){
+  const prev=RG; RG=v||null; rgChip();
+  if(RG&&RG.st==='wait'&&RG.id!==RG_UI.seen&&RG.host!==ME.sid){ RG_UI.seen=RG.id; toast(`${RG_NM[RG.g]} 대기실이 열렸어요 — 아래 🎮 단추로 참가해요`); }
+  if(RG&&RG.st==='run'&&rgMe()>=0&&RG_UI.shown!==RG.id){ RG_UI.shown=RG.id; rgModal(); }
+  if(RG&&RG.g==='alk'&&RG.mv&&prev&&prev.n!==RG.n&&RG.P) rgAkAnim(RG);
+  if(RG&&RG.st==='end') rgReward(RG);
+  if(el('rmOvGame')&&el('rmOvGame').classList.contains('on')) rgPaint();
+}
+function rgChip(){ const b=el('rmGameB'); if(!b) return; const v=RG;
+  if(!v||(v.st==='end'&&serverNow()-(v.tt||0)>60000)||rgStale(v)&&v.st!=='end'){ b.style.display='none'; return; } b.style.display='';
+  b.textContent=`${RG_NM[v.g]} ${v.st==='wait'?`대기실 ${v.o.length}/${RG_MAXP[v.g]}`:v.st==='run'?(rgMe()>=0?'하는 중':'👀 관전'):'결과 보기'}`; }
+/* 놀이 가구를 누르면 — 대기실을 열거나, 하고 있는 판을 봐요 */
+async function rgOpen(g){
+  if(!ROOM) return; const own=ROOM.own;
+  if(RG&&!rgStale(RG)&&RG.st!=='end'){ if(RG.g!==g) toast(`지금 ${RG_NM[RG.g]} 판이 있어요 — 끝나면 할 수 있어요`); return rgModal(); }
+  const id=Date.now().toString(36)+ME.sid, me={[ME.sid]:ME.nk||''}, ch={[ME.sid]:cleanCh?cleanCh(ME.ch):ME.ch};
+  const r=await dbTx('roomGame/'+own,cur=>{ if(cur&&!rgStale(cur)&&cur.st!=='end') return; return {g,id,st:'wait',host:ME.sid,o:[ME.sid],nk:me,ch,tm:0,n:0,t:0,at:serverNow(),tt:serverNow()}; });
+  if(r&&r.val) rgOn(r.val); rgModal();
+}
+async function rgJoin(){ const own=ROOM.own;
+  const r=await dbTx('roomGame/'+own,cur=>{ if(!cur) return cur; if(cur.st!=='wait'||(cur.o||[]).includes(ME.sid)||(cur.o||[]).length>=RG_MAXP[cur.g]) return;
+    cur.o=(cur.o||[]).concat(ME.sid); cur.nk=Object.assign({},cur.nk,{[ME.sid]:ME.nk||''}); cur.ch=Object.assign({},cur.ch,{[ME.sid]:cleanCh?cleanCh(ME.ch):ME.ch}); cur.tt=serverNow(); return cur; });
+  if(!(r&&r.ok)) toast('참가하지 못했어요 — 자리가 찼거나 이미 시작했어요'); }
+async function rgQuit(){ if(!ROOM||!RG) return; const own=ROOM.own;
+  await dbTx('roomGame/'+own,cur=>{ if(!cur) return cur; const i=(cur.o||[]).indexOf(ME.sid); if(i<0) return;
+    if(cur.st==='wait'){ cur.o.splice(i,1); if(!cur.o.length) return null; if(cur.host===ME.sid) cur.host=cur.o[0]; delete (cur.nk||{})[ME.sid]; return cur; }
+    if(cur.st==='run'){ if(cur.g==='omok'){ cur.st='end'; cur.win=cur.o[1-i]; cur.why='quit'; cur.tt=serverNow(); return cur; }
+      cur.S=(cur.S||[]).map(q=>q.o===i?Object.assign({},q,{a:0}):q); cur.P=null; cur.mv=null; rgAkEnd(cur); if(cur.st==='run'&&cur.t===i){ cur.t=rgAkNext(cur,i); cur.tt=serverNow(); } cur.n=(cur.n||0)+1; return cur; }
+    return; }); }
+async function rgStart(){ const own=ROOM.own;
+  await dbTx('roomGame/'+own,cur=>{ if(!cur||cur.st!=='wait'||cur.host!==ME.sid) return; const n=(cur.o||[]).length;
+    if(n<2||(cur.g==='omok'&&n!==2)) return; if(cur.tm&&n!==4) cur.tm=0;
+    Object.assign(cur,{st:'run',n:1,t:0,tt:serverNow(),win:null,line:null,last:-1,mv:null,P:null});
+    if(cur.g==='omok') cur.b='0'.repeat(OM_N*OM_N); else cur.S=rgAkSetup(n); return cur; }); }
+/* ⚫ 오목 */
+function rgOmLine(b,i){ const x=i%OM_N, y=Math.floor(i/OM_N), c=b[i];
+  for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){ const L=[i];
+    for(const s of [1,-1]){ let k=1; while(true){ const X=x+dx*k*s, Y=y+dy*k*s; if(X<0||Y<0||X>=OM_N||Y>=OM_N||b[Y*OM_N+X]!==c) break; L.push(Y*OM_N+X); k++; } }
+    if(L.length>=5) return L; } return null; }
+async function rgOmPut(i){ const own=ROOM.own, n0=RG.n;
+  const r=await dbTx('roomGame/'+own,cur=>{ if(!cur||cur.st!=='run'||cur.g!=='omok'||cur.n!==n0||cur.o[cur.t]!==ME.sid||cur.b[i]!=='0') return;
+    const b=cur.b.slice(0,i)+String(cur.t+1)+cur.b.slice(i+1), L=rgOmLine(b,i);
+    Object.assign(cur,{b,last:i,n:cur.n+1,tt:serverNow()});
+    if(L){ cur.st='end'; cur.win=ME.sid; cur.line=L; } else if(!b.includes('0')){ cur.st='end'; cur.win='draw'; } else cur.t=1-cur.t; return cur; });
+  RG_UI.pv=-1; if(!(r&&r.ok)) toast('지금은 둘 수 없어요'); }
+/* 🥌 알까기 — 고정 걸음으로 굴리는 같은 계산이라 모든 화면이 똑같이 움직여요 */
+function rgAkSetup(n){ const S=[]; for(let i=0;i<n;i++){ const a=Math.PI/2+i*2*Math.PI/n, cx=50+Math.cos(a)*33, cy=50+Math.sin(a)*33, px=-Math.sin(a), py=Math.cos(a);
+    [-15,0,15].forEach(d=>S.push({x:+(cx+px*d).toFixed(2),y:+(cy+py*d).toFixed(2),o:i,a:1})); } return S; }
+function rgAkSim(S0,s,vx,vy){ const S=S0.map(q=>({x:q.x,y:q.y,o:q.o,a:q.a,vx:0,vy:0})); if(S[s]){ S[s].vx=vx; S[s].vy=vy; }
+  return {S, step(){ let mov=false;
+    for(const q of S){ if(!q.a||(!q.vx&&!q.vy)) continue; q.x+=q.vx; q.y+=q.vy; q.vx*=AK_F; q.vy*=AK_F; if(Math.hypot(q.vx,q.vy)<.025){ q.vx=0; q.vy=0; } else mov=true;
+      if(q.x<0||q.y<0||q.x>AK_W||q.y>AK_W){ q.a=0; q.vx=0; q.vy=0; } }
+    for(let i=0;i<S.length;i++) for(let j=i+1;j<S.length;j++){ const A=S[i], B=S[j]; if(!A.a||!B.a) continue;
+      const dx=B.x-A.x, dy=B.y-A.y, d=Math.hypot(dx,dy); if(d>=2*AK_R||d===0) continue; const nx=dx/d, ny=dy/d, vn=(A.vx-B.vx)*nx+(A.vy-B.vy)*ny;
+      if(vn>0){ const k=vn*.94; A.vx-=k*nx; A.vy-=k*ny; B.vx+=k*nx; B.vy+=k*ny; mov=true; }
+      const ov=(2*AK_R-d)/2; A.x-=nx*ov; A.y-=ny*ov; B.x+=nx*ov; B.y+=ny*ov; }
+    return mov; },
+    run(){ for(let k=0;k<1500&&this.step();k++); return this.S.map(q=>({x:+q.x.toFixed(2),y:+q.y.toFixed(2),o:q.o,a:q.a})); } }; }
+const rgAkAlive=(v,i)=>(v.S||[]).some(q=>q.a&&q.o===i);
+function rgAkNext(v,i){ const n=v.o.length; for(let k=1;k<=n;k++){ const j=(i+k)%n; if(rgAkAlive(v,j)) return j; } return i; }
+function rgAkEnd(v){ const n=v.o.length, alive=[...Array(n).keys()].filter(i=>rgAkAlive(v,i));
+  const sides=v.tm?[...new Set(alive.map(i=>i%2))]:alive;
+  if(sides.length<=1){ v.st='end'; v.tt=serverNow(); v.win=!sides.length?'draw':v.tm?'T'+sides[0]:v.o[sides[0]]; } }
+async function rgAkShot(s,vx,vy){ const own=ROOM.own, n0=RG.n, me=rgMe();
+  const sp=Math.hypot(vx,vy); if(sp>AK_VMAX){ vx*=AK_VMAX/sp; vy*=AK_VMAX/sp; } vx=+vx.toFixed(3); vy=+vy.toFixed(3);
+  const r=await dbTx('roomGame/'+own,cur=>{ if(!cur||cur.st!=='run'||cur.g!=='alk'||cur.n!==n0||cur.t!==me||!cur.S[s]||!cur.S[s].a||cur.S[s].o!==me) return;
+    const P=cur.S, S=rgAkSim(P,s,vx,vy).run(); Object.assign(cur,{P,S,mv:{s,vx,vy,by:ME.sid},n:cur.n+1,tt:serverNow()}); rgAkEnd(cur);
+    if(cur.st==='run') cur.t=rgAkNext(cur,me); return cur; });
+  if(!(r&&r.ok)) toast('지금은 쏠 수 없어요'); }
+function rgAkAnim(v){ const sim=rgAkSim(v.P,v.mv.s,v.mv.vx,v.mv.vy); cancelAnimationFrame(RG_UI.anim&&RG_UI.anim.raf);
+  const A=RG_UI.anim={sim,n:v.n,raf:0}; const tick=()=>{ if(RG_UI.anim!==A) return; let m=false; for(let k=0;k<2;k++) m=sim.step()||m; rgAkDraw(sim.S);
+    if(m) A.raf=requestAnimationFrame(tick); else { RG_UI.anim=null; rgPaint(); } }; A.raf=requestAnimationFrame(tick); }
+/* 차례 시간이 지나면 넘겨요 (참가자 아무나) · 상 주기 */
+setInterval(()=>{ const v=RG; if(!v||!ROOM||v.st!=='run'||rgMe()<0) return; if(el('rmOvGame')&&el('rmOvGame').classList.contains('on')) rgTimer();
+  if(serverNow()-(v.tt||0)<RG_T[v.g]+600) return; const own=ROOM.own, n0=v.n;
+  dbTx('roomGame/'+own,cur=>{ if(!cur||cur.st!=='run'||cur.n!==n0||serverNow()-(cur.tt||0)<RG_T[cur.g]) return;
+    cur.t=cur.g==='omok'?1-cur.t:rgAkNext(cur,cur.t); cur.n++; cur.tt=serverNow(); cur.mv=null; cur.P=null; cur.skip=1; return cur; }); },1000);
+function rgWinners(v){ if(!v||!v.win||v.win==='draw') return []; if(v.win[0]==='T'){ const t=+v.win[1]; return v.o.filter((s,i)=>i%2===t); } return [v.win]; }
+async function rgReward(v){ const r=rmMine(), gw=r.gw&&r.gw.d===todayKey()?r.gw:(r.gw={d:todayKey(),n:0,ids:[]}); gw.ids=arr(gw.ids);
+  if(!v.o.includes(ME.sid)||gw.ids.includes(v.id)) return; gw.ids=gw.ids.concat(v.id).slice(-20);
+  const won=rgWinners(v).includes(ME.sid), G=r.gr||(r.gr={}), g=G[v.g]||(G[v.g]={w:0,l:0,d:0}); if(v.win==='draw') g.d++; else if(won) g.w++; else g.l++;
+  if(won){ if(gw.n<RG_WIN_MAX){ gw.n++; ME.coin+=RG_WIN_COIN; toast(`🏆 ${RG_NM[v.g]} 승리! +${RG_WIN_COIN}코인 (오늘 ${gw.n}/${RG_WIN_MAX})`); } else toast(`🏆 ${RG_NM[v.g]} 승리! 오늘 보상은 다 받았어요 — 친선전 기록만 남아요`);
+    rmSay(`🏆 ${RG_NM[v.g]}에서 이겼어요!`,true); }
+  saveMe(); }
+async function rgCheer(e){ if(!ROOM) return; dbSet('roomCheer/'+ROOM.own,{e,f:ME.sid,at:serverNow()}); }
+function rgCheerOn(v){ if(!v||serverNow()-(v.at||0)>4000) return; const o=el('rmOvGame'); if(!o||!o.classList.contains('on')) return;
+  const f=document.createElement('div'); f.className='rgfly'; f.textContent=v.e; f.style.left=(15+Math.random()*70)+'%'; o.querySelector('.modal').appendChild(f); setTimeout(()=>f.remove(),1600); }
+/* 창 */
+function rgModal(){ if(!RG) return; rmOv('rmOvGame',RG_NM[RG.g]); rgPaint(); }
+const rgNm=(v,s)=>s===ME.sid?'나':esc((v.nk||{})[s]||s);
+function rgTimer(){ const t=el('rgTime'); if(!t||!RG) return; const left=Math.max(0,Math.ceil((RG_T[RG.g]-(serverNow()-(RG.tt||0)))/1000)); t.textContent=left+'초'; t.classList.toggle('hurry',left<=5); }
+function rgPaint(){
+  const o=el('rmOvGame'); if(!o) return; const v=RG, B=o.querySelector('.rmovb'); o.querySelector('h3').textContent=v?RG_NM[v.g]:'🎮 놀이';
+  if(!v||rgStale(v)&&v.st!=='end'){ B.innerHTML='<div class="cempty">지금 하는 판이 없어요 — 방의 놀이 가구를 눌러 새 판을 열어요</div>'; return; }
+  const me=rgMe(), mine=me>=0, full=v.o.length>=RG_MAXP[v.g];
+  const pl=v.o.map((s,i)=>`<span class="rgp${v.st==='run'&&v.t===i?' turn':''}${v.g==='alk'&&v.st!=='wait'&&!rgAkAlive(v,i)?' out':''}" style="--pc:${v.g==='omok'?(i?'#fff':'#1f2433'):AK_COL[v.tm?i%2:i]}"><i>${avatarSVG((v.ch||{})[s]||{},{tight:true})}</i>${rgNm(v,s)}${v.tm?` <small>${i%2?'빨강':'파랑'} 팀</small>`:''}${s===v.host&&v.st==='wait'?' 👑':''}</span>`).join('');
+  let main='', foot='';
+  if(v.st==='wait'){
+    main=`<div class="rgwait"><p>${v.g==='omok'?'두 명이 모이면 시작해요 · 다섯 개를 먼저 잇는 사람이 이겨요':'2~4명 · 내 알을 뒤로 당겼다 놓아 친구 알을 밖으로 밀어내요 · 끝까지 남으면 우승'}</p>
+      ${v.g==='alk'&&v.o.length===4?`<label class="rgtm"><input type="checkbox" id="rgTm" ${v.tm?'checked':''} ${v.host===ME.sid?'':'disabled'}> 2:2 팀전</label>`:''}</div>`;
+    foot=!mine?(full?'<button class="btn" disabled>자리가 찼어요</button>':'<button class="btn primary" data-join>🙋 참가하기</button>')
+      :`<button class="btn" data-quit>나가기</button>${v.host===ME.sid?`<button class="btn primary" data-start ${(v.g==='omok'?v.o.length===2:v.o.length>=2)?'':'disabled'}>▶ 시작하기</button>`:'<button class="btn" disabled>방장이 시작하기를 기다려요</button>'}`; }
+  else {
+    const turnS=v.o[v.t], my=v.st==='run'&&turnS===ME.sid;
+    const head=v.st==='end'?`<div class="rgres">${v.win==='draw'?'🤝 비겼어요':rgWinners(v).includes(ME.sid)?'🏆 이겼어요!':mine?'다음엔 이길 수 있어요!':'🏆 '+rgWinners(v).map(s=>rgNm(v,s)).join(' · ')+' 승리!'}${v.why==='quit'?' <small>(상대가 나갔어요)</small>':''}</div>`
+      :`<div class="rgturn">${my?'👉 내 차례예요':`${rgNm(v,turnS)}의 차례`} · <b id="rgTime"></b>${v.skip?' <small>(시간이 지나 차례가 넘어갔어요)</small>':''}</div>`;
+    if(v.g==='omok'){ const b=v.b||'', L=new Set(v.line||[]);
+      main=head+`<div class="rgom">${[...b].map((c,i)=>`<button data-i="${i}" class="${c==='1'?'s1':c==='2'?'s2':''}${i===v.last?' last':''}${L.has(i)?' win':''}${RG_UI.pv===i&&c==='0'?' pv s'+(me+1):''}"></button>`).join('')}</div>
+        ${my?'<p class="rghint">한 번 누르면 미리 보기 · 같은 곳을 한 번 더 누르면 둬요</p>':''}`; }
+    else { main=head+`<div class="rgak" id="rgAk"><svg class="rgaim" id="rgAim" viewBox="0 0 100 100"></svg></div>${my?'<p class="rghint">내 알을 누른 채 뒤로 당겼다가 놓아요 · 많이 당길수록 세게 나가요</p>':''}`; }
+    foot=v.st==='end'?`<button class="btn" data-x>닫기</button><button class="btn primary" data-again>🔁 새 판 열기</button>`
+      :mine?`<button class="btn" data-quit>그만하기</button>`:`<span class="rgch">${['👏','😮','🔥','💪'].map(e=>`<button data-ch="${e}">${e}</button>`).join('')}</span>`; }
+  B.innerHTML=`<div class="rgps">${pl}</div>${main}<div class="rgfoot">${foot}</div>`;
+  o.querySelector('.modal>.row').style.display='none';
+  const on=(s,f)=>B.querySelectorAll(s).forEach(x=>x.onclick=()=>f(x));
+  on('[data-join]',()=>rgJoin()); on('[data-quit]',async()=>{ if(v.st==='run'&&!(await uiAsk({t:'그만할까요?',h:v.g==='omok'?'지금 나가면 상대가 이겨요':'내 알은 모두 빠져요',yes:'그만하기'}))) return; rgQuit(); o.classList.remove('on'); });
+  on('[data-start]',()=>rgStart()); on('[data-x]',()=>o.classList.remove('on')); on('[data-again]',()=>rgOpen(v.g)); on('[data-ch]',x=>rgCheer(x.dataset.ch));
+  if(el('rgTm')) el('rgTm').onchange=e=>dbTx('roomGame/'+ROOM.own,cur=>{ if(!cur||cur.st!=='wait'||cur.host!==ME.sid) return; cur.tm=e.target.checked&&cur.o.length===4?1:0; return cur; });
+  if(v.g==='omok'&&v.st==='run') on('.rgom [data-i]',x=>{ if(v.o[v.t]!==ME.sid) return; const i=+x.dataset.i; if(v.b[i]!=='0') return; if(RG_UI.pv===i) rgOmPut(i); else { RG_UI.pv=i; rgPaint(); } });
+  if(v.g==='alk'&&v.st!=='wait'){ if(!RG_UI.anim) rgAkDraw(v.S||[]); rgAkBind(); }
+  rgTimer();
+}
+function rgAkDraw(S){ const bd=el('rgAk'); if(!bd||!RG) return; const v=RG;
+  S.forEach((q,i)=>{ let e=bd.querySelector(`[data-s="${i}"]`); if(!e){ e=document.createElement('div'); e.className='rgst'; e.dataset.s=i; const sid=v.o[q.o];
+      e.innerHTML=avatarSVG((v.ch||{})[sid]||{},{tight:true}); e.style.setProperty('--pc',AK_COL[v.tm?q.o%2:q.o]); bd.appendChild(e); }
+    e.style.left=(q.x/AK_W*100)+'%'; e.style.top=(q.y/AK_W*100)+'%'; e.classList.toggle('dead',!q.a); e.classList.toggle('mine',v.st==='run'&&q.o===rgMe()&&v.t===rgMe()&&!!q.a); }); }
+function rgAkBind(){ const bd=el('rgAk'); if(!bd) return; const v=RG, svg=el('rgAim');
+  bd.onpointerdown=e=>{ const t=e.target.closest('.rgst.mine'); if(!t||RG_UI.anim) return; e.preventDefault(); const s=+t.dataset.s, q=v.S[s], r=bd.getBoundingClientRect(), k=AK_W/r.width;
+    bd.setPointerCapture(e.pointerId); RG_UI.aim={s};
+    const pt=ev=>({x:(ev.clientX-r.left)*k, y:(ev.clientY-r.top)*k});
+    const mv=ev=>{ const p=pt(ev), dx=q.x-p.x, dy=q.y-p.y, L=Math.min(30,Math.hypot(dx,dy)), a=Math.atan2(dy,dx), pw=L/30;
+      RG_UI.aim={s,vx:Math.cos(a)*pw*AK_VMAX,vy:Math.sin(a)*pw*AK_VMAX,pw};
+      svg.innerHTML=pw<.08?'':`<line x1="${q.x}" y1="${q.y}" x2="${q.x+Math.cos(a)*pw*45}" y2="${q.y+Math.sin(a)*pw*45}" stroke="#fff" stroke-width="1.4" stroke-dasharray="2.5 2"/><line x1="${q.x}" y1="${q.y}" x2="${q.x-Math.cos(a)*L}" y2="${q.y-Math.sin(a)*L}" stroke="#ffd23f" stroke-width="1"/><rect x="4" y="94" width="${pw*40}" height="3" rx="1.5" fill="${pw>.8?'#e5484d':'#ffd23f'}"/><rect x="4" y="94" width="40" height="3" rx="1.5" fill="none" stroke="#fff" stroke-width=".5"/>`; };
+    const up=()=>{ bd.onpointermove=null; bd.onpointerup=bd.onpointercancel=null; svg.innerHTML=''; const A=RG_UI.aim; RG_UI.aim=null; if(A&&A.pw>=.08) rgAkShot(A.s,A.vx,A.vy); };
+    bd.onpointermove=mv; bd.onpointerup=bd.onpointercancel=up; }; }
 /* 대결을 마치고 마이룸으로 */
 async function rmBackHome(){ const h=BT.home; BT.home=null; if(BT.code){ try{ await btLeave(); }catch(e){} } if(h) openRoom(h); else openSchool(); }
 
