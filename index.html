@@ -1882,6 +1882,19 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rmtcoin{float:right;display:inline-flex;align-items:center;gap:4px;font-weight:900;color:var(--ink);background:#fff6d1;border-radius:99px;padding:1px 8px}
 .rmduel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rmduel span{background:#f1f3f8;border-radius:99px;padding:6px 11px;font-size:13px;font-weight:800}.rmduel span.ok{background:#e6f6ee;color:#12804a}
 .rmdrow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.askm{max-width:340px;width:calc(100vw - 32px)}.askb{margin:0 0 12px;font-size:14.5px;line-height:1.55}.askin{width:100%;margin:0 0 12px;box-sizing:border-box}
+.askc{display:inline-flex;align-items:center;gap:4px;font-weight:900}.askc i,.rmcoinc i{width:11px;height:11px;border-radius:50%;background:#f5b300;display:inline-block}
+.rmcoinc{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:900;background:#fff6d1;border-radius:99px;padding:2px 9px;vertical-align:3px;margin-left:4px}
+.rmfr .lvnew{margin-left:3px}
+.rmselbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#1f2433;color:#fff;border-radius:12px;padding:7px 9px;margin-bottom:8px;min-height:24px}
+.rmselbar.idle{background:#f1f3f8;color:#5b6275;font-size:12.5px;font-weight:700}
+.rmselbar b{font-size:13px;margin-right:2px}.rmselbar .trt{font-style:normal;font-size:10.5px;background:#7a4cf0;border-radius:99px;padding:1px 6px;margin-left:3px}
+.rmsbtn{display:flex;gap:5px;margin-left:auto;flex-wrap:wrap}.rmsbtn button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:8px;padding:6px 9px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}.rmsbtn button.buy{background:#ffd23f;color:#3a2a00}
+.rmtfoot{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.rmtfoot .rmthint{flex:1;min-width:180px;margin:0}.rmtfoot .rmtcoin{float:none}
+.rmgbi .rpb{padding:3px 7px}.rmgbi .rpd{color:#e5484d}.dmlog.rp{background:#fff0f2;border-color:#ffc9d1}.rpn{font-style:normal;font-weight:900;color:#e5484d}
+.pzlock{text-align:center;display:flex;flex-direction:column;gap:9px;align-items:center;padding:6px 0}.pzlk{font-size:40px}.pzlock small{color:var(--dim);font-size:12.5px;line-height:1.5}
+.pzbar{width:100%;max-width:240px;height:10px;border-radius:99px;background:#eef0f5;overflow:hidden}.pzbar i{display:block;height:100%;background:#12a05c;border-radius:99px}
+.btn.rmpzb small{font-size:11px;color:#8a6d00}
 .btn.rmpzb{background:#f1fbf5;border-color:#bfe8cf;color:#12804a}.pzdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5484d;margin-left:3px;vertical-align:2px}
 .pzhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.pzhead .ok{color:#12a05c;font-weight:800;font-size:13px}.pzhead .cn{font-size:12.5px;font-weight:800;color:#8a6d00;background:#fff6d1;border-radius:99px;padding:2px 8px}
 .pzrule{font-size:12.5px;color:var(--dim);margin:6px 0 10px;line-height:1.5;word-break:keep-all}
@@ -3012,7 +3025,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.07 00:15';
+const APP_VER='12.07 01:00';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -16214,7 +16227,7 @@ const close_=id=>el(id).classList.remove('on');
 /* 시험용 계정(000… · 선생님 제외)으로 전자칠판·컴퓨터에서 보여 줄 때 — 왼쪽 아래에 접속 QR을 늘 띄워
    학생들이 찍고 들어와 자기 휴대폰으로 계속 연습하게 해요. 누르면 크게, × 로 작게 접어요(좁은 화면에서는 숨김) */
 function paintTestQr(id){
-  let b=el('testQr'); const want=ME&&!isTeacher&&typeof isTestSid==='function'&&isTestSid(ME.sid)&&(id||'')!=='s-gate'&&(id||'')!=='s-bhost';
+  let b=el('testQr'); const want=ME&&!isTeacher&&typeof isTestSid==='function'&&isTestSid(ME.sid)&&(id||'')!=='s-gate'&&(id||'')!=='s-bhost'&&(id||'')!=='s-room';
   if(!want){ if(b) b.remove(); return; }
   if(b){ placeTestQr(); return; }
   const svg=(document.querySelector('#ovQr .qrbig svg')||{}).outerHTML||'';
@@ -16382,8 +16395,9 @@ function mergeFrom(u){
   ME.ownS=uniq(ownShapes(),u.ownS).filter(k=>CH_SHAPES.some(x=>x.k===k));
   ME.ownC=uniq(ownColors(),u.ownC).filter(k=>CH_COLORS.some(x=>x.k===k));
   if(u.rm&&typeof u.rm==='object'){ const a=ME.rm||(ME.rm={}), b=u.rm; a.lv=Math.max(a.lv||0,b.lv||0); if(b.st) a.st=1; if(b.pz&&(!a.pz||(b.pz.d||0)>(a.pz.d||0))) a.pz=b.pz;
+    if(b.rf) a.rf=Object.assign({},b.rf,a.rf||{});
     a.inv=Object.assign({},b.inv||{},a.inv||{}); Object.keys(b.inv||{}).forEach(k=>{ a.inv[k]=Math.max(+a.inv[k]||0,+b.inv[k]||0); });
-    a.fl=uniq(arr(a.fl),arr(b.fl)); a.wl=uniq(arr(a.wl),arr(b.wl)); }
+    a.fl=uniq(arr(a.fl),arr(b.fl)); a.wl=uniq(arr(a.wl),arr(b.wl)); Object.keys(a.rf||{}).forEach(k=>{ if(!RM_IT(k)) delete a.inv[k]; }); }
   if(u.grd&&typeof u.grd==='object'){ const G0=ME.grd||(ME.grd={}); Object.keys(u.grd).forEach(k=>{ const v=+u.grd[k]||0; if(v&&(!G0[k]||v<G0[k])) G0[k]=v; }); }
   ME.boxN=Math.max(ME.boxN||0,u.boxN||0); ME.bw=Math.max(ME.bw||0,u.bw||0); ME.bp=Math.max(ME.bp||0,u.bp||0);
   if(u.cu){ const cu=ME.cu||(ME.cu={}); Object.keys(u.cu).forEach(k=>{ cu[k]=Math.max(cu[k]||0,+u.cu[k]||0); }); }
@@ -16900,6 +16914,7 @@ function paintPlayAv(){
 function paintMe(){
   /* 12.05 칸마다 따로 그려요 — 같은 HTML을 복사하면 그라데이션 색 id가 겹쳐, 숨은 화면의 것을 가리키다 색이 다르게 나와요(휴대폰) */
   ['meBar','meBar2','meBar3','meBar4','meBar5','meBar6','meBar7'].forEach(id=>{ const n=el(id); if(n) n.innerHTML=meBarHTML(); });
+  { const c=document.querySelector('#rmHead .rmcoinc'); if(c&&ME) c.innerHTML='<i></i>'+ME.coin; }
   if(!ME) return;
   el('hMe').innerHTML=`<span class="hmav" style="width:28px;height:28px;display:block">${avatarSVG(ME.ch,{tight:true,mood:curMood()})}</span>
     <b style="font-size:13px;font-variant-numeric:tabular-nums">${esc(whoPlain(ME.sid))}</b>`;
@@ -17478,19 +17493,29 @@ function paintTLive(){
     ${T_RO?'':`    <div class="btlab" style="margin-top:16px">👥 학생끼리 대화 <button class="btn sm" id="tDmTog">${TDM.off?'꺼져 있어요 · 켜기':'켜져 있어요 · 끄기'}</button></div>
     <div class="btkhelp">학생들은 '👥 친구'에서 접속한 친구에게 말을 걸고 대전을 신청할 수 있어요. 험한 말은 ○○ 로 가려지고, 아래에서 최근 대화를 볼 수 있어요.</div>
     <div id="tDmLog" class="dmlogs"></div>
-    <div class="btlab" style="margin-top:16px">🏠 마이룸 <button class="btn sm" id="tRmLogB">💬 말풍선 기록 보기</button></div>
+    <div class="btlab" style="margin-top:16px">🏠 마이룸 <button class="btn sm" id="tRmLogB">💬 말풍선 기록 보기</button> <button class="btn sm" id="tRmGbB">📒 방명록 모아보기</button></div>
     <div class="btkhelp">마이룸 열기·닫기는 '모드 열기' 탭에 있어요. 말풍선은 '학생끼리 대화'를 끄면 함께 꺼져요.</div>
     <div id="tRmLog" class="dmlogs"></div>
 `}
     ${FB_READY?'':'<div class="btkhelp">Firebase 가 연결되지 않아 이 기기 안에서만 보여요.</div>'}</div>`;
   if(!T_RO){ tDmWatch(); paintTDmLog(); }
   if(el('tDmTog')) el('tDmTog').onclick=async()=>{ await dbSet('config/dmOff',TDM.off?null:true); toast(TDM.off?'학생끼리 대화를 켰어요':'학생끼리 대화를 껐어요'); };
+  if(el('tRmGbB')) el('tRmGbB').onclick=()=>tRmGb();
   if(el('tRmLogB')) el('tRmLogB').onclick=async()=>{ const v=await dbGet('roomChat',{})||{}, L=[];
     Object.entries(v).forEach(([own,o])=>Object.values(o||{}).forEach(m=>m&&L.push(Object.assign({own},m))));
     L.sort((a,b)=>(b.at||0)-(a.at||0));
     el('tRmLog').innerHTML=L.slice(0,80).map(m=>`<div class="dmlog"><b>${esc(m.f)}</b> <small>(${esc(m.own)} 방)</small> ${esc(m.x)} <small>${new Date(m.at||0).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')||'<div class="cempty">아직 말풍선 기록이 없어요</div>'; };
   box.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>tOpenChat(b.dataset.chat));
   box.querySelectorAll('[data-mir]').forEach(b=>b.onclick=()=>tOpenMirror(b.dataset.mir));
+}
+/* 12.06 선생님 — 모든 방의 방명록 (신고된 것 먼저) · 바로 지우기 */
+async function tRmGb(){
+  const v=await dbGet('roomGb',{})||{}, L=[];
+  Object.entries(v).forEach(([own,o])=>Object.entries(o||{}).forEach(([id,m])=>m&&L.push(Object.assign({own,id,rpn:Object.keys(m.rp||{}).length},m))));
+  L.sort((a,b)=>(b.rpn>0)-(a.rpn>0)||(b.at||0)-(a.at||0));
+  const box=el('tRmLog'); if(!box) return;
+  box.innerHTML=`<div class="btkhelp">방명록 ${L.length}개 · 🚩 신고 ${L.filter(m=>m.rpn).length}개</div>`+(L.slice(0,150).map(m=>`<div class="dmlog${m.rpn?' rp':''}">${m.rpn?`<em class="rpn">🚩 ${m.rpn}</em> `:''}<b>${esc(m.f)}</b> → <small>${esc(m.own)} 방</small> ${esc(m.x)} <small>${new Date(m.at||0).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small> <button class="btn sm" data-gbdel="${esc(m.own)}/${esc(m.id)}">지우기</button></div>`).join('')||'<div class="cempty">방명록이 없어요</div>');
+  box.querySelectorAll('[data-gbdel]').forEach(b=>b.onclick=async()=>{ await dbSet('roomGb/'+b.dataset.gbdel,null); toast('지웠어요'); tRmGb(); });
 }
 async function tOpenChat(sid){
   const o=chatBox('ovTChat'); o.querySelector('.ctit').textContent=`💬 ${sid} 학생과 대화`;
@@ -17573,13 +17598,13 @@ function dmInbox(v){
       if(now-m.at<3*60e3) dmAutoJoin(from,m.code); return; }
     if(now-m.at>DM_STALE){ dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null); return; }   /* 오래된 알림은 조용히 정리 */
     if(!pop||m.at>pop.at) pop={from,at:m.at,k:m.k,x:m.x}; });
-  if(pop&&DM.cur!==pop.from&&inPlay()){   /* 문제 푸는 중 — 작은 알림만, 읽음 처리는 하지 않아요 (친구 버튼 숫자로 남아요) */
+  if(pop&&DM.cur!==pop.from&&(inPlay()||(typeof ROOM!=='undefined'&&ROOM))){   /* 문제 푸는 중 — 작은 알림만, 읽음 처리는 하지 않아요 (친구 버튼 숫자로 남아요) */
     DM.peek=DM.peek||{};
     if(DM.peek[pop.from]!==pop.at){ DM.peek[pop.from]=pop.at; const f=pop.from; chatPeek(`💬 ${f}`,pop.x||'새 메시지',()=>dmOpen(f)); }
     pop=null; }
   if(pop){ dmMarkSeen(pop.from,pop.at); dbSet(`dmi/${ME.sid}/${pop.from}`,null);   /* 띄우자마자 읽음 처리 + 서버 알림 지우기 */
     if(DM.cur!==pop.from){ dmOpen(pop.from); if(typeof SND!=='undefined') SND.coin(); } }
-  if(!DM.off) paintFriendBtn(Object.entries(v).filter(([f,m])=>m&&m.at>(DM.seen[f]||0)&&now-m.at<=DM_STALE).length);   /* 숫자는 읽음 처리 뒤에 세요 */
+  if(!DM.off){ DM.lastN=Object.entries(v).filter(([f,m])=>m&&m.at>(DM.seen[f]||0)&&now-m.at<=DM_STALE).length; paintFriendBtn(DM.lastN); }   /* 숫자는 읽음 처리 뒤에 세요 */
 }
 function dmMarkSeen(sid,at){ DM.seen[sid]=Math.max(DM.seen[sid]||0,at||serverNow()); try{ LS.set('calcMaster_dmSeen_'+ME.sid,DM.seen); }catch(e){} }
 function paintFriendBtn(n){ document.querySelectorAll('.frbtn').forEach(b=>{ b.style.display=DM.off?'none':''; b.innerHTML='👥<span class="lx2"> 친구</span>'+(n?` <em class="lvnew">${n}</em>`:''); }); }
@@ -21073,7 +21098,30 @@ const RM_ITEMS=[
   {k:'claw',n:'인형 뽑기 기계',cat:'act',p:4500,act:'claw',w:1,h:1,solid:1,d:c=>RBOX(4,0,32,38,c,6)+RB(7,3,26,20,'#dff4ff',2)+`<path d="M20 3 V9 M16 13 L20 9 L24 13" stroke="#555" stroke-width="1.6" fill="none"/><circle cx="12" cy="20" r="3" fill="#ff9f43"/><circle cx="19" cy="21" r="3" fill="#ff5d8f"/><circle cx="27" cy="20" r="3" fill="#5cc99a"/>`+RB(10,26,8,4,'#2b2d38',1.5)+`<circle cx="27" cy="28" r="2.6" fill="#e5484d"/>`},
   {k:'rocket',n:'로켓 침대',cat:'act',p:15000,act:'lie',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.15)"/><path d="M8 68 Q4 40 40 8 Q76 40 72 68 Z" fill="#eef2f7"/><path d="M40 8 Q56 22 62 36 H18 Q24 22 40 8 Z" fill="${c}"/><circle cx="40" cy="44" r="8" fill="#7fd3ff" stroke="#9aa4b2" stroke-width="2.4"/>`+RB(18,54,44,12,RM_SHADE(c,.4),5)+`<path d="M8 68 L0 76 L14 70 Z M72 68 L80 76 L66 70 Z" fill="${c}"/><path d="M30 72 Q40 80 50 72" fill="#ff9f43"/>`},
 ];
+/* 12.06 탭 재편 — 가구 · 소품(러그 모두) · 벽 장식 · 🧮 교구(만지고 생각하는 것) · 🎮 놀이(진짜 놀이만) */
+(()=>{ const mv={rugPi:'deco',rugTri:'deco',rocket:'fur',pc:'fur',trophy:'fur',calendar:'math',dart:'math',clock:'math',pascal:'math',board:'math',shelf:'math'};
+  RM_ITEMS.forEach(I=>{ if(mv[I.k]) I.cat=mv[I.k]; });
+  for(const k of ['arcade','portal','gb']){ const i=RM_ITEMS.findIndex(I=>I.k===k); if(i>=0) RM_ITEMS.splice(i,1); } })();
 const RM_IT=k=>RM_ITEMS.find(x=>x.k===k);
+/* 목록에서 빠진 물건은 산 값을 돌려줘요 (한 번만 · ME.rm.rf 에 표시) */
+const RM_GONE={arcade:[1500,'게임기'],portal:[2800,'보스 포털'],gb:[200,'방명록 받침대']};
+function rmRefund(){ const r=rmMine(); r.rf=r.rf||{}; let c=0; const nm=[];
+  Object.keys(r.inv).forEach(k=>{ if(RM_IT(k)) return; const n=+r.inv[k]||0, g=RM_GONE[k];
+    if(!r.rf[k]&&n>0&&g){ c+=g[0]*n; nm.push(g[1]); } r.rf[k]=1; delete r.inv[k]; });
+  if(c){ ME.coin+=c; setTimeout(()=>toast(`🔁 ${nm.join(', ')}이(가) 목록에서 빠져서 ${c}코인을 돌려드렸어요`),900); }
+  return c>0; }
+/* 12.06 게임 안 확인 창 — 브라우저 기본 창(confirm·prompt) 대신 */
+function uiAsk(o){ return new Promise(res=>{ let d=el('ovAsk'); if(!d){ d=document.createElement('div'); d.className='overlay'; d.id='ovAsk'; d.style.zIndex=10050; document.body.appendChild(d); }
+  const inp=o.inp!=null;
+  d.innerHTML=`<div class="modal askm"><h3>${o.t}</h3>${o.h?`<div class="askb">${o.h}</div>`:''}${inp?`<input class="cin askin" maxlength="${o.max||20}" placeholder="${esc(o.ph||'')}">`:''}
+    <div class="row"><button class="btn" data-n>${o.no||'취소'}</button><button class="btn primary" data-y>${o.yes||'확인'}</button></div></div>`;
+  const i=d.querySelector('.askin'); if(i) i.value=o.inp||'';
+  const fin=v=>{ d.classList.remove('on'); res(v); };
+  d.querySelector('[data-n]').onclick=()=>fin(inp?null:false);
+  d.querySelector('[data-y]').onclick=()=>fin(inp?i.value:true);
+  d.onclick=e=>{ if(e.target===d) fin(inp?null:false); };
+  if(i) i.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); fin(i.value); } };
+  d.classList.add('on'); if(i) setTimeout(()=>i.focus(),60); }); }
 /* 12.06 물건 등급 — 값으로 나눠요: 일반 < 300 ≤ 고급 < 1000 ≤ 희귀 < 3000 ≤ 영웅 < 8000 ≤ 전설 */
 const RM_GR=['일반','고급','희귀','영웅','전설'], rmGr=p=>p>=8000?4:p>=3000?3:p>=1000?2:p>=300?1:0;
 const rmGrTag=p=>{ const g=rmGr(p); return g?`<em class="grd g${g}">${RM_GR[g]}</em>`:''; };
@@ -21102,7 +21150,7 @@ async function openRoom(owner){
   if(!roomOpen()&&!rmInvOk(owner)) return toast('마이룸은 아직 닫혀 있어요 · 선생님이 열면 들어갈 수 있어요');
   if(ROOM) await rmLeave(true);
   if(typeof BT!=='undefined') BT.home=null;
-  if(owner===ME.sid&&rmStarter()) saveMe();
+  if(owner===ME.sid){ const a=rmStarter(), b=rmRefund(); if(a||b) saveMe(); }
   stopTimer(); G=null;
   let data=await dbGet('rooms/'+owner,null);
   if(!data&&owner!==ME.sid){
@@ -21177,15 +21225,15 @@ function rmHead(){
   const btns=ROOM.edit?`<button class="btn sm" id="rmNmB">✏️ 방 이름</button><button class="btn sm" id="rmShopB">📏 방 넓히기</button><button class="btn sm primary" id="rmEditB">✔ 다 꾸몄어요</button>`
     :(ROOM.mine?`<button class="btn sm primary" id="rmEditB">🎨 꾸미기</button><button class="btn sm" id="rmShopB">🛒 상점</button>`
       :`<button class="btn sm${ROOM.liked?' primary':''}" id="rmLikeB">${ROOM.liked?'❤️ 좋아요 했어요':'🤍 좋아요'}</button><button class="btn sm" id="rmHomeB">🏠 내 방</button>`)
-     +`<button class="btn sm" id="rmVisitB">🚪 놀러 가기</button><button class="btn sm" id="rmInvB">📨 초대</button><button class="btn sm" id="rmGbB">📒 방명록</button><button class="btn sm" id="rmOutB">나가기</button>`;
-  el('rmHead').innerHTML=`<div class="rmtt"><b>🏠 ${esc(nm)}</b><small>${ROOM.edit?'🎨 꾸미는 중 — 다 하면 오른쪽 위 단추를 눌러요':`${ROOM.mine?'내 방':`${esc(ROOM.own)}${ownerIn?' · 주인이 있어요':' · 주인은 지금 없어요'}`} · 👥 ${n}명 · ❤️ ${ROOM.likes||0}`}</small></div>
+     +(ME.guest||DM.off?'':'<button class="btn sm frbtn rmfr" onclick="openFriends()">👥 친구</button>')+`<button class="btn sm" id="rmVisitB">🚪 놀러 가기</button><button class="btn sm" id="rmInvB">📨 초대</button><button class="btn sm" id="rmGbB">📒 방명록</button><button class="btn sm" id="rmOutB">나가기</button>`;
+  el('rmHead').innerHTML=`<div class="rmtt"><b>🏠 ${esc(nm)} <span class="rmcoinc" title="내 코인"><i></i>${ME.coin}</span></b><small>${ROOM.edit?'🎨 꾸미는 중 — 다 하면 오른쪽 위 단추를 눌러요':`${ROOM.mine?'내 방':`${esc(ROOM.own)}${ownerIn?' · 주인이 있어요':' · 주인은 지금 없어요'}`} · 👥 ${n}명 · ❤️ ${ROOM.likes||0}`}</small></div>
     <div class="rmbtns">${btns}</div>`;
   const on=(id,f)=>{ if(el(id)) el(id).onclick=f; };
   on('rmEditB',()=>rmEditToggle()); on('rmShopB',()=>{ if(ROOM.edit) RM_SHOP_CAT='size'; rmShop(); }); on('rmHomeB',()=>openRoom(ME.sid));
-  on('rmNmB',()=>{ const v=prompt('방 이름 (12글자까지)',ROOM.data.nm||''); if(v==null) return; const n=dmClean(v).trim().slice(0,12); ROOM.data.nm=n||null; rmHead(); rmSave(true); });
+  on('rmNmB',async()=>{ const v=await uiAsk({t:'✏️ 방 이름',inp:ROOM.data.nm||'',max:12,ph:'12글자까지 · 비우면 기본 이름',yes:'바꾸기'}); if(v==null||!ROOM) return; const n=dmClean(v).trim().slice(0,12); ROOM.data.nm=n||null; rmHead(); rmSave(true); });
   on('rmLikeB',()=>{ const on=!ROOM.liked; ROOM.liked=on; ROOM.likes=(ROOM.likes||0)+(on?1:-1); rmHead(); dbSet(`roomLike/${ROOM.own}/${ME.sid}`,on?serverNow():null); if(on) rmEmo('heart'); });
   on('rmVisitB',()=>rmVisitList()); on('rmInvB',()=>rmInvite()); on('rmGbB',()=>rmGuestbook()); on('rmOutB',()=>rmLeave());
-  rmDuelBtnPaint();
+  rmDuelBtnPaint(); if(typeof DM!=='undefined'&&DM.lastN!=null) paintFriendBtn(DM.lastN);
 }
 function rmLayout(){
   if(!ROOM||!el('rmStage')) return;
@@ -21430,7 +21478,7 @@ function rmStand(){ const R=ROOM; if(!R||!R.me.st) return; R.me.st=0; if(R.back&
 /* 학교 고르기 화면의 마이룸 버튼 — 닫혀 있으면 자물쇠 */
 function paintRoomBtn(){ const b=el('roomBtn'), k=el('roomLk'); if(!b) return; const op=!ME||roomOpen(); b.classList.toggle('lk',!op); if(k) k.innerHTML=op?'':` ${LOCKI}`; b.title=op?'':'선생님이 열면 들어갈 수 있어요'; }
 /* ── 꾸미기 (내 방만) — 12.06 쉬워진 꾸미기: 아래 칸에서 누르면 방에 놓이고, 방 안 물건은 끌어서 옮겨요 ── */
-const RM_CATS=[['fur','🛋 가구'],['deco','🧸 소품'],['wall','🖼 벽 장식'],['math','📐 수학'],['act','🎮 놀이'],['skin','🟫 바닥·벽지']];
+const RM_CATS=[['fur','🛋 가구'],['deco','🧸 소품'],['wall','🖼 벽 장식'],['math','🧮 교구'],['act','🎮 놀이'],['skin','🟫 바닥·벽지']];
 let RM_TAB='fur';
 function rmEditToggle(force){
   if(!ROOM||!ROOM.mine) return;
@@ -21451,15 +21499,16 @@ function rmEditPaint(){
       return `<button class="rmtc sk g${rmGr(x.p)}${on?' on':''}${has?'':' shop'}" data-sk="${kd}" data-k="${x.k}">${rmGrTag(x.p)}<span><i class="sw" style="${kd==='fl'?rmFloorCSS(x):rmWallCSS(x)}"></i></span><b>${esc(x.n)}</b>${on?(has?'<small class="ok">쓰는 중</small>':'<small class="ok">체험 중</small>'):has?'<small>눌러서 바꾸기</small>':t?lock(t):price(x.p)}${has?'':'<em class="try">체험</em>'}</button>`; }).join('')).join('');
   else cards=RM_ITEMS.filter(I=>I.cat===RM_TAB&&(!I.hide||r.inv[I.k])).map((I,i)=>[I,i]).sort((a,b)=>(((r.inv[b[0].k]||0)>0)-((r.inv[a[0].k]||0)>0))||a[0].p-b[0].p||a[1]-b[1]).map(([I])=>{ const n=r.inv[I.k]||0, left=n-rmPlacedCount(I.k), t=rmTier(I);
       return `<button class="rmtc g${rmGr(I.p)}${n&&left<=0?' used':''}${n?'':' shop'}" data-it="${I.k}">${rmGrTag(I.p)}<span><svg viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}">${I.d(RM_COL[0])}</svg></span><b>${esc(I.n)}</b>${n?(left>0?`<em class="cnt">${left}</em><small>눌러서 놓기</small>`:'<small>더 놓으면 체험</small>'):t?lock(t):price(I.p)}${n?'':'<em class="try">체험</em>'}</button>`; }).join('');
-  b.innerHTML=`<div class="rmtray"><div class="rmtabs">${RM_CATS.map(([k,n])=>`<button class="${k===RM_TAB?'on':''}" data-tab="${k}">${n}</button>`).join('')}</div>
+  b.innerHTML=`<div class="rmtray"><div class="rmselbar" id="rmSelBar"></div><div class="rmtabs">${RM_CATS.map(([k,n])=>`<button class="${k===RM_TAB?'on':''}" data-tab="${k}">${n}</button>`).join('')}</div>
     <div class="rmtgrid">${cards}</div>
     ${(()=>{ const T=rmTrials(); return T.n?`<div class="rmtrybar"><span>👀 체험 중 <b>${T.n}개</b> · 합계 <b>${T.p}</b>코인</span><button class="btn sm" id="rmTryDel">체험 빼기</button><button class="btn sm primary" id="rmTryBuy">모두 사기</button></div>`:''; })()}
-    <div class="rmthint">💡 누르면 방에 놓여요 · <b>안 산 물건도 놓아 보고</b> 마음에 들면 사요 · 방 안 물건은 끌어서 옮기고, 한 번 누르면 색·뒤집기·넣기 <span class="rmtcoin"><i></i>${ME.coin}</span></div></div>`;
+    <div class="rmtfoot"><div class="rmthint">💡 누르면 방에 놓여요 · <b>안 산 물건도 놓아 보고</b> 마음에 들면 사요 · 방 안 물건은 끌어서 옮겨요</div><span class="rmtcoin"><i></i>${ME.coin}</span><button class="btn primary" id="rmDoneB">✔ 다 꾸몄어요</button></div></div>`;
   const g=b.querySelector('.rmtgrid'); if(g&&g0) g.scrollTop=sc;
   b.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{ RM_TAB=x.dataset.tab; rmEditPaint(); const g2=el('rmEdit').querySelector('.rmtgrid'); if(g2) g2.scrollTop=0; });
   b.querySelectorAll('[data-it]').forEach(x=>x.onclick=()=>rmTrayItem(x.dataset.it));
   b.querySelectorAll('[data-sk]').forEach(x=>x.onclick=()=>rmTraySkin(x.dataset.sk,x.dataset.k));
   if(el('rmTryDel')) el('rmTryDel').onclick=()=>rmTrialDrop();
+  el('rmDoneB').onclick=()=>rmEditToggle();
   if(el('rmTryBuy')) el('rmTryBuy').onclick=()=>rmTrialBuy();
   rmToolPaint();
 }
@@ -21497,6 +21546,7 @@ function rmFits(k,x,y,skip){
 function rmEditDown(e){
   const R=ROOM; if(e.target.closest('.rmtool')) return;
   const hit=e.target.closest('.rmit');
+  if(e.target.closest('.rmselbar')) return;
   if(!hit||!R.data.it[hit.dataset.id]){ if(R.sel){ R.sel=null; rmPaintStatic(); rmToolPaint(); } return; }
   e.preventDefault();
   const id=hit.dataset.id, it=R.data.it[id], I=RM_IT(it.k), p0=rmTilePt(e);
@@ -21516,14 +21566,12 @@ function rmEditDown(e){
 }
 /* 고른 물건 바로 위에 뜨는 작은 도구 막대 — 색 · 뒤집기 · 넣기 */
 function rmToolPaint(){
-  const R=ROOM; let t=el('rmTool');
+  const R=ROOM, t=el('rmSelBar'); { const f=el('rmTool'); if(f) f.remove(); } if(!t) return;
   const it=R&&R.edit&&R.sel&&R.data.it&&R.data.it[R.sel], I=it&&RM_IT(it.k);
-  if(!I||(R.drag&&R.drag.moved)){ if(t) t.style.display='none'; return; }
-  if(!t){ t=document.createElement('div'); t.id='rmTool'; t.className='rmtool'; t.addEventListener('pointerdown',e=>e.stopPropagation()); el('rmWorld').appendChild(t); }
-  t.innerHTML=`<b>${esc(I.n)}</b><span class="rmtcol">${RM_COL.map((c,i)=>`<button data-c="${i}" class="${(it.c||0)===i?'on':''}" style="background:${c}" aria-label="색 ${i+1}"></button>`).join('')}</span>
-    ${it.tr?`<button data-a="buy" class="buy">🛒 사기 ${I.p}</button>`:''}<button data-a="flip">⇋ 뒤집기</button><button data-a="put">${it.tr?'✕ 빼기':'📦 넣기'}</button><button data-a="x" aria-label="닫기">✕</button>`;
-  const B=rmItBox(it,I), below=B.y<52; t.classList.toggle('below',below); t.style.display='flex';
-  const W=el('rmWorld').clientWidth; t.style.left='0px'; const w=t.offsetWidth; t.style.left=Math.max(4,Math.min(W-w-4,B.x+B.w/2-w/2))+'px'; t.style.top=(below?B.y+B.h+8:B.y-8)+'px';
+  if(!I){ t.className='rmselbar idle'; t.innerHTML='👆 방 안 물건을 누르면 여기서 색·뒤집기·넣기를 해요'; return; }
+  t.className='rmselbar';
+  t.innerHTML=`<b>${esc(I.n)}${it.tr?` <em class="trt">체험 ${I.p}</em>`:''}</b><span class="rmtcol">${RM_COL.map((c,i)=>`<button data-c="${i}" class="${(it.c||0)===i?'on':''}" style="background:${c}" aria-label="색 ${i+1}"></button>`).join('')}</span>
+    <span class="rmsbtn">${it.tr?`<button data-a="buy" class="buy">🛒 사기</button>`:''}<button data-a="flip">⇋ 뒤집기</button><button data-a="put">${it.tr?'✕ 빼기':'📦 넣기'}</button><button data-a="x" aria-label="선택 풀기">✕</button></span>`;
   t.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ it.c=+b.dataset.c; rmPaintStatic(); rmToolPaint(); rmSave(); });
   t.querySelector('[data-a="flip"]').onclick=()=>{ it.f=it.f?0:1; rmPaintStatic(); rmToolPaint(); rmSave(); };
   t.querySelector('[data-a="put"]').onclick=()=>{ delete R.data.it[R.sel]; R.sel=null; rmPaintStatic(); rmEditPaint(); rmSave(); };
@@ -21547,7 +21595,7 @@ async function rmTrialBuy(){
   const T=rmTrials(); if(!T.n) return true;
   const lk=T.L.find(t=>rmTier(t.x)); if(lk){ toast(`${lk.n}: ${TIER_MSG[rmTier(lk.x)]}`); return false; }
   await refreshMe(); if(ME.coin<T.p){ toast(`코인이 ${T.p-ME.coin}개 모자라요 — 몇 개는 빼 보세요`); return false; }
-  if(!confirm(`체험한 ${T.n}개를 ${T.p}코인에 살까요?\n${T.L.map(t=>`· ${t.n} ${t.p}`).join('\n')}`)) return false;
+  if(!(await uiAsk({t:`🛒 체험한 ${T.n}개를 살까요?`,h:`<div class="rmtrl">${T.L.map(t=>`<div><b>${esc(t.n)}</b><span><i></i>${t.p}</span></div>`).join('')}</div><p class="frnote">합계 <b>${T.p}</b>코인 · 내 코인 ${ME.coin} → ${ME.coin-T.p}</p>`,yes:'모두 사기'}))) return false;
   const r=rmMine(); ME.coin-=T.p; if(typeof spendLog==='function') spendLog('r',T.p);
   T.L.forEach(t=>{ if(t.kind==='it'){ r.inv[t.k]=(r.inv[t.k]||0)+1; if(ROOM.data.it[t.id]) delete ROOM.data.it[t.id].tr; } else { if(!r[t.kind].includes(t.k)) r[t.kind].push(t.k); ROOM.skin0[t.kind]=t.k; } });
   await saveMe(); paintMe(); toast(`${T.n}개를 샀어요! 🎉`); rmPaintStatic(); rmEditPaint(); rmSave(true); return true; }
@@ -21574,9 +21622,9 @@ function rmOv(id,title){
 }
 /* ── 마이룸 상점 (기존 상점에는 안 보여요) ── */
 let RM_SHOP_CAT='fur';
-function rmShop(){
-  const o=rmOv('rmOvShop','🛒 마이룸 상점'); const r=rmMine();
-  const cats=[['fur','🛋 가구'],['deco','🧸 소품'],['wall','🖼 벽 장식'],['math','📐 수학 기물'],['act','🎮 놀이'],['skin','🟫 바닥·벽지'],['size','📏 방 넓히기']];
+function rmShop(cat){
+  if(cat) RM_SHOP_CAT=cat; const o=rmOv('rmOvShop','🛒 마이룸 상점'); const r=rmMine();
+  const cats=[['fur','🛋 가구'],['deco','🧸 소품'],['wall','🖼 벽 장식'],['math','🧮 상호작용 교구'],['act','🎮 놀이'],['skin','🟫 바닥·벽지'],['size','📏 방 넓히기']];
   const card=(n,p,svg,state,k,kind,tier)=>`<button class="rmsh${state?' dis':''}" data-k="${k}" data-kind="${kind}"${tier?` data-t="${tier}"`:''}><span>${svg}</span><b>${esc(n)}</b>${state||`<small class="pr"><i></i>${p}</small>`}</button>`;
   let body='';
   if(['fur','deco','wall','math','act'].includes(RM_SHOP_CAT)) body=RM_ITEMS.filter(I=>I.cat===RM_SHOP_CAT&&(!I.hide||r.inv[I.k])).sort((a,b)=>a.p-b.p).map(I=>{ const t=rmTier(I), n=r.inv[I.k]||0;
@@ -21588,7 +21636,7 @@ function rmShop(){
   else body=RM_SZ.map((s,i)=>card(`${s[0]} × ${s[1]}칸`,RM_LV_P[i],`<i class="sw sz" style="width:${s[0]*3}px;height:${s[1]*3}px"></i>`,r.lv>=i?'<small class="ok">'+(r.lv===i?'지금 크기':'가짐')+'</small>':i>r.lv+1?'<small class="lk">앞 단계 먼저</small>':'',String(i),'lv','')).join('');
   o.querySelector('.rmovb').innerHTML=`<div class="rmcoin">내 코인 <b>${ME.coin}</b></div><div class="rmcats">${cats.map(([k,n])=>`<button class="${k===RM_SHOP_CAT?'on':''}" data-c="${k}">${n}</button>`).join('')}</div><div class="rmshop">${body}</div>
     <p class="frnote">물건을 누르면 내 방에 <b>체험으로 놓아 봐요</b> — 마음에 들면 꾸미기 아래 [모두 사기]로 사요. 방 넓히기는 바로 사요.</p>`;
-  o.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ RM_SHOP_CAT=b.dataset.c; rmShop(); });
+  o.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>rmShop(b.dataset.c));
   o.querySelectorAll('.rmsh').forEach(b=>b.onclick=()=>{ const kd=b.dataset.kind, k=b.dataset.k;
     if(kd==='lv') return rmBuy(kd,k);
     if(!ROOM||!ROOM.mine) return rmBuy(kd,k);
@@ -21603,7 +21651,7 @@ async function rmBuy(kind,k){
   else { const i=+k; if(r.lv>=i) return false; if(i>r.lv+1){ toast('앞 단계를 먼저 넓혀요'); return false; } n=`방 넓히기 (${RM_SZ[i][0]} × ${RM_SZ[i][1]})`; p=RM_LV_P[i]; }
   if(x){ const t=rmTier(x); if(t){ toast(TIER_MSG[t]); return false; } }
   if(ME.coin<p){ toast(`코인이 ${p-ME.coin}개 모자라요`); return false; }
-  if(!confirm(`${n} — ${p}코인에 살까요?`)) return false;
+  if(!(await uiAsk({t:'🛒 살까요?',h:`<b>${esc(n)}</b> · <span class="askc"><i></i>${p}코인</span><br><small>내 코인 ${ME.coin} → ${ME.coin-p}</small>`,yes:'사기'}))) return false;
   ME.coin-=p; if(typeof spendLog==='function') spendLog('r',p);
   if(kind==='it') r.inv[k]=(r.inv[k]||0)+1; else if(kind==='lv'){ r.lv=+k; } else r[kind].push(k);
   await saveMe(); paintMe(); toast(`${n} — 샀어요!${kind==='it'&&!(ROOM&&ROOM.edit)?' 🎨 꾸미기에서 놓아 보세요':''}`);
@@ -21639,11 +21687,15 @@ async function rmGuestbook(){
   if(!ROOM) return; const own=ROOM.own, o=rmOv('rmOvGb','📒 방명록');
   const paint=v=>{ const L=Object.entries(v||{}).map(([id,m])=>Object.assign({id},m)).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,40);
     o.querySelector('.rmovb').innerHTML=`${own!==ME.sid?`<form class="rmgo"><input id="rmGbIn" maxlength="60" placeholder="한 줄 남기기 (60자)"><button class="btn primary">남기기</button></form>`:''}
-      <div class="rmgbl">${L.map(m=>`<div class="rmgbi"><b>${esc(m.nk||m.f)}</b><span>${esc(m.x)}</span><small>${new Date(m.at||0).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</small>${own===ME.sid?`<button class="btn sm" data-del="${m.id}">지우기</button>`:''}</div>`).join('')||'<div class="cempty">아직 방명록이 비어 있어요</div>'}</div>`;
+      <div class="rmgbl">${L.map(m=>`<div class="rmgbi"><b>${esc(m.nk||m.f)}</b><span>${esc(m.x)}</span><small>${new Date(m.at||0).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</small>
+        ${own===ME.sid||m.f===ME.sid?`<button class="btn sm" data-del="${m.id}">지우기</button>`:''}${m.f!==ME.sid?(m.rp&&m.rp[ME.sid]?'<small class="rpd">신고함</small>':`<button class="btn sm rpb" data-rp="${m.id}" title="선생님께 알리기">🚩</button>`):''}</div>`).join('')||'<div class="cempty">아직 방명록이 없어요</div>'}</div>
+      <p class="frnote">나쁜 말이 있으면 🚩 를 눌러 선생님께 알려요 · 선생님도 방명록을 볼 수 있어요</p>`;
     const f=o.querySelector('.rmgo'); if(f) f.onsubmit=async e=>{ e.preventDefault(); if(DM.off) return toast('지금은 선생님이 대화를 쉬게 했어요');
       const x=dmClean(el('rmGbIn').value).trim().slice(0,60); if(!x) return;
       await dbSet(`roomGb/${own}/${Date.now().toString(36)}${ME.sid}`,{f:ME.sid,nk:ME.nk||'',x,at:serverNow()}); paint(await dbGet('roomGb/'+own,{})); toast('방명록을 남겼어요'); };
-    o.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{ await dbSet(`roomGb/${own}/${b.dataset.del}`,null); paint(await dbGet('roomGb/'+own,{})); }); };
+    o.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{ await dbSet(`roomGb/${own}/${b.dataset.del}`,null); paint(await dbGet('roomGb/'+own,{})); });
+    o.querySelectorAll('[data-rp]').forEach(b=>b.onclick=async()=>{ if(!(await uiAsk({t:'🚩 선생님께 알릴까요?',h:'이 방명록을 선생님이 먼저 확인해요',yes:'알리기'}))) return;
+      await dbSet(`roomGb/${own}/${b.dataset.rp}/rp/${ME.sid}`,serverNow()); paint(await dbGet('roomGb/'+own,{})); toast('선생님께 알렸어요'); }); };
   paint(await dbGet('roomGb/'+own,{}));
 }
 async function rmTrophy(){
@@ -21715,7 +21767,8 @@ async function rmDuelGo(v){
 }
 /* ── 12.06 오늘의 퍼즐 — 마이룸에서만 하는 하루 한 판 (스도쿠 · 네모로직 · 하노이 탑이 날마다 돌아가요) ──
    모두 같은 날엔 같은 퍼즐 · 하루 첫 성공에 코인 조금 · 기록은 ME.rm.pz={d:날짜, s:연속 일수, t:푼 날 수} */
-const PZ_COIN=1000, PZ_KIND=['sudoku','nono','hanoi'], PZ_NM={sudoku:'🔢 6×6 스도쿠',nono:'⬛ 5×5 네모로직',hanoi:'🗼 하노이 탑'};
+/* 12.06 보상은 퍼즐마다 달라요(걸리는 시간 따라) · 학생마다 다른 퍼즐 · 오늘의 미션 2개를 끝내면 열려요 */
+const PZ_REW={sudoku:550,nono:450,hanoi:220}, PZ_HBON=50, PZ_NEED=2, PZ_KIND=['sudoku','nono','hanoi'], PZ_NM={sudoku:'🔢 6×6 스도쿠',nono:'⬛ 5×5 네모로직',hanoi:'🗼 하노이 탑'};
 const pzDay=t=>{ const d=new Date(t==null?serverNow():t); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); };
 function pzRng(seed){ let a=seed>>>0; return ()=>{ a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 const pzShuf=(a,r)=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -21732,11 +21785,20 @@ const pzRuns=a=>{ const o=[]; let n=0; a.forEach(v=>{ if(v===1) n++; else if(n){
 function pzNono(r){ let s; do{ s=Array.from({length:25},()=>r()<.56?1:0); } while(s.filter(Boolean).length<10);
   const row=i=>s.slice(i*5,i*5+5), col=i=>[0,1,2,3,4].map(k=>s[k*5+i]);
   return {rc:[0,1,2,3,4].map(i=>pzRuns(row(i))), cc:[0,1,2,3,4].map(i=>pzRuns(col(i))), s}; }
-function pzToday(){ const d=pzDay(), dn=Math.round(Date.UTC(Math.floor(d/1e4),Math.floor(d/100)%100-1,d%100)/864e5), r=pzRng(d*7919+13), kind=PZ_KIND[dn%3];
+function pzToday(){ const d=pzDay(), dn=Math.round(Date.UTC(Math.floor(d/1e4),Math.floor(d/100)%100-1,d%100)/864e5), h=Math.floor(seedRand(d+'|pz|'+((ME&&ME.sid)||''))()*1e9), r=pzRng(h), kind=PZ_KIND[(dn+h)%3];
   return Object.assign({d,kind}, kind==='sudoku'?pzSudoku(r):kind==='nono'?pzNono(r):{n:5}); }
 let PZ=null;   /* 지금 풀고 있는 판 (창을 닫아도 오늘 안에는 이어서) */
+function pzGate(){
+  if(testAll()) return {ok:true}; const r=rmMine(); if(r.pz&&r.pz.d===pzDay()) return {ok:true};
+  const M=typeof ensureMissions==='function'?ensureMissions():null; if(!M||!arr(M.L).length) return {ok:true};
+  const need=Math.min(PZ_NEED,M.L.length), done=M.L.filter(m=>m&&m.done).length; return {ok:done>=need,done,need}; }
 function pzOpen(){
-  const P=pzToday(); if(!PZ||PZ.P.d!==P.d) PZ={P, sd:P.g?P.g.slice():null, sel:-1, nn:Array(25).fill(0), mode:1, hp:[[...Array(P.n||5).keys()].map(i=>(P.n||5)-i),[],[]], hold:-1, mv:0, won:false};
+  const G=pzGate();
+  if(!G.ok){ const o=rmOv('rmOvPz','🧩 오늘의 퍼즐'); o.querySelector('.rmovb').innerHTML=`<div class="pzlock"><div class="pzlk">🔒</div><b>오늘의 미션을 ${G.need}개 끝내면 열려요</b>
+      <div class="pzbar"><i style="width:${Math.round(G.done/G.need*100)}%"></i></div><small>지금 ${G.done} / ${G.need} · 퍼즐 보상 스도쿠 ${PZ_REW.sudoku} · 네모로직 ${PZ_REW.nono} · 하노이 탑 ${PZ_REW.hanoi}코인</small>
+      <button class="btn primary" data-ms>✓ 오늘의 미션 보기</button></div>`;
+    o.querySelector('[data-ms]').onclick=()=>{ o.classList.remove('on'); openMissions(); }; return; }
+  const P=pzToday(); if(!PZ||PZ.P.d!==P.d||PZ.sid!==ME.sid) PZ={sid:ME.sid,P, sd:P.g?P.g.slice():null, sel:-1, nn:Array(25).fill(0), mode:1, hp:[[...Array(P.n||5).keys()].map(i=>(P.n||5)-i),[],[]], hold:-1, mv:0, won:false};
   rmOv('rmOvPz',`🧩 오늘의 퍼즐 · ${Math.floor(P.d/100)%100}월 ${P.d%100}일`); pzPaint();
 }
 function pzPaint(){
@@ -21754,10 +21816,10 @@ function pzPaint(){
   else { const n=P.n;
     board=`<div class="pzh">${PZ.hp.map((p,i)=>`<button data-p="${i}" class="${PZ.hold===i?'hold':''}"><i class="pole"></i>${p.map((d,j)=>`<span style="width:${24+d*(68/n)}%;background:${RM_COL[d%RM_COL.length]}" class="${PZ.hold===i&&j===p.length-1?'up':''}"></span>`).join('')}</button>`).join('')}</div>
       <div class="pzhinfo">움직인 횟수 <b>${PZ.mv}</b> · 최소 ${2**n-1}번 <button class="btn sm" data-reset>처음부터</button></div>`; }
-  B.innerHTML=`<div class="pzhead"><b>${PZ_NM[P.kind]}</b>${done?'<span class="ok">✅ 오늘 풀었어요</span>':`<span class="cn">성공하면 +${PZ_COIN}코인</span>`}</div>
+  B.innerHTML=`<div class="pzhead"><b>${PZ_NM[P.kind]}</b>${done?'<span class="ok">✅ 오늘 풀었어요</span>':`<span class="cn">성공하면 +${PZ_REW[P.kind]}코인${P.kind==='hanoi'?` · 최소 횟수면 +${PZ_HBON}`:''}</span>`}</div>
     <p class="pzrule">${rule}</p>${board}
     ${PZ.won?`<div class="pzwin">🎉 성공!${P.kind==='hanoi'&&PZ.mv===2**P.n-1?' 최소 횟수로 풀었어요!':''}</div>`:''}
-    <p class="frnote">${r.pz?`🔥 연속 ${r.pz.d>=pzDay(serverNow()-864e5)?r.pz.s:0}일 · 지금까지 ${r.pz.t}일 풀었어요 · `:''}퍼즐은 날마다 바뀌고, 같은 날엔 모두 같은 퍼즐이에요</p>`;
+    <p class="frnote">${r.pz?`🔥 연속 ${r.pz.d>=pzDay(serverNow()-864e5)?r.pz.s:0}일 · 지금까지 ${r.pz.t}일 풀었어요 · `:''}퍼즐은 날마다 바뀌고, 친구마다 다른 퍼즐이 나와요</p>`;
   const on=(s,f)=>B.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b));
   on('.pzsd [data-i]',b=>{ const i=+b.dataset.i; if(P.g[i]||PZ.won) return; PZ.sel=i; pzPaint(); });
   on('.pzpad [data-v]',b=>{ if(PZ.sel<0||PZ.won) return toast('먼저 빈칸을 눌러요'); PZ.sd[PZ.sel]=+b.dataset.v; pzCheck(); });
@@ -21784,11 +21846,12 @@ async function pzWin(){
   if(r.pz&&r.pz.d===d) return toast('🎉 또 성공! 코인은 하루 한 번만 받아요');
   const y=pzDay(serverNow()-864e5), p=r.pz||{s:0,t:0};
   r.pz={d, s:p.d===y?(p.s||0)+1:1, t:(p.t||0)+1};
-  ME.coin+=PZ_COIN; await saveMe(); paintMe(); pzPaint(); rmPzBtn();
-  toast(`🧩 오늘의 퍼즐 성공! +${PZ_COIN}코인 · 연속 ${r.pz.s}일`);
+  const k=PZ.P.kind, c=PZ_REW[k]+(k==='hanoi'&&PZ.mv===2**PZ.P.n-1?PZ_HBON:0);
+  ME.coin+=c; await saveMe(); paintMe(); pzPaint(); rmPzBtn();
+  toast(`🧩 오늘의 퍼즐 성공! +${c}코인 · 연속 ${r.pz.s}일`);
   if(ROOM) rmSay(`🧩 오늘의 퍼즐을 풀었어요! (연속 ${r.pz.s}일)`,true);
 }
-function rmPzBtn(){ const b=el('rmPzB'); if(!b) return; const r=ME&&ME.rm, done=r&&r.pz&&r.pz.d===pzDay(); b.innerHTML=done?'🧩 오늘의 퍼즐 ✅':'🧩 오늘의 퍼즐 <i class="pzdot"></i>'; }
+function rmPzBtn(){ const b=el('rmPzB'); if(!b) return; const r=ME&&ME.rm, done=r&&r.pz&&r.pz.d===pzDay(), G=done?{ok:1}:pzGate(); b.innerHTML=done?'🧩 오늘의 퍼즐 ✅':G.ok?'🧩 오늘의 퍼즐 <i class="pzdot"></i>':`🧩 오늘의 퍼즐 🔒 <small>미션 ${G.done}/${G.need}</small>`; }
 /* 대결을 마치고 마이룸으로 */
 async function rmBackHome(){ const h=BT.home; BT.home=null; if(BT.code){ try{ await btLeave(); }catch(e){} } if(h) openRoom(h); else openSchool(); }
 
@@ -21802,7 +21865,7 @@ function rmGuestMenu(sid){
 
 /* 랭킹에서 친구를 누르면 그 친구 방으로 놀러 가요 */
 document.addEventListener('click',e=>{ const r=e.target.closest('#rkBody .rk[data-sid], #rkBody .cbp[data-sid]'); if(!r||!ME||ME.guest) return; const sid=r.dataset.sid; if(!/^\d{5}$/.test(sid)) return;
-  if(sid===ME.sid) return openRoom(sid); if(confirm(`🏠 ${sid} 친구의 마이룸에 놀러 갈까요?`)) openRoom(sid); });
+  if(sid===ME.sid) return openRoom(sid); uiAsk({t:'🏠 놀러 갈까요?',h:`<b>${esc(sid)}</b> 친구의 마이룸이에요`,yes:'놀러 가기'}).then(ok=>{ if(ok) openRoom(sid); }); });
 
 /* 12.06 새 버전 알림 — 열어 둔 화면이 예전 버전이면 위쪽에 '새로고침' 안내가 떠요 (10분마다·화면으로 돌아올 때 확인) */
 (()=>{ let busy=0;
