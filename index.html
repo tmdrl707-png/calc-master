@@ -2791,7 +2791,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.06 16:00';
+const APP_VER='12.06 16:30';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -16415,71 +16415,90 @@ function topicSeen(t){
   if(canSeeAll()) return true;
   const sc=SCHOOLS.find(s=>s.topics.includes(t)); if(!sc) return true;
   if(sc.k==='h') return gradDone('m');   /* 12.04 중학교를 졸업하면 고등학교가 열려요 */
-  if(sc.k==='m'){ const g=parseInt(topicOf(t).gr); return !(g>0)||g<=myGradeNo(); }
+  if(sc.k==='m'){ const g=parseInt(topicOf(t).gr); return !(g>0)||g<=midMaxG(); }
   return true;
 }
+/* 12.06 중학교는 학년 단위 — 한 학년 유형을 모두 A로 만들면 다음 학년 유형에 도전할 수 있어요 (내 학년보다 위 학년) */
+function midMaxG(){ let g=Math.max(1,myGradeNo()||1); while(g<3&&gradDone('m'+g)) g++; return g; }
+const midAhead=t=>{ if(isTeacher||!ME||ME.guest||canSeeAll()) return false; const sc=SCHOOLS.find(s=>s.topics.includes(t)); if(!sc||sc.k!=='m') return false;
+  const g=parseInt(topicOf(t).gr); return g>(myGradeNo()||1)&&g<=midMaxG(); };
 const hsOpen=()=>canSeeAll()||gradDone('m');   /* 고등 전용 · 고등학교는 시험용 계정과 선생님에게만 */
 const shopOpenNow=()=>CFG.shop&&CFG.shop.open===true;   /* 상점은 처음에 잠겨 있고 선생님이 열어 줄 때까지 코인만 모입니다 */
 /* 12.04 시험용 계정은 모드 잠금과 상관없이 모든 주제·모드가 열려요 (선생님 모드 화면은 그대로 잠금 상태를 보여 줘요) */
 const testAll=()=>!isTeacher&&!!(ME&&!ME.guest&&ME.sid&&isTestSid(ME.sid));
-const modeOpen=(t,m)=>testAll()?!!TOPICS[t]:(CFG.tl[m]||[]).includes(t)&&topicSeen(t);   /* 12.04 졸업해도 선생님 모드 잠금은 그대로 지켜요 */
-/* ═══ 12.04 졸업 — 한 학교의 실전 모드를 모두 A등급 이상 받으면 졸업 ═══
-   졸업하면 축하 + 코인. 모드 잠금은 졸업과 상관없이 선생님 설정 그대로예요.
-   중학교를 졸업하면 고등학교 주제가 보이기 시작해요 (열리는 건 선생님이 연 것만). 기록은 users/{학번}/grd = {e:시각, m:시각, h:시각} */
-const GRAD_NEED='A', GRAD_COIN={e:1000,m:2000,h:3000}, GRAD_NEXT={e:'m',m:'h'};
+/* 모드 잠금은 선생님 설정 그대로 — 단, 학년 과정을 마쳐 새로 열린 '윗학년' 유형은 연습·실전으로 도전할 수 있어요 */
+const modeOpen=(t,m)=>testAll()?!!TOPICS[t]:((CFG.tl[m]||[]).includes(t)||(m!=='b'&&midAhead(t)))&&topicSeen(t);
+/* ═══ 12.04 졸업 · 12.06 중학교 학년 과정 ═══
+   e 초등 졸업 · m1/m2/m3 중학교 1·2·3학년 과정 완료 · m 중학교 졸업(세 학년 모두) · h 고등 졸업
+   모두 그 범위 실전 모드를 전부 A 이상. 기록은 users/{학번}/grd = {e:시각, m1:시각, …} */
+const GRAD_NEED='A', GRAD_KEYS=['e','m1','m2','m3','m','h'];
+const GRAD_COIN={e:1000,m1:800,m2:800,m3:800,m:2000,h:3000};
+const GRAD_NM={e:'초등학교',m1:'중학교 1학년',m2:'중학교 2학년',m3:'중학교 3학년',m:'중학교',h:'고등학교'};
+const GRAD_SC=k=>k[0];
 const gradDone=k=>!isTeacher&&!!(ME&&!ME.guest&&ME.grd&&ME.grd[k]);
-function gradOpenT(t){ if(isTeacher||!ME||ME.guest) return false; const sc=SCHOOLS.find(s=>s.topics.includes(t)); if(!sc) return false;
-  const prev=Object.keys(GRAD_NEXT).find(k=>GRAD_NEXT[k]===sc.k); return !!prev&&gradDone(prev); }
-function gradTopics(k){ const sc=schoolOf(k); return sc.topics.filter(t=>TOPICS[t]&&gradeCuts(t)&&(k!=='m'||canSeeAll()||(()=>{ const g=parseInt(topicOf(t).gr); return !(g>0)||g<=myGradeNo(); })())); }
+function gradOpenT(t){ return midAhead(t); }
+function gradTopics(k){ const sc=schoolOf(GRAD_SC(k)), gn=k.length>1?+k[1]:0;
+  return sc.topics.filter(t=>TOPICS[t]&&gradeCuts(t)&&(!gn||parseInt(topicOf(t).gr)===gn)); }
 function gradState(k){
   const T=gradTopics(k), need=gradeRank(GRAD_NEED);
   const cells=T.map(t=>{ const n=+((ME.R||{})[t]||{}).best||0, g=n>0?(gradeOfRec(t,n)||'C'):'', C=gradeCuts(t), cut=(C.find(([x])=>x===GRAD_NEED)||[])[1];
     return {t,n,g,cut,ok:gradeRank(g)>=need}; });
   return {T,cells,k:cells.filter(c=>c.ok).length,ok:T.length>0&&cells.every(c=>c.ok),done:gradDone(k)};
 }
+/* 다음에 열리는 것 — 축하 화면 안내 */
+function gradNext(k){
+  if(k==='e') return {txt:'중학교',go:()=>pickSchool('m'),sub:'선생님이 열어 둔 유형부터 차례로 열려요'};
+  if(k==='m1'||k==='m2'){ const n=+k[1]+1; return n>(myGradeNo()||1)?{txt:`중학교 ${n}학년`,go:()=>{ pickSchool('m'); try{ pickGrade('m',`${n}-1`); }catch(e){} },sub:`${n}학년 유형을 연습·실전으로 미리 도전할 수 있어요`}:null; }
+  if(k==='m') return {txt:'고등학교',go:()=>pickSchool('h'),sub:'선생님이 열어 둔 유형부터 차례로 열려요'};
+  return null;
+}
 async function checkGrad(){
   if(!ME||ME.guest||isTeacher||checkGrad.busy) return;
-  const ready=SCHOOLS.map(s=>s.k).filter(k=>!gradDone(k)&&gradState(k).ok&&(k==='e'||gradDone('e')||canSeeAll()||k!=='h'));
+  const ready=GRAD_KEYS.filter(k=>!gradDone(k)&&gradState(k).ok);
   if(!ready.length) return;
   checkGrad.busy=1;
   try{
-    await refreshMe();   /* 다른 기기에서 이미 졸업했으면 코인을 두 번 받지 않게 */
+    await refreshMe();   /* 다른 기기에서 이미 받았으면 코인을 두 번 받지 않게 */
     const got=[];
-    for(const k of ready){ if(gradDone(k)||!gradState(k).ok) continue;
+    for(const k of GRAD_KEYS){ if(!ready.includes(k)||gradDone(k)||!gradState(k).ok) continue;
       ME.grd=Object.assign({},ME.grd||{},{[k]:Date.now()}); ME.coin+=GRAD_COIN[k]; got.push(k); }
     if(!got.length) return;
     await saveMe(); paintMe();
     for(const k of got) await gradCeleb(k);
     if(el('s-school').classList.contains('on')) paintSchools();
+    if(el('s-home')&&el('s-home').classList.contains('on')) paintHome();
     if(el('s-mine').classList.contains('on')) openMineRepaint();
   } finally { checkGrad.busy=0; }
 }
 function gradCeleb(k){
   return new Promise(res=>{
-    const sc=schoolOf(k), nx=GRAD_NEXT[k]&&schoolOf(GRAD_NEXT[k]);
+    const nm=GRAD_NM[k], yr=k.length>1, nx=gradNext(k);
     let o=el('ovGrad'); if(!o){ o=document.createElement('div'); o.className='overlay'; o.id='ovGrad'; document.body.appendChild(o); }
     const conf=Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i%9)*.18}s;background:${['#ffd23f','#ff6b8b','#4f7cff','#12c48b','#a06bff'][i%5]}"></i>`).join('');
     o.innerHTML=`<div class="modal grdceleb"><div class="grdconf">${conf}</div>
-      <div class="grdcap">🎓</div><h3>${sc.n} 졸업을 축하해요!</h3>
-      <p>${sc.n} 실전 모드 <b>${gradTopics(k).length}개 주제</b>를 모두 <b>${GRAD_NEED}등급 이상</b> 받았어요.</p>
-      <div class="grdprize"><span class="coin"><i></i>+${GRAD_COIN[k]}</span><small>졸업 축하 코인</small></div>
-      ${nx?`<div class="grdopen">🚀 이제 <b>${nx.n}</b> 유형에 도전해 보세요!<br><small>선생님이 열어 둔 유형부터 차례로 열려요</small></div>`:'<div class="grdopen">🏆 계산 마스터 과정을 모두 마쳤어요!</div>'}
-      <div class="row">${nx?`<button class="btn" data-x>닫기</button><button class="btn primary" data-go>${nx.n}로 가기 →</button>`:'<button class="btn primary" data-x>고마워요!</button>'}</div></div>`;
+      <div class="grdcap">${yr?'🏅':'🎓'}</div><h3>${nm} ${yr?'과정 완료!':'졸업을 축하해요!'}</h3>
+      <p>${nm} 실전 모드 <b>${gradTopics(k).length}개 주제</b>를 모두 <b>${GRAD_NEED}등급 이상</b> 받았어요.</p>
+      <div class="grdprize"><span class="coin"><i></i>+${GRAD_COIN[k]}</span><small>${yr?'과정 완료':'졸업'} 축하 코인</small></div>
+      ${nx?`<div class="grdopen">🚀 이제 <b>${nx.txt}</b> 유형에 도전해 보세요!<br><small>${nx.sub}</small></div>`:k==='h'?'<div class="grdopen">🏆 계산 마스터 과정을 모두 마쳤어요!</div>':''}
+      <div class="row">${nx?`<button class="btn" data-x>닫기</button><button class="btn primary" data-go>${nx.txt} 보러 가기 →</button>`:'<button class="btn primary" data-x>고마워요!</button>'}</div></div>`;
     const done=()=>{ o.classList.remove('on'); res(); };
     o.querySelector('[data-x]').onclick=done;
-    if(o.querySelector('[data-go]')) o.querySelector('[data-go]').onclick=()=>{ done(); pickSchool(GRAD_NEXT[k]); };
+    if(o.querySelector('[data-go]')) o.querySelector('[data-go]').onclick=()=>{ done(); nx.go(); };
     o.classList.add('on'); try{ SND.coin(); }catch(e){}
   });
 }
 function gradMineHTML(){
   if(!ME||ME.guest) return '';
-  const L=SCHOOLS.filter(s=>gradTopics(s.k).length&&(s.k==='e'||gradDone(s.k)||gradOpenT(s.topics[0])||s.topics.some(topicOpen))).map(s=>{ const st=gradState(s.k), d=ME.grd&&ME.grd[s.k];
+  const vis=k=>{ if(!gradTopics(k).length) return false; if(k==='e') return true; if(k==='m') return false;
+    if(k[0]==='m') return canSeeAll()||+k[1]<=midMaxG(); return hsOpen()||gradDone(k); };
+  const L=GRAD_KEYS.filter(vis).map(k=>{ const st=gradState(k), d=ME.grd&&ME.grd[k], yr=k.length>1;
     const miss=st.cells.filter(c=>!c.ok);
-    return `<div class="mpgr${d?' done':''}"><div class="mpgrh"><b>${d?'🎓':'📘'} ${s.n}</b>${d?`<span class="mpgrok">졸업 · ${new Date(d).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</span>`:`<span class="mpgrk">${st.k}/${st.T.length}</span>`}</div>
+    return `<div class="mpgr${d?' done':''}"><div class="mpgrh"><b>${d?(yr?'🏅':'🎓'):'📘'} ${GRAD_NM[k]}</b>${d?`<span class="mpgrok">${yr?'완료':'졸업'} · ${new Date(d).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</span>`:`<span class="mpgrk">${st.k}/${st.T.length}</span>`}</div>
       ${d?'':`<div class="grdbar"><i style="width:${st.T.length?Math.round(st.k/st.T.length*100):0}%"></i></div>
       <div class="grdmiss">${miss.slice(0,12).map(c=>`<span class="${c.g?'g'+c.g:'g0'}">${esc(topicOf(c.t).n)} <b>${c.g||'기록 없음'}</b>${c.cut!=null?` <em>→ ${c.cut}개</em>`:''}</span>`).join('')}${miss.length>12?`<span>외 ${miss.length-12}개</span>`:''}</div>`}</div>`; }).join('');
-  return `<div class="mphd"><h3>🎓 졸업 <small>한 학교의 실전 모드를 모두 ${GRAD_NEED}등급 이상 받으면 졸업</small></h3></div>${L}
-    <p class="mpgrnote">졸업하면 축하 코인을 받아요 · 유형 잠금은 선생님 설정 그대로 (초등 ${GRAD_COIN.e} · 중등 ${GRAD_COIN.m} · 고등 ${GRAD_COIN.h}코인)</p>`;
+  return `<div class="mphd"><h3>🎓 졸업·과정 <small>그 범위 실전 모드를 모두 ${GRAD_NEED}등급 이상 받으면 완료</small></h3></div>${L}
+    ${gradDone('m')?'<div class="mpgr done"><div class="mpgrh"><b>🎓 중학교</b><span class="mpgrok">졸업</span></div></div>':''}
+    <p class="mpgrnote">중학교는 학년마다 — 한 학년을 모두 A로 만들면 다음 학년 유형을 미리 도전할 수 있어요 · 세 학년을 다 마치면 중학교 졸업<br>코인: 초등 졸업 ${GRAD_COIN.e} · 학년 과정 ${GRAD_COIN.m1} · 중학교 졸업 ${GRAD_COIN.m} · 고등 졸업 ${GRAD_COIN.h}</p>`;
 }
 const topicOpen=t=>modeOpen(t,'p')||modeOpen(t,'r')||modeOpen(t,'b');
 function topicShut(t){ toast('아직 잠겨 있어요 — 선생님이 열어 주면 할 수 있어요'); }
@@ -17940,7 +17959,7 @@ function openMineRepaint(){
     <span class="mpchip">${isTestSid(ME.sid)?'시험용 계정':String(ME.sid)===TEACHER_ID?'선생님':ME.guest?'비회원':classLabel(classOf(ME.sid))}</span>
     <span class="mpchip">가진 것 ${ownItems().length+ownShapes().length+ownColors().length}개</span>
     <span class="mpchip">친구 대전 ${ME.bw||0}승 ${Math.max(0,(ME.bp||0)-(ME.bw||0))}패</span>
-    ${SCHOOLS.filter(x=>gradDone(x.k)).map(x=>`<span class="mpchip grdchipme">🎓 ${x.n} 졸업</span>`).join('')}`;
+    ${GRAD_KEYS.filter(gradDone).map(k=>`<span class="mpchip grdchipme">${k.length>1?'🏅 '+GRAD_NM[k]+' 완료':'🎓 '+GRAD_NM[k]+' 졸업'}</span>`).join('')}`;
   { const gb=el('mpGrad'), h=gradMineHTML(); if(gb){ gb.innerHTML=h; gb.style.display=h?'':'none'; } }
   paintMine(); paintMineBattle(); paintMineOwn(); paintMineGrowth();
   if(typeof paintMineAch==='function') paintMineAch();
