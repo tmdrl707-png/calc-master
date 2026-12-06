@@ -1824,23 +1824,60 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rmhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
 .rmtt{display:flex;flex-direction:column;min-width:0}.rmtt b{font-size:18px;font-weight:900;letter-spacing:-.4px}.rmtt small{font-size:12px;color:var(--dim)}
 .rmbtns{display:flex;flex-wrap:wrap;gap:5px}.rmbtns .btn.sm{padding:6px 9px;font-size:12.5px}
-.rmstage{position:relative;isolation:isolate;z-index:0;overflow:auto;border-radius:16px;background:#d9d2c4;display:flex;justify-content:center;align-items:flex-start;touch-action:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06)}
-.rmworld{position:relative;flex:none;margin:0 auto}
-.rmwall{position:absolute;left:0;right:0;top:0;border-bottom:4px solid rgba(0,0,0,.18);overflow:hidden}
+.rmstage{position:relative;isolation:isolate;z-index:0;overflow:auto;border-radius:18px;display:flex;justify-content:center;align-items:flex-start;touch-action:none;
+  background:radial-gradient(circle at 1px 1px,rgba(80,90,130,.13) 1px,transparent 1.6px) 0 0/18px 18px,linear-gradient(180deg,#eef1f8,#e1e6f1);box-shadow:inset 0 0 0 1px rgba(40,50,90,.08)}
+.rmworld{position:relative;flex:none;margin:8px auto;border-radius:14px;box-shadow:0 16px 30px -8px rgba(40,50,90,.28),0 0 0 1px rgba(40,50,90,.08)}
+.rmwall{position:absolute;left:0;right:0;top:0;overflow:hidden;border-radius:14px 14px 0 0}
+.rmwall::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:rgba(255,255,255,.65);border-bottom:1px solid rgba(0,0,0,.06)}
+.rmwall::after{content:'';position:absolute;left:0;right:0;bottom:0;height:7px;background:linear-gradient(180deg,#c9a072,#a77b4f);box-shadow:0 -1px 0 rgba(255,255,255,.35) inset}
 .rmformula{position:absolute;inset:6px 8px;font:700 11px/1.6 Pretendard,system-ui;color:#c8b98a;letter-spacing:.5px;overflow:hidden}
-.rmfloor{position:absolute;left:0;right:0;box-shadow:inset 0 6px 10px rgba(0,0,0,.08)}
+.rmfloor{position:absolute;left:0;right:0;border-radius:0 0 14px 14px;box-shadow:inset 0 9px 10px -6px rgba(60,40,20,.28)}
+.rmfloor::before{content:'';position:absolute;left:50%;bottom:calc(var(--T,40px)*.1);width:calc(var(--T,40px)*1.6);height:calc(var(--T,40px)*.42);transform:translateX(-50%);border-radius:7px;
+  background:repeating-linear-gradient(90deg,#bf9466 0 3px,#ab7f52 3px 6px);box-shadow:0 2px 0 rgba(0,0,0,.12);opacity:.9}
 .rmlayer{position:absolute;inset:0;pointer-events:none}
 .rmit{position:absolute;pointer-events:auto}
 .rmit svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
 .rmit.rug svg{filter:none}
-.rmit.sel{outline:3px dashed #2f5bea;outline-offset:2px;border-radius:6px}
+.rmit.sel{outline:2.5px solid #2f5bea;outline-offset:3px;border-radius:8px}
+.rmworld.editing .rmit{cursor:grab}.rmit.drag{z-index:900!important;opacity:.93;cursor:grabbing}
+.rmit.bad{outline:2.5px solid #e5484d!important}.rmit.bad svg{opacity:.55}
+.rmworld.editing .rmch{pointer-events:none;opacity:.4}
+.rmtool{position:absolute;z-index:999;display:none;align-items:center;gap:4px;transform:translate(-50%,-100%);background:#1f2433;color:#fff;border-radius:12px;padding:5px 6px;box-shadow:0 8px 20px rgba(0,0,0,.28);white-space:nowrap;pointer-events:auto}
+.rmtool.below{transform:translate(-50%,0)}
+.rmtool b{font-size:11.5px;margin:0 3px 0 4px;max-width:90px;overflow:hidden;text-overflow:ellipsis}
+.rmtool>button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:8px;padding:5px 8px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.rmtcol{display:flex;gap:3px;margin-right:2px}.rmtcol button{width:19px;height:19px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.45);cursor:pointer}.rmtcol button.on{border-color:#fff;box-shadow:0 0 0 2px #4f7cff}
+@media (max-width:420px){.rmtool b{display:none}.rmtool>button{padding:5px 6px}}
+.rmtray{background:#fff;border:1px solid var(--line);border-radius:18px;padding:9px;box-shadow:0 6px 18px rgba(40,50,90,.08)}
+.rmtabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}.rmtabs::-webkit-scrollbar{display:none}
+.rmtabs button{flex:none;border:0;background:#f1f3f8;border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;color:#5b6275;cursor:pointer}
+.rmtabs button.on{background:#2f5bea;color:#fff}
+.rmtgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px;max-height:min(34vh,250px);overflow:auto;padding:2px}
+.rmtc{position:relative;border:1.5px solid var(--line);border-radius:13px;background:#fff;padding:7px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font:inherit;transition:transform .08s}
+.rmtc:active{transform:scale(.96)}
+.rmtc span{height:46px;width:100%;display:flex;align-items:center;justify-content:center}.rmtc svg{max-width:86%;max-height:44px;overflow:visible}
+.rmtc b{font-size:11.5px;font-weight:800;line-height:1.2;text-align:center;word-break:keep-all}
+.rmtc small{font-size:10.5px;color:var(--dim)}
+.rmtc .cnt{position:absolute;top:4px;right:5px;background:#2f5bea;color:#fff;font-style:normal;font-size:10.5px;font-weight:900;border-radius:99px;min-width:18px;padding:1px 5px;line-height:1.4}
+.rmtc.shop{background:#fafbfd;border-style:dashed}.rmtc.shop span{opacity:.8}.rmtc.used{opacity:.55}
+.rmtc.on{border-color:#2f5bea;box-shadow:0 0 0 2px #c7d3ff}
+.rmtc .sw{display:block;width:58px;height:38px;border-radius:9px;border:1px solid rgba(0,0,0,.08)}
+.rmtc .pr{display:inline-flex;align-items:center;gap:3px;font-weight:800;color:var(--ink)}.rmtc .pr i,.rmtcoin i{width:10px;height:10px;border-radius:50%;background:#f5b300;display:inline-block}
+.rmtc .lk{color:#8a6d00;font-weight:700}.rmtc .ok{color:#12a05c;font-weight:800}
+.rmtsub{grid-column:1/-1;font-size:12px;font-weight:900;color:var(--dim);margin:4px 2px 0}
+.rmthint{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.5}
+.rmtcoin{float:right;display:inline-flex;align-items:center;gap:4px;font-weight:900;color:var(--ink);background:#fff6d1;border-radius:99px;padding:1px 8px}
+.rmduel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rmduel span{background:#f1f3f8;border-radius:99px;padding:6px 11px;font-size:13px;font-weight:800}.rmduel span.ok{background:#e6f6ee;color:#12804a}
+.rmdrow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.btn.rmduelb{background:#fff0f2;border-color:#ffc9d1;color:#c8243c}
 .rmch{position:absolute;pointer-events:auto;display:flex;flex-direction:column;align-items:center}
-.rmav{width:100%;aspect-ratio:1;transition:transform .1s}
+.rmav{position:relative;width:100%;aspect-ratio:1;transition:transform .1s}
+.rmav::before{content:'';position:absolute;left:25%;right:25%;bottom:3%;height:11%;border-radius:50%;background:rgba(40,28,15,.2)}
 .rmav svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
 .rmch.mv .rmav{animation:rmBob .32s ease-in-out infinite}
 @keyframes rmBob{50%{margin-top:-3px}}
-.rmnm{margin-top:-4px;font-size:10.5px;font-weight:800;color:#fff;background:rgba(20,22,40,.62);border-radius:99px;padding:1px 7px;white-space:nowrap;max-width:140%;overflow:hidden;text-overflow:ellipsis}
-.rmch.me .rmnm{background:#2f5bea}
+.rmnm{margin-top:-4px;font-size:10.5px;font-weight:800;color:#2a2f45;background:rgba(255,255,255,.95);box-shadow:0 1px 3px rgba(0,0,0,.2);border-radius:99px;padding:1px 7px;white-space:nowrap;max-width:140%;overflow:hidden;text-overflow:ellipsis}
+.rmch.me .rmnm{background:#2f5bea;color:#fff}
 .rmsay{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:2px;background:#fff;color:#1f2433;border-radius:14px;padding:5px 10px;font-size:13px;font-weight:700;line-height:1.35;
   box-shadow:0 3px 10px rgba(0,0,0,.18);white-space:normal;width:max-content;max-width:190px;word-break:keep-all;opacity:0;pointer-events:none;z-index:2}
 .rmsay::after{content:'';position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
@@ -2941,7 +2978,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.06 20:30';
+const APP_VER='12.06 21:30';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -15131,7 +15168,7 @@ function btOnRoom(room){
     if(res){ BT.closed=true; btPaint(); return; }
     BT.view='menu';
     if(el('s-battle').classList.contains('on')||el('s-play').classList.contains('on')){
-      toast(room?'방에서 나왔어요':'방이 닫혔어요'); show('s-battle'); btPaint(); }
+      toast(room?'방에서 나왔어요':'방이 닫혔어요'); if(BT.home) return rmBackHome(); show('s-battle'); btPaint(); }
     return;
   }
   BT.room=room; BT.last=room;
@@ -15197,7 +15234,7 @@ function btPaintRoom(){
       ?`<button class="btn" id="btLeave">방 닫기</button>
         <button class="btn primary" id="btGo" ${canGo?'':'disabled'}>${P.length<2?'친구를 기다리는 중…':!canGo?'두 팀 이상에 친구가 있어야 해요':`${P.length}명으로 시작하기`}</button>`
       :`<button class="btn" id="btLeave">나가기</button>`}</div>`;
-  el('btLeave').onclick=async()=>{ await btLeave(); btPaint(); };
+  el('btLeave').onclick=async()=>{ await btLeave(); if(BT.home) return rmBackHome(); btPaint(); };
   el('btQr').onclick=()=>btQrOpen(room.code);
   if(el('btInv')) el('btInv').onclick=()=>btInvOpen('bt');
   if(INVK==='bt'&&el('ovInv')&&el('ovInv').classList.contains('on')) btInvPaint();
@@ -15697,10 +15734,11 @@ function btPaintResult(){
     <div class="btrow">
       ${live?`<button class="btn" id="btOut">방 나가기</button>`:`<button class="btn" id="btMenu">대전 처음으로</button>`}
       ${host?`<button class="btn primary" id="btAgain" ${final?'':'disabled'}>한 번 더</button>`:''}
-      <button class="btn" onclick="openSchool()">처음으로</button>
+      ${BT.home?'<button class="btn primary" id="btHome">🏠 마이룸으로 돌아가기</button>':'<button class="btn" onclick="openSchool()">처음으로</button>'}
     </div>`;
-  if(el('btOut')) el('btOut').onclick=async()=>{ await btLeave(); BT.view='menu'; btPaint(); };
-  if(el('btMenu')) el('btMenu').onclick=()=>{ BT.view='menu'; BT.closed=false; btPaint(); };
+  if(el('btHome')) el('btHome').onclick=()=>rmBackHome();
+  if(el('btOut')) el('btOut').onclick=async()=>{ await btLeave(); if(BT.home) return rmBackHome(); BT.view='menu'; btPaint(); };
+  if(el('btMenu')) el('btMenu').onclick=()=>{ if(BT.home) return rmBackHome(); BT.view='menu'; BT.closed=false; btPaint(); };
   if(el('btAgain')) el('btAgain').onclick=()=>{ el('btAgain').disabled=true; dbUpdate('battles/'+room.code,{st:'wait'}); };
 }
 function btReward(rank,n,score,my){
@@ -16309,7 +16347,7 @@ function mergeFrom(u){
   ME.own=uniq(ME.own,u.own).filter(id=>ITEM(id));
   ME.ownS=uniq(ownShapes(),u.ownS).filter(k=>CH_SHAPES.some(x=>x.k===k));
   ME.ownC=uniq(ownColors(),u.ownC).filter(k=>CH_COLORS.some(x=>x.k===k));
-  if(u.rm&&typeof u.rm==='object'){ const a=ME.rm||(ME.rm={}), b=u.rm; a.lv=Math.max(a.lv||0,b.lv||0);
+  if(u.rm&&typeof u.rm==='object'){ const a=ME.rm||(ME.rm={}), b=u.rm; a.lv=Math.max(a.lv||0,b.lv||0); if(b.st) a.st=1;
     a.inv=Object.assign({},b.inv||{},a.inv||{}); Object.keys(b.inv||{}).forEach(k=>{ a.inv[k]=Math.max(+a.inv[k]||0,+b.inv[k]||0); });
     a.fl=uniq(arr(a.fl),arr(b.fl)); a.wl=uniq(arr(a.wl),arr(b.wl)); }
   if(u.grd&&typeof u.grd==='object'){ const G0=ME.grd||(ME.grd={}); Object.keys(u.grd).forEach(k=>{ const v=+u.grd[k]||0; if(v&&(!G0[k]||v<G0[k])) G0[k]=v; }); }
@@ -16713,6 +16751,7 @@ function openSchool(){
   if(!ME) return;
   if(ME.guest){ guestLeave(); return; }
   if(typeof paintRoomBtn==='function') paintRoomBtn();
+  if(typeof BT!=='undefined') BT.home=null;
   stopTimer(); G=null;
   show('s-school');
   el('schoolHi').innerHTML=`<b>${esc(whoPlain(ME.sid))}</b>${ME.sid===TEACHER_ID?'':' 님'}, 오늘은 어디서 시작할까요?`;
@@ -20886,7 +20925,7 @@ if(window.visualViewport){
    roomGb/{주인}/{id}      방명록
    ME.rm = {inv:{물건:개수}, fl:[바닥], wl:[벽지], lv:방 크기}   — 코인과 함께 users 에 저장 (기존 상점에는 안 보여요) */
 const RM_SZ=[[10,8],[13,10],[16,12]], RM_LV_P=[0,3000,8000], RM_MAX=8;
-const RM_COL=['#7c9cf5','#f08a7c','#5cc99a','#f2c14e','#b28cf2','#8f99ad'];
+const RM_COL=['#c99a6b','#7c9cf5','#f08a7c','#5cc99a','#f2c14e','#b28cf2','#8f99ad'];   /* 12.06 첫 색은 나무색 */
 const RM_SHADE=(hex,k)=>{ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));
   return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join(''); };
 /* 물건 그림 — 한 칸 = 40, 위에서 살짝 비스듬히 본 모습 (윗면 밝게, 앞면 어둡게) */
@@ -20923,18 +20962,69 @@ const RM_ITEMS=[
   {k:'poly',n:'정다면체 진열장',cat:'math',p:1100,ms:1,w:2,h:1,solid:1,act:'poly',d:c=>RBOX(2,4,76,32,'#e9ecf3',6)+`<path d="M10 22 L16 10 L22 22 Z" fill="${RM_COL[0]}"/><rect x="26" y="12" width="10" height="10" fill="${RM_COL[1]}"/><path d="M40 16 L46 9 L52 16 L46 23 Z" fill="${RM_COL[2]}"/><path d="M56 17 L60 10 L66 10 L70 17 L63 23 Z" fill="${c}"/>`},
   {k:'unitL',n:'단위원 조명',cat:'math',p:1500,hs:1,w:1,h:1,solid:1,act:'unit',d:c=>`<ellipse cx="20" cy="34" rx="10" ry="3.5" fill="#555"/><rect x="18.8" y="22" width="2.4" height="12" fill="#666"/><circle cx="20" cy="13" r="11" fill="none" stroke="${c}" stroke-width="3"/><line x1="20" y1="13" x2="28" y2="7" stroke="#333" stroke-width="1.6"/><circle cx="28" cy="7" r="2.6" fill="#ffd23f"/>`},
   {k:'fibo',n:'피보나치 분수대',cat:'math',p:3200,hs:1,w:2,h:2,solid:1,act:'fibo',d:c=>`<ellipse cx="40" cy="50" rx="36" ry="24" fill="${RM_SHADE(c,-.3)}"/><ellipse cx="40" cy="45" rx="36" ry="24" fill="#bfe3ff"/><path d="M40 45 m0 0 a2 2 0 0 1 2 2 a4 4 0 0 1 -4 4 a6 6 0 0 1 -6 -6 a10 10 0 0 1 10 -10 a16 16 0 0 1 16 16" fill="none" stroke="${c}" stroke-width="3"/>`},
+  /* ── 12.06 기본 가구 더 ── */
+  {k:'wardrobe',n:'옷장',cat:'fur',p:520,w:2,h:1,solid:1,d:c=>RBOX(4,0,72,39,c,7)+`<line x1="40" y1="3" x2="40" y2="30" stroke="${RM_SHADE(c,-.35)}" stroke-width="1.6"/><circle cx="35" cy="17" r="2" fill="#fff" opacity=".85"/><circle cx="45" cy="17" r="2" fill="#fff" opacity=".85"/>`},
+  {k:'drawer',n:'서랍장',cat:'fur',p:260,w:1,h:1,solid:1,d:c=>RBOX(5,2,30,35,c,7)+[9,17,25].map(y=>`<rect x="8" y="${y-3}" width="24" height="1" fill="${RM_SHADE(c,-.3)}"/>`+RB(16,y,8,2.4,'#fff',1.2)).join('')},
+  {k:'stand',n:'협탁',cat:'fur',p:160,w:1,h:1,solid:1,d:c=>RBOX(7,10,26,26,c,7)+RB(15,20,10,2.6,'#fff',1.3)},
+  {k:'armchair',n:'1인 소파',cat:'fur',p:300,act:'sit',w:1,h:1,solid:1,d:c=>RBOX(6,2,28,16,RM_SHADE(c,-.15),5)+RBOX(7,14,26,22,c,6)+RB(2,11,8,25,RM_SHADE(c,-.25),4)+RB(30,11,8,25,RM_SHADE(c,-.25),4)},
+  {k:'beanbag',n:'빈백',cat:'fur',p:200,act:'sit',w:1,h:1,d:c=>`<ellipse cx="20" cy="28" rx="17" ry="9" fill="${RM_SHADE(c,-.3)}"/><path d="M4 26 Q3 8 20 7 Q37 8 36 26 Q20 34 4 26 Z" fill="${c}"/><ellipse cx="14" cy="15" rx="6" ry="3.5" fill="#fff" opacity=".3"/>`},
+  {k:'bench',n:'나무 벤치',cat:'fur',p:220,act:'sit',w:2,h:1,solid:1,d:c=>RB(10,26,4,11,'#7a5230',1)+RB(66,26,4,11,'#7a5230',1)+RBOX(4,10,72,20,c,6)+[22,40,58].map(x=>`<rect x="${x}" y="12" width="1" height="10" fill="${RM_SHADE(c,-.25)}"/>`).join('')},
+  {k:'stool',n:'동그란 스툴',cat:'fur',p:90,act:'sit',w:1,h:1,solid:1,d:c=>`<rect x="13" y="20" width="3" height="16" fill="#7a5230"/><rect x="24" y="20" width="3" height="16" fill="#7a5230"/><ellipse cx="20" cy="21" rx="13" ry="7" fill="${RM_SHADE(c,-.3)}"/><ellipse cx="20" cy="18" rx="13" ry="7" fill="${c}"/>`},
+  {k:'ctable',n:'낮은 탁자',cat:'fur',p:240,w:2,h:1,solid:1,d:c=>RBOX(6,10,68,24,c,6)+RB(16,13,14,9,'#fff',2)+`<circle cx="56" cy="17" r="5" fill="#fff"/><circle cx="56" cy="17" r="3" fill="#8b5a2b"/>`},
+  {k:'tv',n:'TV장',cat:'fur',p:560,w:2,h:1,solid:1,d:c=>RBOX(6,22,68,16,RM_SHADE(c,-.1),5)+RB(14,0,52,24,'#23252e',3)+RB(17,3,46,17,'#6ec3ff',2)+`<path d="M22 6 L34 6 L24 15 Z" fill="#fff" opacity=".35"/>`},
+  {k:'piano',n:'피아노',cat:'fur',p:900,act:'piano',w:2,h:1,solid:1,d:c=>RBOX(2,0,76,30,'#2b2b33',6)+RB(6,17,68,9,'#fff',1.5)+[0,1,3,4,5,7,8].map(i=>`<rect x="${11+i*8.4}" y="17" width="3.8" height="5.5" fill="#222"/>`).join('')+RB(24,31,32,7,c,2)},
+  {k:'fridge',n:'냉장고',cat:'fur',p:420,w:1,h:1,solid:1,d:c=>RBOX(7,0,26,39,'#eef2f7',5)+`<rect x="7" y="13" width="26" height="1.4" fill="#c5cdd8"/>`+RB(28,5,2,6,'#9aa4b2',1)+RB(28,18,2,8,'#9aa4b2',1)+`<circle cx="14" cy="7" r="2.4" fill="${c}"/><rect x="12" y="19" width="6" height="5" rx="1" fill="${RM_COL[3]}"/>`},
+  {k:'hanger',n:'옷걸이',cat:'fur',p:180,w:1,h:1,solid:1,d:c=>`<ellipse cx="20" cy="36" rx="9" ry="3" fill="#7a5230"/><rect x="18.8" y="4" width="2.4" height="32" fill="#8b5a2b"/><path d="M10 6 H30" stroke="#8b5a2b" stroke-width="2.4" stroke-linecap="round"/><path d="M11 7 L8 22 Q13 24 16 21 L15 7 Z" fill="${c}"/><path d="M25 7 L24 20 Q29 23 32 20 L29 7 Z" fill="${RM_COL[3]}"/>`},
+  {k:'mirror',n:'전신 거울',cat:'fur',p:260,w:1,h:1,solid:1,d:c=>RB(12,32,16,5,'#7a5230',2)+RB(11,1,18,33,c,9)+RB(14,4,12,27,'#dff1ff',6)+`<path d="M16 10 L22 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`},
+  {k:'easel',n:'그림 이젤',cat:'fur',p:300,act:'draw',w:1,h:1,solid:1,d:c=>`<path d="M10 38 L20 4 L30 38 M20 4 L20 38" stroke="#8b5a2b" stroke-width="2.2" fill="none"/>`+RB(7,7,26,20,'#fff',1.5)+`<circle cx="15" cy="13" r="3" fill="${RM_COL[3]}"/><path d="M9 25 L16 17 L22 22 L27 15 L31 25 Z" fill="${c}"/><rect x="6" y="26" width="28" height="2.4" fill="#8b5a2b"/>`},
+  {k:'tent',n:'캠핑 텐트',cat:'fur',p:780,act:'lie',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="73" rx="36" ry="5" fill="rgba(0,0,0,.12)"/><path d="M6 72 L40 10 L74 72 Z" fill="${c}"/><path d="M40 10 L74 72 L58 72 Z" fill="${RM_SHADE(c,-.25)}"/><path d="M30 72 L40 40 L50 72 Z" fill="#3a3550"/><path d="M40 10 L40 3" stroke="#7a5230" stroke-width="2"/><path d="M40 3 l7 3 -7 3 Z" fill="${RM_COL[3]}"/>`},
+  /* ── 12.06 소품 ── */
+  {k:'cushion',n:'방석',cat:'deco',p:70,act:'sit',w:1,h:1,rug:1,d:c=>`<rect x="6" y="9" width="28" height="26" rx="8" fill="${RM_SHADE(c,-.25)}"/><rect x="6" y="6" width="28" height="25" rx="8" fill="${c}"/><circle cx="20" cy="18" r="2" fill="${RM_SHADE(c,-.35)}"/>`},
+  {k:'rugR',n:'둥근 러그',cat:'deco',p:200,w:3,h:2,rug:1,d:c=>`<ellipse cx="60" cy="40" rx="56" ry="36" fill="${RM_SHADE(c,.55)}" stroke="${c}" stroke-width="5"/><ellipse cx="60" cy="40" rx="40" ry="24" fill="none" stroke="${RM_SHADE(c,.2)}" stroke-width="2" stroke-dasharray="4 4"/>`},
+  {k:'rugS',n:'줄무늬 러그',cat:'deco',p:180,w:2,h:2,rug:1,d:c=>RB(3,5,74,70,'#fff',6)+[0,1,2,3,4].map(i=>`<rect x="3" y="${9+i*13}" width="74" height="6" fill="${i%2?RM_SHADE(c,.4):c}"/>`).join('')},
+  {k:'rugH',n:'하트 러그',cat:'deco',p:220,w:2,h:2,rug:1,d:c=>`<path d="M40 72 C10 52 4 34 14 20 C24 8 36 14 40 24 C44 14 56 8 66 20 C76 34 70 52 40 72 Z" fill="${RM_SHADE(c,.45)}" stroke="${c}" stroke-width="4"/>`},
+  {k:'books',n:'책 더미',cat:'deco',p:90,w:1,h:1,solid:1,d:c=>[0,1,2,3].map(i=>RB(7+(i%2)*3,29-i*7,26-(i%3)*3,7,i===1?c:RM_COL[(i+2)%6],1.5)+`<rect x="${10+(i%2)*3}" y="${31-i*7}" width="${18-(i%3)*3}" height="1" fill="#fff" opacity=".6"/>`).join('')},
+  {k:'bigtree',n:'큰 화분 나무',cat:'deco',p:240,act:'water',w:1,h:1,solid:1,d:c=>RBOX(12,26,16,12,c,4)+`<rect x="19" y="14" width="2.4" height="13" fill="#7a5230"/><circle cx="20" cy="10" r="9" fill="#2f9a5a"/><circle cx="12" cy="15" r="7" fill="#3fae6a"/><circle cx="28" cy="14" r="7" fill="#57c27f"/><circle cx="20" cy="4" r="5" fill="#57c27f"/>`},
+  {k:'cactus',n:'선인장',cat:'deco',p:110,act:'water',w:1,h:1,solid:1,d:c=>RBOX(12,26,16,11,c,4)+`<rect x="16" y="6" width="8" height="22" rx="4" fill="#3fae6a"/><path d="M16 17 h-4 a3 3 0 0 1 -3 -3 v-4" stroke="#3fae6a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M24 14 h3 a3 3 0 0 0 3 -3 v-3" stroke="#3fae6a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="20" cy="6" r="2.2" fill="#ff7aa8"/>`},
+  {k:'flowers',n:'꽃병',cat:'deco',p:130,act:'water',w:1,h:1,solid:1,d:c=>`<path d="M14 22 Q12 36 20 37 Q28 36 26 22 Z" fill="${c}"/><path d="M20 22 L15 10 M20 22 L20 7 M20 22 L26 11" stroke="#3fae6a" stroke-width="1.6"/>`+[[15,10,'#ff7aa8'],[20,6,'#ffd23f'],[26,11,'#f08a7c']].map(([x,y,f])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${f}"/><circle cx="${x}" cy="${y}" r="1.3" fill="#fff"/>`).join('')},
+  {k:'aquarium',n:'어항',cat:'deco',p:380,act:'fish',w:1,h:1,solid:1,d:c=>RB(4,30,32,8,RM_SHADE(c,-.3),2)+RB(5,6,30,25,'#bfe7ff',4)+`<rect x="5" y="6" width="30" height="6" rx="3" fill="#e6f6ff"/><path d="M13 20 q5 -5 10 0 q-5 5 -10 0 Z M23 20 l4 -3 v6 Z" fill="#ff9f43"/><circle cx="29" cy="13" r="1.4" fill="#fff"/><circle cx="27" cy="17" r="1" fill="#fff"/><path d="M9 30 q2 -6 0 -10 M31 30 q-2 -5 1 -8" stroke="#3fae6a" stroke-width="1.8" fill="none"/>`},
+  {k:'catbed',n:'고양이 쿠션',cat:'deco',p:350,act:'cat',w:1,h:1,solid:1,d:c=>`<ellipse cx="20" cy="29" rx="17" ry="8" fill="${RM_SHADE(c,-.25)}"/><ellipse cx="20" cy="27" rx="16" ry="7" fill="${c}"/><ellipse cx="18" cy="24" rx="10" ry="6" fill="#f2b366"/><circle cx="27" cy="19" r="6" fill="#f2b366"/><path d="M22 16 L23 10 L27 14 Z M28 14 L32 10 L33 17 Z" fill="#f2b366"/><path d="M24.5 19 h2 M28.5 19 h2" stroke="#5a3a1a" stroke-width="1.2" stroke-linecap="round"/><path d="M9 25 q-5 -6 1 -9" stroke="#f2b366" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+  {k:'doghouse',n:'강아지 집',cat:'deco',p:420,act:'dog',w:1,h:1,solid:1,d:c=>RBOX(6,16,28,22,RM_SHADE(c,.25),5)+`<path d="M3 18 L20 4 L37 18 Z" fill="${c}"/><path d="M14 38 V28 a6 6 0 0 1 12 0 V38 Z" fill="#3a3550"/><circle cx="20" cy="32" r="4.4" fill="#fff"/><path d="M15.6 30 q-2 3 0 5 M24.4 30 q2 3 0 5" stroke="#c9a27a" stroke-width="2.4" fill="none"/><circle cx="18.6" cy="31.4" r=".8" fill="#333"/><circle cx="21.4" cy="31.4" r=".8" fill="#333"/><circle cx="20" cy="33.6" r=".9" fill="#333"/>`},
+  {k:'ball',n:'축구공',cat:'deco',p:80,act:'ball',w:1,h:1,d:c=>`<ellipse cx="20" cy="34" rx="9" ry="2.6" fill="rgba(0,0,0,.15)"/><circle cx="20" cy="22" r="11" fill="#fff" stroke="#333" stroke-width="1"/><path d="M20 17 l4.5 3.2 -1.7 5.3 h-5.6 l-1.7 -5.3 Z" fill="#333"/><path d="M20 11 v6 M24.5 20.2 l6 -2 M22.8 25.5 l3 5 M17.2 25.5 l-3 5 M15.5 20.2 l-6 -2" stroke="#333" stroke-width="1"/>`},
+  {k:'guitar',n:'기타',cat:'deco',p:340,act:'music',w:1,h:1,solid:1,d:c=>`<rect x="18.6" y="2" width="2.8" height="20" fill="#5a3a1a"/><rect x="17" y="0" width="6" height="5" rx="1.5" fill="#3a2a1a"/><ellipse cx="20" cy="30" rx="10" ry="8" fill="${c}"/><ellipse cx="20" cy="22" rx="7" ry="6" fill="${c}"/><circle cx="20" cy="26" r="2.6" fill="#3a2a1a"/><rect x="16" y="32" width="8" height="2" fill="#3a2a1a"/>`},
+  {k:'speaker',n:'스피커',cat:'deco',p:260,act:'music',w:1,h:1,solid:1,d:c=>RBOX(9,2,22,35,'#2b2d38',5)+`<circle cx="20" cy="10" r="4" fill="${c}"/><circle cx="20" cy="21" r="7" fill="${RM_SHADE(c,-.2)}"/><circle cx="20" cy="21" r="3" fill="#2b2d38"/>`},
+  {k:'trash',n:'휴지통',cat:'deco',p:60,w:1,h:1,solid:1,d:c=>`<path d="M12 12 L14 36 H26 L28 12 Z" fill="${c}"/><rect x="11" y="10" width="18" height="4" rx="2" fill="${RM_SHADE(c,-.25)}"/><path d="M17 16 L17.6 32 M23 16 L22.4 32" stroke="#fff" stroke-opacity=".4" stroke-width="1.4"/>`},
+  /* ── 12.06 벽 장식 더 ── */
+  {k:'shelfW',n:'벽 선반',cat:'wall',p:200,w:2,h:1,wall:1,d:c=>RB(4,25,72,4,RM_SHADE(c,-.35),1.5)+[0,1,2,3].map(i=>RB(8+i*5.5,9+(i%2)*2,4.5,16-(i%2)*2,RM_COL[i],1)).join('')+`<path d="M44 25 q0 -8 7 -8 q7 0 7 8 Z" fill="${c}"/><circle cx="51" cy="13" r="5" fill="#3fae6a"/>`+RB(62,15,9,10,'#fff',2)},
+  {k:'lights',n:'전구 줄',cat:'wall',p:260,w:3,h:1,wall:1,d:c=>`<path d="M2 5 Q31 22 60 7 Q89 22 118 5" stroke="#555" stroke-width="1.2" fill="none"/>`+[11,23,35,47,73,85,97,109].map((x,i)=>{ const L=x<60, t=L?(x-2)/58:(x-60)/58, y=L?5+(1-Math.pow(2*t-1,2))*8.5:7+(1-Math.pow(2*t-1,2))*7.5, f=[c,'#ffd23f','#ff7aa8','#5cc99a'][i%4];
+    return `<circle cx="${x}" cy="${y+6}" r="6" fill="${f}" opacity=".25"/><ellipse cx="${x}" cy="${y+6}" rx="2.7" ry="3.6" fill="${f}"/>`; }).join('')},
+  {k:'garland',n:'깃발 가랜드',cat:'wall',p:180,w:2,h:1,wall:1,d:c=>`<path d="M2 6 Q40 18 78 6" stroke="#8b5a2b" stroke-width="1.2" fill="none"/>`+[9,21,33,45,57,69].map((x,i)=>{ const t=(x-2)/76, y=6+(1-Math.pow(2*t-1,2))*6; return `<path d="M${x-5} ${y} L${x+5} ${y} L${x} ${y+12} Z" fill="${[c,'#ffd23f','#5cc99a','#ff7aa8'][i%4]}"/>`; }).join('')},
+  {k:'calendar',n:'달력',cat:'wall',p:120,act:'cal',w:1,h:1,wall:1,d:c=>RB(7,4,26,30,'#fff',3)+RB(7,4,26,9,c,3)+`<rect x="7" y="10" width="26" height="3" fill="${c}"/><circle cx="13" cy="5" r="1.4" fill="#333"/><circle cx="27" cy="5" r="1.4" fill="#333"/>`+[0,1,2,3].map(r=>[0,1,2,3,4].map(q=>`<rect x="${10+q*4.4}" y="${16+r*4.2}" width="2.8" height="2.6" fill="${r===2&&q===3?'#e5484d':'#c9cfdb'}"/>`).join('')).join('')},
+  {k:'mirrorW',n:'둥근 거울',cat:'wall',p:180,w:1,h:1,wall:1,d:c=>`<circle cx="20" cy="19" r="15" fill="${c}"/><circle cx="20" cy="19" r="12" fill="#dff1ff"/><path d="M13 15 L19 10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`},
+  {k:'starP',n:'별 포스터',cat:'wall',p:150,w:1,h:1,wall:1,d:c=>RB(6,2,28,34,'#23254a',2)+`<path d="M20 9 l3 6.2 6.8 1 -4.9 4.8 1.2 6.8 -6.1 -3.2 -6.1 3.2 1.2 -6.8 -4.9 -4.8 6.8 -1 Z" fill="${RM_SHADE(c,.2)}"/><circle cx="11" cy="31" r="1" fill="#fff"/><circle cx="29" cy="8" r="1" fill="#fff"/>`},
+  {k:'curtain',n:'커튼 창문',cat:'wall',p:380,act:'window',w:2,h:1,wall:1,d:c=>RB(10,4,60,30,'#8b6b4a',3)+RB(13,7,54,24,'#bfe3ff',2)+`<circle cx="52" cy="14" r="4" fill="#fff6c8"/><rect x="6" y="1" width="68" height="3" rx="1.5" fill="#7a5230"/><path d="M8 4 Q22 4 24 34 L8 34 Z" fill="${c}"/><path d="M72 4 Q58 4 56 34 L72 34 Z" fill="${c}"/><path d="M13 6 Q16 20 15 33 M67 6 Q64 20 65 33" stroke="${RM_SHADE(c,-.2)}" stroke-width="1.4" fill="none"/>`},
+  {k:'worldmap',n:'세계지도',cat:'wall',p:420,w:2,h:1,wall:1,d:c=>RB(4,3,72,32,c,3)+RB(7,6,66,26,'#bfe3ff',1.5)+`<path d="M12 12 q6 -3 10 1 q2 5 -3 7 q-4 1 -5 6 q-3 -2 -3 -7 Z M30 10 q8 -2 10 3 q-3 3 -1 7 q-4 5 -7 2 q2 -5 -2 -7 Z M44 11 q10 -3 16 2 q4 4 -2 6 q-6 -1 -8 3 q-5 -2 -6 -6 Z M58 24 q5 -1 7 2 q-2 3 -6 2 Z" fill="#5cc99a"/>`},
+  {k:'dart',n:'다트판',cat:'wall',p:240,act:'dart',w:1,h:1,wall:1,d:c=>`<circle cx="20" cy="19" r="15" fill="#23252e"/><circle cx="20" cy="19" r="12" fill="#f3e9d2"/><circle cx="20" cy="19" r="9" fill="${c}"/><circle cx="20" cy="19" r="6" fill="#f3e9d2"/><circle cx="20" cy="19" r="3" fill="#e5484d"/><path d="M28 10 L22 17" stroke="#333" stroke-width="1.4"/><path d="M28 10 l3 -3 m-3 3 l4 -1" stroke="#e5484d" stroke-width="1.4"/>`},
+  {k:'photo',n:'풍경 사진',cat:'wall',p:140,w:1,h:1,wall:1,d:c=>RB(5,5,30,26,c,2)+RB(8,8,24,20,'#cfeaff',1)+`<path d="M8 28 L16 17 L22 23 L26 19 L32 28 Z" fill="#5cc99a"/><circle cx="26" cy="13" r="2.6" fill="#ffd23f"/>`},
+  {k:'pascal',n:'파스칼 삼각형 포스터',cat:'wall',p:520,act:'pascal',w:1,h:1,wall:1,d:c=>`<rect x="5" y="1" width="30" height="36" rx="2" fill="#fffdf5" stroke="${c}" stroke-width="2"/>`+['1','1 1','1 2 1','1 3 3 1','1 4 6 4 1'].map((t,i)=>RT(20,10+i*6,t,5,i===4?RM_SHADE(c,-.3):'#333',800)).join('')},
+  /* ── 12.06 수학 기물 더 ── */
+  {k:'abacus',n:'주판',cat:'math',p:320,act:'abacus',w:1,h:1,solid:1,d:c=>RB(4,6,32,28,'#8b5a2b',3)+RB(7,9,26,22,'#f3e3c4',1.5)+`<rect x="7" y="15" width="26" height="1.6" fill="#8b5a2b"/>`+[11,17,23,29].map((x,i)=>`<rect x="${x-.5}" y="9" width="1" height="22" fill="#8b5a2b"/>`+[12,20,24,28].map((y,j)=>`<ellipse cx="${x}" cy="${y}" rx="2.7" ry="1.8" fill="${j===0?c:RM_COL[(i+j)%6]}"/>`).join('')).join('')},
+  {k:'tangram',n:'칠교 놀이판',cat:'math',p:360,act:'tangram',w:1,h:1,solid:1,d:c=>RBOX(3,6,34,30,'#fff',6)+`<path d="M8 9 L32 9 L20 18 Z" fill="${c}"/><path d="M8 9 L20 18 L8 27 Z" fill="${RM_COL[3]}"/><path d="M32 9 L32 21 L26 15 Z" fill="${RM_COL[2]}"/><path d="M20 18 L26 15 L32 21 L26 24 Z" fill="${RM_COL[4]}"/><path d="M8 27 L20 18 L26 24 L14 27 Z" fill="${RM_COL[1]}"/><path d="M14 27 L32 27 L32 21 Z" fill="${RM_COL[0]}"/>`},
+  {k:'rubik',n:'큐브',cat:'math',p:280,act:'rubik',w:1,h:1,solid:1,d:c=>{ const F=['#e5484d','#ffd23f','#2f5bea','#3fae6a','#ff9f43','#fff']; let s=`<path d="M8 12 L14 5 L38 5 L32 12 Z" fill="#3a3d4a"/><path d="M32 12 L38 5 L38 29 L32 36 Z" fill="#15161d"/>`+RB(8,12,24,24,'#23252e',2);
+    for(let r=0;r<3;r++) for(let q=0;q<3;q++) s+=`<rect x="${9.4+q*7.6}" y="${13.4+r*7.4}" width="6.4" height="6.2" rx="1" fill="${r===1&&q===1?c:F[(q*2+r*5)%6]}"/>`; return s; }},
+  {k:'moebius',n:'뫼비우스 띠',cat:'math',p:450,act:'moebius',w:1,h:1,solid:1,d:c=>RB(10,31,20,6,'#8b8f9c',2)+`<rect x="19" y="26" width="2" height="6" fill="#8b8f9c"/><path d="M7 17 C7 6 18 6 20 17 C22 28 33 28 33 17 C33 6 22 6 20 17 C18 28 7 28 7 17 Z" fill="none" stroke="${c}" stroke-width="5"/><path d="M7 17 C7 6 18 6 20 17" fill="none" stroke="${RM_SHADE(c,.45)}" stroke-width="2"/>`},
+  {k:'hourglass',n:'모래시계',cat:'math',p:200,act:'hour',w:1,h:1,solid:1,d:c=>RB(10,4,20,3.5,'#8b5a2b',1.5)+RB(10,33,20,3.5,'#8b5a2b',1.5)+`<path d="M12 7.5 Q12 18 19 20 Q12 22 12 33 H28 Q28 22 21 20 Q28 18 28 7.5 Z" fill="#dff1ff" stroke="#9fb2c8"/><path d="M14 31 Q16 26 20 25 Q24 26 26 31 Z M17 12 H23 Q22 16 20 18.5 Q18 16 17 12 Z" fill="${c}"/>`},
   /* ── 쓰는 기물 ── */
   {k:'pc',n:'컴퓨터 책상',cat:'act',p:900,w:2,h:1,solid:1,act:'pc',d:c=>RBOX(2,10,76,26,RM_SHADE(c,.1))+RB(24,0,32,20,'#333',3)+RB(27,3,26,14,'#7fd3ff',2)+RT(40,13,'1+1',7,'#1f2433')+RB(30,22,20,4,'#555',2)},
-  {k:'arcade',n:'게임기 (대전방 만들기)',cat:'act',p:1500,w:1,h:1,solid:1,act:'arcade',d:c=>RBOX(4,2,32,34,c,8)+RB(9,6,22,13,'#1f2433',2)+RT(20,16,'VS',8,'#ffd23f',900)+`<circle cx="14" cy="24" r="2.6" fill="#ffd23f"/><circle cx="26" cy="24" r="2.6" fill="#e5484d"/>`},
   {k:'trophy',n:'트로피 장식장',cat:'act',p:2000,w:2,h:1,solid:1,act:'trophy',d:c=>RBOX(2,4,76,32,RM_SHADE(c,-.35),6)+[14,40,66].map((x,i)=>`<path d="M${x-6} 9 h12 v5 a6 6 0 0 1 -12 0 Z" fill="${['#ffd23f','#c0c7d4','#d99a5b'][i]}"/><rect x="${x-1.5}" y="18" width="3" height="4" fill="#8b6b1f"/><rect x="${x-5}" y="22" width="10" height="3" fill="#8b6b1f"/>`).join('')},
   {k:'portal',n:'보스 포털',cat:'act',p:2800,w:2,h:2,act:'portal',rug:1,d:c=>`<ellipse cx="40" cy="44" rx="34" ry="24" fill="#2a1b5c"/><ellipse cx="40" cy="44" rx="27" ry="18" fill="none" stroke="${c}" stroke-width="5"/><ellipse cx="40" cy="44" rx="16" ry="10" fill="#7a4cf0" opacity=".8"/>`+RT(40,48,'BOSS',9,'#fff',900)},
   {k:'gb',n:'방명록 받침대',cat:'act',p:200,w:1,h:1,solid:1,act:'gb',d:c=>`<rect x="18" y="16" width="4" height="20" fill="#8b5a2b"/>`+RB(6,4,28,16,'#fff',3)+`<line x1="10" y1="9" x2="30" y2="9" stroke="${c}"/><line x1="10" y1="13" x2="26" y2="13" stroke="${c}"/>`}
 ];
 const RM_IT=k=>RM_ITEMS.find(x=>x.k===k);
 /* 12.06 기본은 깔끔한 무늬 없는 바닥 — 모눈·좌표평면처럼 보이는 격자 무늬는 쓰지 않아요 (꾸미기 중에만 옅은 칸 선이 보여요) */
-const RM_FL=[{k:'plain',n:'기본 바닥',p:0,a:'#f4f1ec'},{k:'wood',n:'나무 마루',p:180,a:'#ecd8b8',plank:'#e2c99f'},{k:'cream',n:'크림 카펫',p:220,a:'#fbf3e4'},
+const RM_FL=[{k:'plain',n:'기본 마루',p:0,a:'#efe3cf'},{k:'wood',n:'진한 나무 마루',p:180,a:'#d9b48a',plank:'#c39a6c'},{k:'cream',n:'크림 카펫',p:220,a:'#fbf3e4'},
   {k:'mint',n:'민트 카펫',p:300,a:'#dff4ea'},{k:'sky',n:'하늘 카펫',p:300,a:'#e3edff'},{k:'tess',n:'테셀레이션',p:900,a:'#ffe7c2',b:'#ffd59a',tri:1},{k:'night',n:'별빛 바닥',p:2000,a:'#2a2f5c',star:1,ms:1}];
-const RM_WL=[{k:'plain',n:'하얀 벽',p:0,a:'#f4f1ea'},{k:'stripe',n:'줄무늬 벽',p:160,a:'#eef3ff',s:'#dbe5ff'},{k:'peach',n:'살구 벽',p:160,a:'#ffe4d6'},
+const RM_WL=[{k:'plain',n:'기본 벽',p:0,a:'#f8f2e8'},{k:'stripe',n:'줄무늬 벽',p:160,a:'#eef3ff',s:'#dbe5ff'},{k:'peach',n:'살구 벽',p:160,a:'#ffe4d6'},
   {k:'chalk',n:'칠판 벽',p:500,a:'#2f5d4a'},{k:'formula',n:'공식 벽지',p:900,a:'#fdf7e7',f:1,ms:1},{k:'galaxy',n:'은하수 벽',p:2200,a:'#241a5c',star:1,hs:1}];
 let ROOM=null;   /* 지금 들어가 있는 방 */
 const rmMine=()=>{ const r=ME.rm||(ME.rm={}); r.inv=r.inv||{}; r.fl=arr(r.fl); r.wl=arr(r.wl); if(!r.fl.includes('plain')) r.fl.unshift('plain'); if(!r.wl.includes('plain')) r.wl.unshift('plain'); r.lv=r.lv||0; return r; };
@@ -20950,6 +21040,8 @@ async function openRoom(owner){
   if(ME.guest) return toast('마이룸은 학번으로 들어온 친구만 쓸 수 있어요');
   if(!roomOpen()) return toast('마이룸은 아직 닫혀 있어요 · 선생님이 열면 들어갈 수 있어요');
   if(ROOM) await rmLeave(true);
+  if(typeof BT!=='undefined') BT.home=null;
+  if(owner===ME.sid&&rmStarter()) saveMe();
   stopTimer(); G=null;
   let data=await dbGet('rooms/'+owner,null);
   if(!data&&owner!==ME.sid){
@@ -20957,6 +21049,7 @@ async function openRoom(owner){
     data={lv:0,fl:'plain',wl:'plain',it:{}};
   }
   data=data||{lv:rmMine().lv,fl:'plain',wl:'plain',it:{}};
+  if(owner===ME.sid) rmStarterPlace(data);
   if(data.ban&&data.ban[ME.sid]&&serverNow()-data.ban[ME.sid]<10*60000) return toast('지금은 이 방에 들어갈 수 없어요');
   if(owner!==ME.sid){ const lv=await dbGet('roomLive/'+owner,{})||{}, n=Object.entries(lv).filter(([s,p])=>s!==ME.sid&&p&&serverNow()-(p.at||0)<20000).length;
     if(n>=RM_MAX) return toast(`방이 꽉 찼어요 (최대 ${RM_MAX}명)`); }
@@ -20965,6 +21058,7 @@ async function openRoom(owner){
     edit:false, sel:null, place:null, lastSend:0, lastBeat:0, raf:0, offs:[], say:{}, ownerU:null};
   show('s-room'); rmBuild();
   ROOM.offs.push(await dbOn('roomLive/'+owner,v=>rmLive(v||{})));
+  ROOM.offs.push(await dbOn('roomDuel/'+owner,v=>{ if(ROOM&&ROOM.own===owner) rmDuelOn(v); }));
   ROOM.offs.push(await dbOn('roomLike/'+owner,v=>{ if(!ROOM||ROOM.own!==owner) return; v=v||{}; ROOM.likes=Object.keys(v).length; ROOM.liked=!!v[ME.sid]; rmHead(); }));
   ROOM.offs.push(await dbOn('rooms/'+owner,v=>{ if(!ROOM||ROOM.own!==owner||!v) return; if(ROOM.mine&&(ROOM.edit||ROOM.saving)) return;
     if(v.ban&&v.ban[ME.sid]&&serverNow()-v.ban[ME.sid]<10*60000&&!ROOM.mine){ toast('방 주인이 방에서 내보냈어요'); return rmLeave(); }
@@ -20975,8 +21069,17 @@ async function openRoom(owner){
   ROOM.raf=requestAnimationFrame(rmTick);
   LIVE.last=''; if(typeof livePing==='function') livePing(true);
 }
+/* 12.06 처음 쓰는 방 — 기본 가구 세트를 한 번 받고, 빈 방이면 알맞게 놓아 줘요 */
+const RM_STARTER=[['bed',0,0],['lamp',2,0],['desk',6,0],['chair',6,1],['plant',9,0],['rugR',3,3],['window',1,-1],['clock',5,-1]];
+function rmStarter(){ const r=rmMine(); if(r.st) return false; r.st=1; RM_STARTER.forEach(([k])=>{ r.inv[k]=(r.inv[k]||0)+1; }); return true; }
+function rmStarterPlace(d){
+  d.it=d.it||{}; Object.keys(d.it).forEach(id=>{ if(!d.it[id]||!RM_IT(d.it[id].k)) delete d.it[id]; });
+  if(Object.keys(d.it).length||d.st0) return; d.st0=1; const r=rmMine(), used={};
+  RM_STARTER.forEach(([k,x,y],i)=>{ if(((r.inv[k]||0)-(used[k]||0))<=0) return; used[k]=(used[k]||0)+1; d.it['s'+i]={k,x,y,c:{bed:1,rugR:5,lamp:4,plant:2,clock:1}[k]||0}; });
+  d.fl=d.fl||'plain'; d.wl=d.wl||'plain'; setTimeout(()=>{ if(ROOM&&ROOM.mine) rmSave(true); },400);
+}
 async function rmLeave(silent){
-  const R=ROOM; if(!R) return; ROOM=null;
+  const R=ROOM; if(!R) return; ROOM=null; clearTimeout(R.duelTm); if(el('rmOvDuel')) el('rmOvDuel').classList.remove('on');
   cancelAnimationFrame(R.raf); R.offs.forEach(f=>{ try{ f(); }catch(e){} });
   try{ const db=await fbInit(); if(db) db.ref(ROOT+'/roomLive/'+R.own+'/'+ME.sid).onDisconnect().cancel(); }catch(e){}
   dbSet('roomLive/'+R.own+'/'+ME.sid,null);
@@ -20987,11 +21090,11 @@ async function rmLeave(silent){
 function rmBuild(){
   const b=el('rmBody');
   b.innerHTML=`<div class="rmhead" id="rmHead"></div>
-    <div class="rmstage" id="rmStage"><div class="rmworld" id="rmWorld"><div class="rmwall" id="rmWall"></div><div class="rmfloor" id="rmFloor"></div><div class="rmlayer" id="rmLayer"></div><div class="rmghost" id="rmGhost"></div></div></div>
+    <div class="rmstage" id="rmStage"><div class="rmworld" id="rmWorld"><div class="rmwall" id="rmWall"></div><div class="rmfloor" id="rmFloor"></div><div class="rmlayer" id="rmLayer"></div></div></div>
     <div class="rmctl" id="rmCtl">
       <div class="rmjoy" id="rmJoy"><i></i></div>
       <div class="rmside"><button class="btn primary rmact" id="rmAct" style="display:none"></button>
-        <div class="rmems" id="rmEms"><button class="btn sm" id="rmEmB">🙋 동작</button><span id="rmEmL">${RM_EMO.map(x=>`<button class="btn sm" data-em="${x.k}">${x.n}</button>`).join('')}</span></div>
+        <div class="rmems" id="rmEms"><button class="btn sm" id="rmEmB">🙋 동작</button><button class="btn sm rmduelb" id="rmDuelB" style="display:none">⚔️ 다 같이 대결</button><span id="rmEmL">${RM_EMO.map(x=>`<button class="btn sm" data-em="${x.k}">${x.n}</button>`).join('')}</span></div>
         <div class="cthread rmthread" id="rmLog"></div>
         <form class="crow rmtalk" id="rmTalk"><input class="cin" id="rmIn" maxlength="40" placeholder="메시지를 써요" autocomplete="off"><button class="btn primary" type="submit">보내기</button></form></div>
     </div>
@@ -21000,6 +21103,7 @@ function rmBuild(){
   el('rmTalk').onsubmit=e=>{ e.preventDefault(); rmSay(el('rmIn').value); el('rmIn').value=''; el('rmIn').blur(); };
   el('rmAct').onclick=()=>rmDoAct();
   el('rmEmB').onclick=()=>el('rmEms').classList.toggle('on');
+  el('rmDuelB').onclick=()=>rmDuelAsk();
   el('rmEmL').querySelectorAll('[data-em]').forEach(x=>x.onclick=()=>{ rmEmo(x.dataset.em); el('rmEms').classList.remove('on'); });
   el('rmStage').addEventListener('pointerdown',rmStageTap);
   document.addEventListener('keydown',rmKey); document.addEventListener('keyup',rmKey);
@@ -21010,30 +21114,37 @@ function rmHead(){
   if(!ROOM||!el('rmHead')) return;
   const n=1+Object.keys(ROOM.others).length, nm=ROOM.mine?rmName(ROOM.data,ME.sid):rmName(ROOM.data,ROOM.own);
   const ownerIn=ROOM.mine||!!ROOM.others[ROOM.own];
-  el('rmHead').innerHTML=`<div class="rmtt"><b>🏠 ${esc(nm)}</b><small>${ROOM.mine?'내 방':`${esc(ROOM.own)}${ownerIn?' · 주인이 있어요':' · 주인은 지금 없어요'}`} · 👥 ${n}명 · ❤️ ${ROOM.likes||0}</small></div>
-    <div class="rmbtns">${ROOM.mine?`<button class="btn sm${ROOM.edit?' primary':''}" id="rmEditB">${ROOM.edit?'✔ 꾸미기 끝':'🎨 꾸미기'}</button><button class="btn sm" id="rmShopB">🛒 상점</button>`:`<button class="btn sm${ROOM.liked?' primary':''}" id="rmLikeB">${ROOM.liked?'❤️ 좋아요 했어요':'🤍 좋아요'}</button><button class="btn sm" id="rmHomeB">🏠 내 방</button>`}
-      <button class="btn sm" id="rmVisitB">🚪 놀러 가기</button><button class="btn sm" id="rmInvB">📨 초대</button><button class="btn sm" id="rmGbB">📒 방명록</button><button class="btn sm" id="rmOutB">나가기</button></div>`;
+  const btns=ROOM.edit?`<button class="btn sm" id="rmNmB">✏️ 방 이름</button><button class="btn sm" id="rmShopB">📏 방 넓히기</button><button class="btn sm primary" id="rmEditB">✔ 다 꾸몄어요</button>`
+    :(ROOM.mine?`<button class="btn sm primary" id="rmEditB">🎨 꾸미기</button><button class="btn sm" id="rmShopB">🛒 상점</button>`
+      :`<button class="btn sm${ROOM.liked?' primary':''}" id="rmLikeB">${ROOM.liked?'❤️ 좋아요 했어요':'🤍 좋아요'}</button><button class="btn sm" id="rmHomeB">🏠 내 방</button>`)
+     +`<button class="btn sm" id="rmVisitB">🚪 놀러 가기</button><button class="btn sm" id="rmInvB">📨 초대</button><button class="btn sm" id="rmGbB">📒 방명록</button><button class="btn sm" id="rmOutB">나가기</button>`;
+  el('rmHead').innerHTML=`<div class="rmtt"><b>🏠 ${esc(nm)}</b><small>${ROOM.edit?'🎨 꾸미는 중 — 다 하면 오른쪽 위 단추를 눌러요':`${ROOM.mine?'내 방':`${esc(ROOM.own)}${ownerIn?' · 주인이 있어요':' · 주인은 지금 없어요'}`} · 👥 ${n}명 · ❤️ ${ROOM.likes||0}`}</small></div>
+    <div class="rmbtns">${btns}</div>`;
   const on=(id,f)=>{ if(el(id)) el(id).onclick=f; };
-  on('rmEditB',()=>rmEditToggle()); on('rmShopB',()=>rmShop()); on('rmHomeB',()=>openRoom(ME.sid));
+  on('rmEditB',()=>rmEditToggle()); on('rmShopB',()=>{ if(ROOM.edit) RM_SHOP_CAT='size'; rmShop(); }); on('rmHomeB',()=>openRoom(ME.sid));
+  on('rmNmB',()=>{ const v=prompt('방 이름 (12글자까지)',ROOM.data.nm||''); if(v==null) return; const n=dmClean(v).trim().slice(0,12); ROOM.data.nm=n||null; rmHead(); rmSave(true); });
   on('rmLikeB',()=>{ const on=!ROOM.liked; ROOM.liked=on; ROOM.likes=(ROOM.likes||0)+(on?1:-1); rmHead(); dbSet(`roomLike/${ROOM.own}/${ME.sid}`,on?serverNow():null); if(on) rmEmo('heart'); });
   on('rmVisitB',()=>rmVisitList()); on('rmInvB',()=>rmInvite()); on('rmGbB',()=>rmGuestbook()); on('rmOutB',()=>rmLeave());
+  rmDuelBtnPaint();
 }
 function rmLayout(){
   if(!ROOM||!el('rmStage')) return;
-  const st=el('rmStage'), cw=st.clientWidth||360, vh=window.innerHeight||700;
-  const maxH=Math.max(220,vh-(ROOM.edit?330:290));
-  ROOM.T=Math.max(22,Math.min(58,Math.floor(Math.min(cw/ROOM.W,maxH/(ROOM.H+1.3)))));
-  const T=ROOM.T, wh=Math.round(T*1.3), w=el('rmWorld');
+  const st=el('rmStage'), cw=(st.clientWidth||360)-16, vh=window.innerHeight||700;
+  const maxH=Math.max(220,vh-(ROOM.edit?380:290));
+  ROOM.T=Math.max(22,Math.min(58,Math.floor(Math.min(cw/ROOM.W,maxH/(ROOM.H+1.7)))));
+  const T=ROOM.T, wh=Math.round(T*1.7), w=el('rmWorld');
   w.style.width=ROOM.W*T+'px'; w.style.height=(ROOM.H*T+wh)+'px'; w.style.setProperty('--T',T+'px'); w.style.setProperty('--wh',wh+'px');
-  st.style.height=Math.min(ROOM.H*T+wh,maxH+wh)+'px';
+  st.style.height=(Math.min(ROOM.H*T+wh,maxH+wh)+16)+'px';
   ROOM.wh=wh; rmPaintStatic();
 }
 function rmFloorCSS(f){ const T=(ROOM&&ROOM.T)||40;
+  if(f.k==='plain') return `background:#efe3cf;background-image:radial-gradient(ellipse at 50% 0,rgba(255,255,255,.55),transparent 70%),repeating-linear-gradient(180deg,rgba(140,100,55,.10) 0 1px,transparent 1px ${T*.5}px)`;
   if(f.plank) return `background:${f.a};background-image:repeating-linear-gradient(0deg,${f.plank} 0 1.5px,transparent 1.5px ${T*.5}px)`;
   if(f.tri) return `background:${f.a};background-image:linear-gradient(135deg,${f.b} 25%,transparent 25%),linear-gradient(225deg,${f.b} 25%,transparent 25%);background-size:${T}px ${T}px`;
   if(f.star) return `background:${f.a};background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ffd23f 1px,transparent 1.5px);background-size:${T*1.3}px ${T*1.3}px,${T*2.1}px ${T*2.1}px;background-position:0 0,${T*.6}px ${T*.4}px`;
   return `background:${f.a}`; }
 function rmWallCSS(w){ const T=(ROOM&&ROOM.T)||40;
+  if(w.k==='plain') return `background:#f8f2e8;background-image:linear-gradient(180deg,transparent 0 70%,#d6c09c 70%,#d6c09c calc(70% + 3px),#efe3cf calc(70% + 3px)),linear-gradient(180deg,#fbf7f0,#f4ecdf)`;
   if(w.s) return `background:${w.a};background-image:repeating-linear-gradient(90deg,${w.s} 0 ${T/4}px,transparent ${T/4}px ${T/2}px)`;
   if(w.star) return `background:${w.a};background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:${T*.9}px ${T*.9}px`;
   if(w.f) return `background:${w.a}`;
@@ -21049,12 +21160,17 @@ function rmPaintStatic(){
   L.querySelectorAll('.rmit').forEach(x=>x.remove());
   Object.entries(d.it||{}).forEach(([id,it])=>{ const I=RM_IT(it&&it.k); if(!I) return;
     const e=document.createElement('div'); e.className='rmit'+(I.rug?' rug':'')+(I.wall?' wall':'')+(it.on?' lit':'')+(ROOM.edit&&ROOM.sel===id?' sel':''); e.dataset.id=id;
-    const x=it.x*T, y=I.wall?Math.round(ROOM.wh*.12):ROOM.wh+it.y*T, wpx=I.w*T, hpx=I.wall?Math.round(ROOM.wh*.76):I.h*T;
-    e.style.cssText=`left:${x}px;top:${y}px;width:${wpx}px;height:${hpx}px;z-index:${I.rug?2:I.wall?3:10+Math.round((it.y+I.h)*10)};${it.f?'transform:scaleX(-1);':''}`;
+    const B=rmItBox(it,I);
+    e.style.cssText=`left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;z-index:${I.rug?2:I.wall?3:10+Math.round((it.y+I.h)*10)};${it.f?'transform:scaleX(-1);':''}`;
     e.innerHTML=`<svg viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}" preserveAspectRatio="none">${I.d(RM_COL[it.c||0])}</svg>`;
     L.appendChild(e); });
   rmPaintPeople(true);
+  if(ROOM.edit&&!ROOM.drag) rmToolPaint();
 }
+/* 물건 자리(화면 픽셀) — 벽 장식은 벽 위쪽 가운데쯤에 걸려요 */
+function rmItBox(it,I){ const T=ROOM.T||40, wh=ROOM.wh||T*1.7;
+  if(I.wall){ const h=Math.round(T*.95); return {x:it.x*T, y:Math.round(wh*.4-h/2), w:I.w*T, h}; }
+  return {x:it.x*T, y:wh+it.y*T, w:I.w*T, h:I.h*T}; }
 function rmChHTML(sid,p){
   return `<div class="rmemo"></div><div class="rmzz">💤</div><div class="rmav">${avatarSVG(p.ch||{},{tight:true})}</div><div class="rmnm">${esc(p.nk||sid)}${sid===ROOM.own?' 🏠':''}</div><div class="rmsay"></div>`;
 }
@@ -21132,10 +21248,11 @@ function rmJoyBind(){
 }
 function rmTilePt(e){ const w=el('rmWorld').getBoundingClientRect(), T=ROOM.T; return {fx:(e.clientX-w.left)/T, fy:(e.clientY-w.top-ROOM.wh)/T}; }
 function rmStageTap(e){
-  if(!ROOM||e.target.closest('.rmch.me')) return;
+  if(!ROOM) return;
+  if(ROOM.edit) return rmEditDown(e);
+  if(e.target.closest('.rmch.me')) return;
   const oc=e.target.closest('.rmch'); if(oc&&!ROOM.edit){ const sid=oc.dataset.s; if(ROOM.mine&&sid!==ME.sid){ rmGuestMenu(sid); return; } }
   const {fx,fy}=rmTilePt(e);
-  if(ROOM.edit) return rmEditTap(fx,fy,e);
   if(fy<0||fx<0||fx>ROOM.W||fy>ROOM.H) return;
   ROOM.tgt={x:Math.max(.4,Math.min(ROOM.W-.4,fx)),y:Math.max(.4,Math.min(ROOM.H-.4,fy))};
 }
@@ -21149,8 +21266,10 @@ function rmNear(){
   const key=best?best.id+(R.me.st||'')+(best.it.on?'1':''):''; if(b._k===key) return; b._k=key; R.near=best;
   if(!best){ b.style.display='none'; return; }
   const LB={note:'📖 정리 노트 보기',dice:'🎲 주사위 굴리기',hanoi:'🗼 하노이 탑',soma:'🧊 소마 큐브',globe:'🌏 지구본 돌리기',scope:'🔭 망원경 보기',pyth:'📐 퍼즐 풀기',poly:'🔷 정다면체 보기',
-    unit:'💡 단위원 켜기',fibo:'⛲ 분수대 보기',pc:'💻 연습·실전 하러 가기',arcade:'⚔️ 대전방 만들고 모두 초대',trophy:'🏆 트로피 보기',portal:'🛡 보스전 들어가기',gb:'📒 방명록 쓰기',
-    study:'✏️ 공부하기 (정리 노트)',sit:R.me.st?'🧍 일어나기':'🪑 앉기',lie:R.me.st?'🧍 일어나기':'😴 눕기',water:'💧 물 주기',lamp:best.it.on?'💡 불 끄기':'💡 불 켜기',window:'🪟 창밖 보기',clock:'🕐 시계 보기'};
+    unit:'💡 단위원 켜기',fibo:'⛲ 분수대 보기',pc:'💻 연습·실전 하러 가기',trophy:'🏆 트로피 보기',portal:'🛡 보스전 들어가기',gb:'📒 방명록 쓰기',
+    study:'✏️ 공부하기 (정리 노트)',sit:R.me.st?'🧍 일어나기':'🪑 앉기',lie:R.me.st?'🧍 일어나기':'😴 눕기',water:'💧 물 주기',lamp:best.it.on?'💡 불 끄기':'💡 불 켜기',window:'🪟 창밖 보기',clock:'🕐 시계 보기',
+    piano:'🎹 피아노 치기',music:'🎵 음악 틀기',fish:'🐟 물고기 보기',cat:'🐱 쓰다듬기',dog:'🐶 같이 놀기',draw:'🎨 그림 그리기',ball:'⚽ 공 차기',cal:'📅 달력 보기',dart:'🎯 다트 던지기',
+    abacus:'🧮 주판 놓기',tangram:'🧩 칠교 놀이',rubik:'🧊 큐브 돌리기',moebius:'➰ 뫼비우스 띠 보기',pascal:'🔺 포스터 보기',hour:'⏳ 모래시계 뒤집기'};
   b.textContent=LB[best.I.act]||'쓰기'; b.style.display='';
 }
 const RM_FACT={
@@ -21161,8 +21280,24 @@ const RM_FACT={
   pyth:()=>{ const T=[[3,4,5],[5,12,13],[6,8,10],[8,15,17],[7,24,25],[9,12,15]][Math.floor(Math.random()*6)]; return `${T[0]}² + ${T[1]}² = ${T[2]}²  (${T[0]**2} + ${T[1]**2} = ${T[2]**2})`; },
   poly:()=>'정다면체는 딱 5가지: 정사면체 · 정육면체 · 정팔면체 · 정십이면체 · 정이십면체',
   unit:()=>{ const a=[[30,'½','√3/2'],[45,'√2/2','√2/2'],[60,'√3/2','½']][Math.floor(Math.random()*3)]; return `sin ${a[0]}° = ${a[1]} · cos ${a[0]}° = ${a[2]} · sin²θ + cos²θ = 1`; },
-  fibo:()=>'1, 1, 2, 3, 5, 8, 13, 21, 34 … 앞의 두 수를 더해요 · 이웃한 두 수의 비 → 황금비 1.618…'
+  fibo:()=>'1, 1, 2, 3, 5, 8, 13, 21, 34 … 앞의 두 수를 더해요 · 이웃한 두 수의 비 → 황금비 1.618…',
+  piano:()=>rmPick(['🎹 도-미-솔 ♪ 높은 도는 낮은 도보다 진동수가 2배','🎹 피아노 건반은 88개 (흰 건반 52 + 검은 건반 36)','🎹 ♪ 반짝반짝 작은 별~']),
+  music:()=>rmPick(['🎵 4/4박자: 한 마디에 4분음표가 4개','🎸 줄을 반으로 누르면 한 옥타브 높은 소리','🔊 쿵짝 쿵짝 ♪']),
+  fish:()=>rmPick(['🐟 물고기가 빙글빙글 헤엄쳐요','🐠 어항 물 30 L = 30000 mL','🐟 뻐끔뻐끔…']),
+  cat:()=>rmPick(['🐱 야옹~','🐱 고양이가 기지개를 켜요','🐱 골골골…']),
+  dog:()=>rmPick(['🐶 멍멍!','🐶 꼬리를 살랑살랑','🐶 산책 가자!']),
+  draw:()=>rmPick(['🎨 원을 그렸어요 — 둘레는 2πr','🎨 정삼각형을 그렸어요 — 세 각이 모두 60°','🎨 무지개 일곱 색을 칠했어요']),
+  ball:()=>rmPick(['⚽ 슛! 축구공은 정오각형 12개 + 정육각형 20개','⚽ 공은 구 — 겉넓이는 4πr²','⚽ 골~인!']),
+  cal:()=>{ const d=new Date(), n=Math.floor((d-new Date(d.getFullYear(),0,1))/864e5)+1; return `📅 ${d.getMonth()+1}월 ${d.getDate()}일 · 올해의 ${n}번째 날이에요`; },
+  dart:()=>{ const s=rmPick([0,5,10,20,50]); return s?`🎯 ${s}점!${s===50?' 한가운데 명중!':''}`:'🎯 아깝다, 빗나갔어요'; },
+  abacus:()=>'🧮 주판: 윗알 하나는 5, 아랫알 하나는 1 — 9 = 5 + 4',
+  tangram:()=>'🧩 칠교 7조각을 모두 모으면 큰 정사각형 하나!',
+  rubik:()=>'🧊 큐브를 섞는 방법은 약 4.3 × 10¹⁹ 가지 — 그래도 20번 안에 맞출 수 있어요',
+  moebius:()=>'➰ 뫼비우스 띠는 면도 하나, 테두리도 하나!',
+  pascal:()=>'🔺 파스칼 삼각형: 위의 두 수를 더해요 · n번째 줄의 합은 2ⁿ',
+  hour:()=>'⏳ 1분 = 60초 · 1시간 = 3600초 · 하루 = 86400초'
 };
+const rmPick=a=>a[Math.floor(Math.random()*a.length)];
 async function rmDoAct(){
   const N=ROOM&&ROOM.near; if(!N) return; const a=N.I.act;
   if(a==='note'||a==='study'){ const t=(CUR&&CUR.topic)||'addsub'; return openBookModal(t); }
@@ -21180,7 +21315,6 @@ async function rmDoAct(){
   if(a==='portal'){ await rmLeave(true); return openBossJoin(); }
   if(a==='gb') return rmGuestbook();
   if(a==='trophy') return rmTrophy();
-  if(a==='arcade') return rmArcade();
 }
 /* ── 말풍선 ── */
 async function rmSay(x,sys){
@@ -21212,34 +21346,55 @@ function rmStand(){ const R=ROOM; if(!R||!R.me.st) return; R.me.st=0; if(R.back&
   R.back=null; rmSend(true); }
 /* 학교 고르기 화면의 마이룸 버튼 — 닫혀 있으면 자물쇠 */
 function paintRoomBtn(){ const b=el('roomBtn'), k=el('roomLk'); if(!b) return; const op=!ME||roomOpen(); b.classList.toggle('lk',!op); if(k) k.innerHTML=op?'':` ${LOCKI}`; b.title=op?'':'선생님이 열면 들어갈 수 있어요'; }
-/* ── 꾸미기 (내 방만) ── */
+/* ── 꾸미기 (내 방만) — 12.06 쉬워진 꾸미기: 아래 칸에서 누르면 방에 놓이고, 방 안 물건은 끌어서 옮겨요 ── */
+const RM_CATS=[['fur','🛋 가구'],['deco','🧸 소품'],['wall','🖼 벽 장식'],['math','📐 수학'],['act','🎮 놀이'],['skin','🟫 바닥·벽지']];
+let RM_TAB='fur';
 function rmEditToggle(){
   if(!ROOM||!ROOM.mine) return;
-  ROOM.edit=!ROOM.edit; ROOM.sel=null; ROOM.place=null; ROOM.joy={x:0,y:0}; ROOM.tgt=null;
+  ROOM.edit=!ROOM.edit; ROOM.sel=null; ROOM.drag=null; ROOM.joy={x:0,y:0}; ROOM.tgt=null; if(ROOM.me.st) rmStand();
   el('rmCtl').style.display=ROOM.edit?'none':''; el('rmWorld').classList.toggle('editing',ROOM.edit); rmHead(); rmLayout(); rmEditPaint();
   if(!ROOM.edit) rmSave(true);
 }
 function rmInvLeft(k){ return ((rmMine().inv||{})[k]||0)-rmPlacedCount(k); }
 function rmEditPaint(){
-  const b=el('rmEdit'); if(!ROOM||!ROOM.edit){ b.innerHTML=''; b.style.display='none'; el('rmGhost').style.display='none'; return; }
-  b.style.display='';
-  const S=ROOM.sel&&ROOM.data.it[ROOM.sel], SI=S&&RM_IT(S.k), r=rmMine();
-  const own=RM_ITEMS.filter(I=>(r.inv[I.k]||0)>0);
-  b.innerHTML=ROOM.place?`<div class="rmeb"><b>${esc(RM_IT(ROOM.place.k).n)}</b> — 놓을 자리를 눌러요${RM_IT(ROOM.place.k).wall?' (벽 위쪽)':''} <button class="btn sm" id="rmPlNo">그만두기</button></div>`
-    :S?`<div class="rmeb"><b>${esc(SI.n)}</b><button class="btn sm" id="rmMv">↔ 옮기기</button><button class="btn sm" id="rmCol">🎨 색 바꾸기</button><button class="btn sm" id="rmFlip">⇋ 뒤집기</button><button class="btn sm" id="rmPut">📦 넣기</button><button class="btn sm" id="rmSelNo">✕</button></div>`
-    :`<div class="rmeb"><b>📦 내 물건</b> <small>눌러서 방에 놓아요 · 놓인 물건을 누르면 옮기기·색·뒤집기</small></div>
-      <div class="rminv">${own.map(I=>{ const left=rmInvLeft(I.k); return `<button class="rmiv${left?'':' dis'}" data-k="${I.k}" ${left?'':'disabled'}><span><svg viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}">${I.d(RM_COL[0])}</svg></span><b>${esc(I.n)}</b><small>${left}개 남음</small></button>`; }).join('')||'<div class="cempty">아직 물건이 없어요 — 🛒 마이룸 상점에서 사 보세요</div>'}</div>
-      <div class="rmeb2"><button class="btn sm" id="rmFlB">🟫 바닥 바꾸기</button><button class="btn sm" id="rmWlB">🧱 벽지 바꾸기</button><button class="btn sm" id="rmNmB">✏️ 방 이름</button></div>`;
-  const on=(id,f)=>{ if(el(id)) el(id).onclick=f; };
-  on('rmPlNo',()=>{ ROOM.place=null; rmEditPaint(); });
-  on('rmSelNo',()=>{ ROOM.sel=null; rmPaintStatic(); rmEditPaint(); });
-  on('rmMv',()=>{ ROOM.place={k:S.k,id:ROOM.sel}; rmEditPaint(); });
-  on('rmCol',()=>{ S.c=((S.c||0)+1)%RM_COL.length; rmPaintStatic(); rmSave(); });
-  on('rmFlip',()=>{ S.f=S.f?0:1; rmPaintStatic(); rmSave(); });
-  on('rmPut',()=>{ delete ROOM.data.it[ROOM.sel]; ROOM.sel=null; rmPaintStatic(); rmEditPaint(); rmSave(); });
-  on('rmFlB',()=>rmPickSkin('fl')); on('rmWlB',()=>rmPickSkin('wl'));
-  on('rmNmB',()=>{ const v=prompt('방 이름 (12글자까지)',ROOM.data.nm||''); if(v==null) return; const n=dmClean(v).trim().slice(0,12); ROOM.data.nm=n||null; rmHead(); rmSave(true); });
-  b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{ ROOM.place={k:x.dataset.k}; rmEditPaint(); });
+  const b=el('rmEdit'); if(!b) return;
+  if(!ROOM||!ROOM.edit){ b.innerHTML=''; b.style.display='none'; rmToolPaint(); return; }
+  b.style.display=''; const r=rmMine(), g0=b.querySelector('.rmtgrid'), sc=g0?g0.scrollTop:0;
+  const price=p=>`<small class="pr"><i></i>${p}</small>`, lock=t=>`<small class="lk">${LOCKI} ${t==='h'?'중등 우수':'초등 우수'}</small>`;
+  let cards='';
+  if(RM_TAB==='skin') cards=[['fl',RM_FL,'바닥'],['wl',RM_WL,'벽지']].map(([kd,L,lab])=>`<div class="rmtsub">${lab}</div>`+L.map(x=>{ const has=r[kd].includes(x.k), on=(ROOM.data[kd]||'plain')===x.k, t=rmTier(x);
+      return `<button class="rmtc sk${on?' on':''}${has?'':' shop'}" data-sk="${kd}" data-k="${x.k}"><span><i class="sw" style="${kd==='fl'?rmFloorCSS(x):rmWallCSS(x)}"></i></span><b>${esc(x.n)}</b>${on?'<small class="ok">쓰는 중</small>':has?'<small>눌러서 바꾸기</small>':t?lock(t):price(x.p)}</button>`; }).join('')).join('');
+  else cards=RM_ITEMS.filter(I=>I.cat===RM_TAB&&(!I.hide||r.inv[I.k])).map((I,i)=>[I,i]).sort((a,b)=>(((r.inv[b[0].k]||0)>0)-((r.inv[a[0].k]||0)>0))||a[1]-b[1]).map(([I])=>{ const n=r.inv[I.k]||0, left=n-rmPlacedCount(I.k), t=rmTier(I);
+      return `<button class="rmtc${n&&left<=0?' used':''}${n?'':' shop'}" data-it="${I.k}"><span><svg viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}">${I.d(RM_COL[0])}</svg></span><b>${esc(I.n)}</b>${n?(left>0?`<em class="cnt">${left}</em><small>눌러서 놓기</small>`:'<small>다 놓았어요</small>'):t?lock(t):price(I.p)}</button>`; }).join('');
+  b.innerHTML=`<div class="rmtray"><div class="rmtabs">${RM_CATS.map(([k,n])=>`<button class="${k===RM_TAB?'on':''}" data-tab="${k}">${n}</button>`).join('')}</div>
+    <div class="rmtgrid">${cards}</div>
+    <div class="rmthint">💡 누르면 방에 놓여요 · 방 안 물건은 <b>끌어서 옮기고</b>, 한 번 누르면 색·뒤집기·넣기 <span class="rmtcoin"><i></i>${ME.coin}</span></div></div>`;
+  const g=b.querySelector('.rmtgrid'); if(g&&g0) g.scrollTop=sc;
+  b.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{ RM_TAB=x.dataset.tab; rmEditPaint(); const g2=el('rmEdit').querySelector('.rmtgrid'); if(g2) g2.scrollTop=0; });
+  b.querySelectorAll('[data-it]').forEach(x=>x.onclick=()=>rmTrayItem(x.dataset.it));
+  b.querySelectorAll('[data-sk]').forEach(x=>x.onclick=()=>rmTraySkin(x.dataset.sk,x.dataset.k));
+  rmToolPaint();
+}
+async function rmTrayItem(k){
+  const I=RM_IT(k); if(!I||!ROOM||!ROOM.edit) return;
+  if(rmInvLeft(k)<=0){ if(!(await rmBuy('it',k))) return; if(!ROOM||!ROOM.edit) return; }
+  const p=rmFreeSpot(k); if(!p){ rmEditPaint(); return toast('방에 빈자리가 없어요 — 물건을 넣거나 상점에서 방을 넓혀요'); }
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5); ROOM.data.it=ROOM.data.it||{}; ROOM.data.it[id]={k,x:p.x,y:p.y,c:0};
+  ROOM.sel=id; rmPaintStatic(); rmEditPaint(); rmSave();
+}
+async function rmTraySkin(kd,k){
+  if(!ROOM||!ROOM.edit) return; const r=rmMine();
+  if(!r[kd].includes(k)){ if(!(await rmBuy(kd,k))) return; if(!ROOM) return; }
+  ROOM.data[kd]=k; rmPaintStatic(); rmSave(true); rmEditPaint();
+}
+/* 빈자리 찾기 — 방 가운데에서 가까운 곳부터, 사람이 서 있는 곳은 피해요 */
+function rmFreeSpot(k){
+  const I=RM_IT(k), R=ROOM; if(!I) return null;
+  if(I.wall){ const c=(R.W-I.w)/2; return [...Array(Math.max(0,R.W-I.w+1)).keys()].sort((a,b)=>Math.abs(a-c)-Math.abs(b-c)).map(x=>({x,y:-1})).find(p=>rmFits(k,p.x,-1))||null; }
+  const ppl=[R.me,...Object.values(R.others)], L=[], cx=(R.W-I.w)/2, cy=(R.H-I.h)/2-.5;
+  for(let y=0;y<=R.H-I.h;y++) for(let x=0;x<=R.W-I.w;x++) L.push({x,y});
+  L.sort((a,b)=>Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy));
+  return L.find(p=>rmFits(k,p.x,p.y)&&(I.rug||!ppl.some(q=>q.x>p.x-.3&&q.x<p.x+I.w+.3&&q.y>p.y-.2&&q.y<p.y+I.h+.4)))||null;
 }
 function rmFits(k,x,y,skip){
   const I=RM_IT(k); if(!I) return false;
@@ -21249,16 +21404,41 @@ function rmFits(k,x,y,skip){
     if(!!J.rug!==!!I.rug) return false;   /* 러그 위에는 가구를 놓을 수 있어요 */
     return x<o.x+J.w&&o.x<x+I.w&&y<o.y+J.h&&o.y<y+I.h; });
 }
-function rmEditTap(fx,fy,e){
-  const R=ROOM;
-  if(R.place){ const I=RM_IT(R.place.k), x=Math.round(fx-I.w/2), y=I.wall?-1:Math.round(fy-I.h/2);
-    if(!I.wall&&fy<0) return toast('벽에는 벽에 거는 물건만 놓을 수 있어요');
-    if(I.wall&&fy>=0.2) return toast('벽에 거는 물건은 위쪽 벽을 눌러요');
-    if(!rmFits(R.place.k,x,y,R.place.id)) return toast('거기에는 놓을 수 없어요');
-    if(R.place.id){ Object.assign(R.data.it[R.place.id],{x,y}); R.sel=R.place.id; }
-    else { const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5); R.data.it=R.data.it||{}; R.data.it[id]={k:R.place.k,x,y,c:0}; R.sel=null; }
-    R.place=null; rmPaintStatic(); rmEditPaint(); rmSave(); return; }
-  const hit=e.target.closest('.rmit'); R.sel=hit?hit.dataset.id:null; rmPaintStatic(); rmEditPaint();
+/* 방 안 물건 — 누르면 고르기, 끌면 옮기기 (칸에 딱 맞춰 움직이고, 겹치면 빨갛게) */
+function rmEditDown(e){
+  const R=ROOM; if(e.target.closest('.rmtool')) return;
+  const hit=e.target.closest('.rmit');
+  if(!hit||!R.data.it[hit.dataset.id]){ if(R.sel){ R.sel=null; rmPaintStatic(); rmToolPaint(); } return; }
+  e.preventDefault();
+  const id=hit.dataset.id, it=R.data.it[id], I=RM_IT(it.k), p0=rmTilePt(e);
+  const D=R.drag={id,x0:it.x,y0:it.y,sx:e.clientX,sy:e.clientY,moved:false,ok:true,ox:p0.fx-it.x,oy:p0.fy-it.y};
+  const mv=ev=>{ if(R.drag!==D) return;
+    if(!D.moved){ if(Math.hypot(ev.clientX-D.sx,ev.clientY-D.sy)<6) return; D.moved=true; R.sel=id; hit.classList.add('drag','sel'); rmToolPaint(); }
+    const p=rmTilePt(ev); let nx=Math.max(0,Math.min(R.W-I.w,Math.round(p.fx-D.ox))), ny=I.wall?-1:Math.max(0,Math.min(R.H-I.h,Math.round(p.fy-D.oy)));
+    if(nx===it.x&&ny===it.y) return;
+    it.x=nx; it.y=ny; const B=rmItBox(it,I); hit.style.left=B.x+'px'; hit.style.top=B.y+'px';
+    D.ok=rmFits(it.k,nx,ny,id); hit.classList.toggle('bad',!D.ok); };
+  const up=()=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); removeEventListener('pointercancel',up);
+    if(R.drag!==D) return; R.drag=null;
+    if(!D.moved){ R.sel=id; rmPaintStatic(); rmToolPaint(); return; }
+    if(!D.ok){ it.x=D.x0; it.y=D.y0; toast('거기에는 놓을 수 없어요 — 다른 물건과 겹쳐요'); }
+    rmPaintStatic(); rmToolPaint(); if(D.ok&&(it.x!==D.x0||it.y!==D.y0)) rmSave(); };
+  addEventListener('pointermove',mv); addEventListener('pointerup',up); addEventListener('pointercancel',up);
+}
+/* 고른 물건 바로 위에 뜨는 작은 도구 막대 — 색 · 뒤집기 · 넣기 */
+function rmToolPaint(){
+  const R=ROOM; let t=el('rmTool');
+  const it=R&&R.edit&&R.sel&&R.data.it&&R.data.it[R.sel], I=it&&RM_IT(it.k);
+  if(!I||(R.drag&&R.drag.moved)){ if(t) t.style.display='none'; return; }
+  if(!t){ t=document.createElement('div'); t.id='rmTool'; t.className='rmtool'; t.addEventListener('pointerdown',e=>e.stopPropagation()); el('rmWorld').appendChild(t); }
+  t.innerHTML=`<b>${esc(I.n)}</b><span class="rmtcol">${RM_COL.map((c,i)=>`<button data-c="${i}" class="${(it.c||0)===i?'on':''}" style="background:${c}" aria-label="색 ${i+1}"></button>`).join('')}</span>
+    <button data-a="flip">⇋ 뒤집기</button><button data-a="put">📦 넣기</button><button data-a="x" aria-label="닫기">✕</button>`;
+  const B=rmItBox(it,I), below=B.y<52; t.classList.toggle('below',below); t.style.display='flex';
+  const W=el('rmWorld').clientWidth, w=t.offsetWidth; t.style.left=Math.max(w/2+4,Math.min(W-w/2-4,B.x+B.w/2))+'px'; t.style.top=(below?B.y+B.h+8:B.y-8)+'px';
+  t.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ it.c=+b.dataset.c; rmPaintStatic(); rmToolPaint(); rmSave(); });
+  t.querySelector('[data-a="flip"]').onclick=()=>{ it.f=it.f?0:1; rmPaintStatic(); rmToolPaint(); rmSave(); };
+  t.querySelector('[data-a="put"]').onclick=()=>{ delete R.data.it[R.sel]; R.sel=null; rmPaintStatic(); rmEditPaint(); rmSave(); };
+  t.querySelector('[data-a="x"]').onclick=()=>{ R.sel=null; rmPaintStatic(); rmToolPaint(); };
 }
 let RM_SAVE_T=null;
 function rmSave(now){
@@ -21266,13 +21446,6 @@ function rmSave(now){
   const go=async()=>{ if(!ROOM||!ROOM.mine) return; ROOM.saving=1; const d=JSON.parse(JSON.stringify(ROOM.data)); d.lv=rmMine().lv; d.at=Date.now();
     const ok=await dbSet('rooms/'+ME.sid,d); ROOM&&(ROOM.saving=0); if(!ok&&FB_READY) toast('방을 저장하지 못했어요 — 인터넷 연결을 확인해 주세요'); };
   if(now) go(); else RM_SAVE_T=setTimeout(go,700);
-}
-function rmPickSkin(kind){
-  const L=kind==='fl'?RM_FL:RM_WL, own=rmMine()[kind];
-  const o=rmOv('rmOvSkin',kind==='fl'?'🟫 바닥 고르기':'🧱 벽지 고르기');
-  o.querySelector('.rmovb').innerHTML=`<div class="rmskins">${L.filter(x=>own.includes(x.k)).map(x=>`<button data-k="${x.k}" class="${(ROOM.data[kind]||L[0].k)===x.k?'on':''}"><i style="${kind==='fl'?rmFloorCSS(x):rmWallCSS(x)}"></i><b>${esc(x.n)}</b></button>`).join('')}</div>
-    <p class="frnote">더 많은 바닥·벽지는 🛒 마이룸 상점에 있어요</p>`;
-  o.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ ROOM.data[kind]=b.dataset.k; rmPaintStatic(); rmSave(true); o.classList.remove('on'); });
 }
 function rmOv(id,title){
   let o=el(id); if(!o){ o=document.createElement('div'); o.className='overlay'; o.id=id; o.onclick=e=>{ if(e.target===o) o.classList.remove('on'); };
@@ -21284,10 +21457,10 @@ function rmOv(id,title){
 let RM_SHOP_CAT='fur';
 function rmShop(){
   const o=rmOv('rmOvShop','🛒 마이룸 상점'); const r=rmMine();
-  const cats=[['fur','🛋 가구'],['wall','🖼 벽에 걸기'],['math','📐 수학 기물'],['act','🎮 쓰는 기물'],['skin','🟫 바닥·벽지'],['size','📏 방 넓히기']];
+  const cats=[['fur','🛋 가구'],['deco','🧸 소품'],['wall','🖼 벽 장식'],['math','📐 수학 기물'],['act','🎮 놀이'],['skin','🟫 바닥·벽지'],['size','📏 방 넓히기']];
   const card=(n,p,svg,state,k,kind,tier)=>`<button class="rmsh${state?' dis':''}" data-k="${k}" data-kind="${kind}"${tier?` data-t="${tier}"`:''}><span>${svg}</span><b>${esc(n)}</b>${state||`<small class="pr"><i></i>${p}</small>`}</button>`;
   let body='';
-  if(['fur','wall','math','act'].includes(RM_SHOP_CAT)) body=RM_ITEMS.filter(I=>I.cat===RM_SHOP_CAT&&(!I.hide||r.inv[I.k])).map(I=>{ const t=rmTier(I), n=r.inv[I.k]||0;
+  if(['fur','deco','wall','math','act'].includes(RM_SHOP_CAT)) body=RM_ITEMS.filter(I=>I.cat===RM_SHOP_CAT&&(!I.hide||r.inv[I.k])).map(I=>{ const t=rmTier(I), n=r.inv[I.k]||0;
       const h=card(I.n,I.p,`<svg viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}">${I.d(RM_COL[0])}</svg>`,t?`<small class="lk">${LOCKI} ${t==='h'?'중등 우수':'초등 우수'}</small>`:'',I.k,'it',t);
       return n?h.replace(/<\/button>$/,`<em class="own">${n}개 있음</em></button>`):h; }).join('');
   else if(RM_SHOP_CAT==='skin') body=[['fl',RM_FL],['wl',RM_WL]].map(([kd,L])=>L.map(x=>{ const t=rmTier(x), has=r[kd].includes(x.k);
@@ -21302,17 +21475,19 @@ async function rmBuy(kind,k){
   await refreshMe(); const r=rmMine();
   let n='',p=0,x=null;
   if(kind==='it'){ x=RM_IT(k); n=x.n; p=x.p; }
-  else if(kind==='fl'||kind==='wl'){ x=(kind==='fl'?RM_FL:RM_WL).find(y=>y.k===k); n=x.n; p=x.p; if(r[kind].includes(k)) return toast('이미 가지고 있어요'); }
-  else { const i=+k; if(r.lv>=i) return; if(i>r.lv+1) return toast('앞 단계를 먼저 넓혀요'); n=`방 넓히기 (${RM_SZ[i][0]} × ${RM_SZ[i][1]})`; p=RM_LV_P[i]; }
-  if(x){ const t=rmTier(x); if(t) return toast(TIER_MSG[t]); }
-  if(ME.coin<p) return toast(`코인이 ${p-ME.coin}개 모자라요`);
-  if(!confirm(`${n} — ${p}코인에 살까요?`)) return;
+  else if(kind==='fl'||kind==='wl'){ x=(kind==='fl'?RM_FL:RM_WL).find(y=>y.k===k); n=x.n; p=x.p; if(r[kind].includes(k)){ toast('이미 가지고 있어요'); return false; } }
+  else { const i=+k; if(r.lv>=i) return false; if(i>r.lv+1){ toast('앞 단계를 먼저 넓혀요'); return false; } n=`방 넓히기 (${RM_SZ[i][0]} × ${RM_SZ[i][1]})`; p=RM_LV_P[i]; }
+  if(x){ const t=rmTier(x); if(t){ toast(TIER_MSG[t]); return false; } }
+  if(ME.coin<p){ toast(`코인이 ${p-ME.coin}개 모자라요`); return false; }
+  if(!confirm(`${n} — ${p}코인에 살까요?`)) return false;
   ME.coin-=p; if(typeof spendLog==='function') spendLog('r',p);
   if(kind==='it') r.inv[k]=(r.inv[k]||0)+1; else if(kind==='lv'){ r.lv=+k; } else r[kind].push(k);
-  await saveMe(); paintMe(); toast(`${n} — 샀어요!${kind==='it'?' 🎨 꾸미기에서 놓아 보세요':''}`);
+  await saveMe(); paintMe(); toast(`${n} — 샀어요!${kind==='it'&&!(ROOM&&ROOM.edit)?' 🎨 꾸미기에서 놓아 보세요':''}`);
   if(kind==='lv'&&ROOM&&ROOM.mine){ ROOM.data.lv=r.lv; ROOM.W=RM_SZ[r.lv][0]; ROOM.H=RM_SZ[r.lv][1]; rmSave(true); rmLayout(); }
   if((kind==='fl'||kind==='wl')&&ROOM&&ROOM.mine){ ROOM.data[kind]=k; rmPaintStatic(); rmSave(true); }
-  rmShop();
+  if(el('rmOvShop')&&el('rmOvShop').classList.contains('on')) rmShop();
+  if(ROOM&&ROOM.edit) rmEditPaint();
+  return true;
 }
 /* ── 놀러 가기 · 초대 · 방명록 · 트로피 ── */
 async function rmVisitList(){
@@ -21357,16 +21532,65 @@ async function rmTrophy(){
     <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">${chips||'<small class="frnote">아직 졸업 기록이 없어요</small>'}</div>
     <p class="frnote">실전 최고 기록의 등급 개수예요 · 보스 처치 ${u.bossW||0}번 · 친구 대전 ${u.bw||0}승</p>`;
 }
-async function rmArcade(){
-  if(!ROOM) return; const guests=Object.keys(ROOM.others);
-  if(!confirm(`대전방을 만들고 ${guests.length?`지금 방에 있는 ${guests.length}명을 초대할까요?`:'친구를 기다릴까요?'}`)) return;
-  await rmLeave(true);
-  openBattle(); await new Promise(r=>setTimeout(r,350)); if(el('btMake')) await btMake();
-  for(let i=0;i<20&&!BT.code;i++) await new Promise(r=>setTimeout(r,150));
-  if(!BT.code) return toast('대전방을 만들지 못했어요');
-  INVK='bt'; BT.inv=BT.inv||{}; for(const s of guests) await btInvite(s,true);
-  if(guests.length) toast(`${guests.length}명에게 초대를 보냈어요`);
+/* ── 12.06 다 같이 대결 — 방에 있는 친구 모두에게 신청 → 모두 '참여'하면 대결 대기실로 → 끝나면 이 방으로 돌아와요 ──
+   roomDuel/{주인} = {id, by, nk, at, who:{학번:1}, ok:{학번:1}, no:{학번:이름}, code} */
+const RM_DUEL_T=40000, RM_DUEL_DONE={};
+function rmDuelBtnPaint(){ const b=el('rmDuelB'); if(b&&ROOM) b.style.display=Object.keys(ROOM.others).length?'':'none'; }
+async function rmDuelAsk(){
+  const R=ROOM; if(!R) return; const who=[ME.sid,...Object.keys(R.others)];
+  if(who.length<2) return toast('같이 대결할 친구가 방에 있어야 해요');
+  if(!btAllTopics().some(t=>modeOpen(t,'b'))) return toast('친구 대전이 아직 잠겨 있어요 — 선생님이 열어 주면 할 수 있어요');
+  const d=R.duel; if(d&&d.who&&!d.no&&!d.code&&serverNow()-(d.at||0)<RM_DUEL_T) return toast('대결 신청이 이미 진행 중이에요');
+  const v={id:Date.now().toString(36)+ME.sid, by:ME.sid, nk:ME.nk||'', at:serverNow(), who:Object.fromEntries(who.map(s=>[s,1])), ok:{[ME.sid]:1}};
+  await dbSet('roomDuel/'+R.own,v); rmDuelOn(v); toast(`방에 있는 ${who.length-1}명에게 대결을 신청했어요`);
 }
+function rmDuelOn(v){
+  const R=ROOM; if(!R) return; R.duel=v; clearTimeout(R.duelTm);
+  const ov=el('rmOvDuel'), close=()=>{ if(ov) ov.classList.remove('on'); };
+  if(!v||!v.who||!v.who[ME.sid]||RM_DUEL_DONE[v.id]) return close();
+  const age=serverNow()-(v.at||0), own=R.own;
+  if(v.no){ close(); if(R.duelNo!==v.id){ R.duelNo=v.id; toast(`${Object.values(v.no)[0]} 친구가 '안 할래요'를 눌러서 대결 신청이 취소됐어요`); }
+    if(v.by===ME.sid) setTimeout(()=>{ if(ROOM&&ROOM.duel&&ROOM.duel.id===v.id) dbSet('roomDuel/'+own,null); },1500); return; }
+  if(v.code){ close(); if(v.ok&&v.ok[ME.sid]&&age<RM_DUEL_T+30000){ RM_DUEL_DONE[v.id]=1; rmDuelGo(v); } return; }
+  if(age>RM_DUEL_T){ close(); if(v.by===ME.sid) dbSet('roomDuel/'+own,null); return; }
+  const mem=Object.keys(v.who).filter(s=>s===ME.sid||R.others[s]), ok=v.ok||{};
+  if(mem.length<2){ close(); if(v.by===ME.sid) dbSet('roomDuel/'+own,null); return; }
+  if(mem.every(s=>ok[s])){ if(v.by===ME.sid&&R.duelMaking!==v.id){ R.duelMaking=v.id; rmDuelMake(v); } }
+  const o=rmOv('rmOvDuel','⚔️ 다 같이 대결'); o.querySelector('.modal>.row').style.display='none';
+  const nm=s=>s===ME.sid?'나':esc((R.others[s]||{}).nk||s), mine=v.by===ME.sid, left=Math.max(0,Math.ceil((RM_DUEL_T-age)/1000));
+  o.querySelector('.rmovb').innerHTML=`<p>${mine?'방에 있는 친구들에게 대결을 신청했어요.':`<b>${esc(v.nk||v.by)}</b> 친구가 방에 있는 모두에게 대결을 신청했어요!`}</p>
+    <div class="rmduel">${mem.map(s=>`<span class="${ok[s]?'ok':''}">${ok[s]?'✅':'⏳'} ${nm(s)}</span>`).join('')}</div>
+    <p class="frnote">모두 '참여'를 누르면 대결 대기실로 함께 가요 · 대결이 끝나면 이 방으로 돌아와요 · ${left}초 남음</p>
+    <div class="rmdrow">${!ok[ME.sid]?`<button class="btn" data-no>안 할래요</button><button class="btn primary" data-ok>⚔️ 참여할래요</button>`
+      :mine?`<button class="btn" data-cancel>신청 취소</button><button class="btn primary" disabled>${mem.every(s=>ok[s])?'대기실을 만드는 중…':'친구들을 기다리는 중…'}</button>`
+      :`<button class="btn primary" disabled>${mem.every(s=>ok[s])?'곧 대기실로 가요…':'다른 친구들을 기다리는 중…'}</button>`}</div>`;
+  const on=(s,f)=>{ const b=o.querySelector(s); if(b) b.onclick=f; };
+  on('[data-ok]',()=>dbSet(`roomDuel/${own}/ok/${ME.sid}`,1));
+  on('[data-no]',()=>dbSet(`roomDuel/${own}/no/${ME.sid}`,ME.nk||ME.sid));
+  on('[data-cancel]',()=>{ dbSet('roomDuel/'+own,null); close(); });
+  R.duelTm=setTimeout(()=>{ if(ROOM&&ROOM.duel===v) rmDuelOn(v); },1000);
+}
+async function rmDuelMake(v){
+  const R=ROOM; if(!R) return; const own=R.own; let code=null;
+  try{ await btSweep(); }catch(e){}
+  for(let i=0;i<10&&!code;i++){
+    const c=String(1000+Math.floor(Math.random()*9000));
+    const room={code:c, host:ME.sid, t:BT_QUICK.t, kind:BT_QUICK.kind, sec:BT_QUICK.sec, nq:BT_QUICK.nq, gap:BT_QUICK.gap, st:'wait', made:Date.now(), rd:0, p:{[ME.sid]:btMe()}};
+    const r=await dbTx('battles/'+c, cur=>(cur&&cur.made&&Date.now()-cur.made<3*3600e3)?undefined:room);
+    if(r&&r.ok) code=c;
+  }
+  if(!code){ toast('대결 대기실을 만들지 못했어요 — 다시 신청해 주세요'); return dbSet('roomDuel/'+own,null); }
+  await dbUpdate('roomDuel/'+own,{code});
+  setTimeout(()=>dbGet('roomDuel/'+own,null).then(x=>{ if(x&&x.id===v.id) dbSet('roomDuel/'+own,null); }),12000);
+}
+async function rmDuelGo(v){
+  const own=ROOM?ROOM.own:null; await rmLeave(true);
+  openBattle(); BT.home=own;
+  if(v.by===ME.sid) await btEnter(v.code); else await btJoin(v.code);
+  BT.home=own;
+}
+/* 대결을 마치고 마이룸으로 */
+async function rmBackHome(){ const h=BT.home; BT.home=null; if(BT.code){ try{ await btLeave(); }catch(e){} } if(h) openRoom(h); else openSchool(); }
 
 /* 방 주인 — 손님 캐릭터를 누르면 내보내기 (10분 동안 다시 못 들어와요) */
 function rmGuestMenu(sid){
