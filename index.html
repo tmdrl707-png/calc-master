@@ -3142,7 +3142,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.07 09:20';
+const APP_VER='12.07 09:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -21334,7 +21334,11 @@ const RM_ITEMS=[
   {k:'achFlag',n:'보스전 승리 깃발',cat:'deco',p:0,ach:1,w:1,h:1,solid:1,d:c=>`<ellipse cx="20" cy="36" rx="7" ry="2.4" fill="#555"/><rect x="11" y="2" width="2.4" height="34" fill="#7a5230"/><path d="M13 3 H34 L29 10 L34 17 H13 Z" fill="#7a4cf0"/><path d="M19 7 l2 3 3-4" stroke="#ffd23f" stroke-width="1.8" fill="none"/>`+RT(23,15.5,'WIN',4.5,'#fff',900)},
   /* ── 12.07 놀이 가구 — 방에 놓으면 친구들과 함께 해요 ── */
   {k:'diaB',n:'다이아몬드 게임판',cat:'act',p:3600,act:'dia',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RBOX(4,4,72,68,RM_SHADE(c,-.25),8)+`<path d="M40 9 L50 27 L71 27 L60 40 L71 54 L50 54 L40 71 L30 54 L9 54 L20 40 L9 27 L30 27 Z" fill="#f6efe2" stroke="#c9a77a" stroke-width="1.2"/>`+[[40,14,'#2f5bea'],[37,19,'#2f5bea'],[43,19,'#2f5bea'],[40,66,'#e5484d'],[37,61,'#e5484d'],[43,61,'#e5484d'],[14,30,'#12a05c'],[19,30,'#12a05c'],[66,50,'#f08c00'],[61,50,'#f08c00']].map(([x,y,f])=>`<circle cx="${x}" cy="${y}" r="2.3" fill="${f}"/>`).join('')+[30,35,40,45,50].map(x=>`<circle cx="${x}" cy="40" r="1.3" fill="#c9a77a"/>`).join('')},
-  {k:'omok',n:'보드게임 테이블 (오목 외 4종)',cat:'act',p:9000,act:'omok',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RB(10,62,6,12,'#7a5230',2)+RB(64,62,6,12,'#7a5230',2)+RBOX(4,6,72,60,c,8)+RB(10,10,60,48,'#e9c88a',3)+Array.from({length:7},(_,i)=>`<line x1="${14+i*8.6}" y1="13" x2="${14+i*8.6}" y2="55" stroke="#8b5a2b" stroke-width=".7"/><line x1="13" y1="${14+i*6.8}" x2="67" y2="${14+i*6.8}" stroke="#8b5a2b" stroke-width=".7"/>`).join('')+[[31,28,'#1f2433'],[40,34,'#fff'],[48,28,'#1f2433'],[40,21,'#fff'],[57,41,'#1f2433']].map(([x,y,f])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${f}" stroke="#333" stroke-width=".5"/>`).join('')},
+  {k:'omok',n:'오목판 (렌주룰)',cat:'act',p:3000,act:'omok',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RB(10,62,6,12,'#7a5230',2)+RB(64,62,6,12,'#7a5230',2)+RBOX(4,6,72,60,c,8)+RB(10,10,60,48,'#e9c88a',3)+Array.from({length:7},(_,i)=>`<line x1="${14+i*8.6}" y1="13" x2="${14+i*8.6}" y2="55" stroke="#8b5a2b" stroke-width=".7"/><line x1="13" y1="${14+i*6.8}" x2="67" y2="${14+i*6.8}" stroke="#8b5a2b" stroke-width=".7"/>`).join('')+[[31,28,'#1f2433'],[40,34,'#fff'],[48,28,'#1f2433'],[40,21,'#fff'],[57,41,'#1f2433']].map(([x,y,f])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${f}" stroke="#333" stroke-width=".5"/>`).join('')},
+  {k:'momokB',n:'다인 오목판 (2~4명)',cat:'act',p:3600,act:'momok',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RB(10,62,6,12,'#7a5230',2)+RB(64,62,6,12,'#7a5230',2)+RBOX(4,6,72,60,c,8)+RB(10,10,60,48,'#e9c88a',3)+Array.from({length:7},(_,i)=>`<line x1="${14+i*8.6}" y1="13" x2="${14+i*8.6}" y2="55" stroke="#8b5a2b" stroke-width=".7"/><line x1="13" y1="${14+i*6.8}" x2="67" y2="${14+i*6.8}" stroke="#8b5a2b" stroke-width=".7"/>`).join('')+[[31,28,'#e5484d'],[40,34,'#2f5bea'],[48,28,'#12a05c'],[40,21,'#1f2433'],[57,41,'#e5484d'],[22,41,'#2f5bea']].map(([x,y,f])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${f}" stroke="#333" stroke-width=".5"/>`).join('')},
+  {k:'c4B',n:'사목 (Connect 4)',cat:'act',p:3000,act:'c4',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RB(8,66,10,6,'#2b4fb8',2)+RB(62,66,10,6,'#2b4fb8',2)+RBOX(6,6,68,62,'#2f5bea',6)+Array.from({length:42},(_,i)=>{ const x=14+(i%7)*8.7, y=14+Math.floor(i/7)*8.7, f=[[0,5],[1,5],[1,4],[2,5],[3,5],[2,4],[3,4]].some(([a,b])=>a===i%7&&b===Math.floor(i/7))?((i%7+Math.floor(i/7))%2?'#ffd43b':'#e5484d'):'#e8f0ff'; return `<circle cx="${x}" cy="${y}" r="3.4" fill="${f}"/>`; }).join('')},
+  {k:'othB',n:'오델로판',cat:'act',p:3600,act:'oth',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RB(10,62,6,12,'#7a5230',2)+RB(64,62,6,12,'#7a5230',2)+RBOX(4,6,72,60,c,8)+RB(10,10,60,48,'#2f9a5a',3)+Array.from({length:7},(_,i)=>`<line x1="${10+(i+1)*7.5}" y1="10" x2="${10+(i+1)*7.5}" y2="58" stroke="#1d6b3c" stroke-width=".7"/><line x1="10" y1="${10+(i+1)*6}" x2="70" y2="${10+(i+1)*6}" stroke="#1d6b3c" stroke-width=".7"/>`).join('')+[[33,28,'#1f2433'],[41,34,'#fff'],[41,28,'#fff'],[33,34,'#1f2433'],[49,28,'#1f2433'],[25,40,'#fff']].map(([x,y,f])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${f}" stroke="#333" stroke-width=".5"/>`).join('')},
+  {k:'dotsB',n:'점과 상자 (2~4명)',cat:'act',p:3000,act:'dots',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RBOX(4,6,72,60,RM_SHADE(c,-.2),8)+RB(9,10,62,52,'#fffdf5',3)+[[0,0,'#2f5bea'],[1,0,'#e5484d']].map(([i,j,f])=>`<rect x="${18+i*14}" y="${20+j*0}" width="14" height="14" fill="${f}" fill-opacity=".25"/>`).join('')+Array.from({length:20},(_,i)=>`<circle cx="${18+(i%5)*11.5}" cy="${18+Math.floor(i/5)*11.5}" r="1.9" fill="#444"/>`).join('')+[[18,18,29.5,18],[29.5,18,29.5,29.5],[18,29.5,29.5,29.5],[18,18,18,29.5],[41,18,41,29.5],[41,29.5,52.5,29.5]].map(([a,b,c2,d2])=>`<line x1="${a}" y1="${b}" x2="${c2}" y2="${d2}" stroke="#e8590c" stroke-width="1.6" stroke-linecap="round"/>`).join('')},
   {k:'alkka',n:'알까기 경기장',cat:'act',p:4200,act:'alk',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RBOX(3,4,74,68,RM_SHADE(c,-.25),8)+RB(8,8,64,56,'#2f9a5a',4)+`<rect x="8" y="8" width="64" height="56" rx="4" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="3 3"/>`+[[24,22,'#2f5bea'],[40,20,'#2f5bea'],[56,22,'#2f5bea'],[26,50,'#e5484d'],[44,52,'#e5484d'],[58,46,'#e5484d']].map(([x,y,f])=>`<circle cx="${x}" cy="${y+2}" r="5.4" fill="rgba(0,0,0,.25)"/><circle cx="${x}" cy="${y}" r="5.4" fill="#fff" stroke="${f}" stroke-width="2.4"/>`).join('')},
   /* ── 12.06 비싼 물건 (희귀 · 영웅 · 전설) ── */
   {k:'hammock',n:'해먹',cat:'fur',p:2200,act:'lie',w:2,h:1,d:c=>`<path d="M4 6 L4 36 M76 6 L76 36" stroke="#8b5a2b" stroke-width="3"/><ellipse cx="40" cy="38" rx="34" ry="2.5" fill="rgba(0,0,0,.12)"/><path d="M5 10 Q40 40 75 10 Q40 30 5 10 Z" fill="${c}"/><path d="M5 10 Q40 30 75 10" stroke="${RM_SHADE(c,-.3)}" stroke-width="1.4" fill="none"/>`+[16,28,40,52,64].map(x=>`<path d="M${x} ${14+Math.sin((x-5)/70*Math.PI)*14} l0 4" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/>`).join('')},
@@ -21551,7 +21555,7 @@ function rmMenu(cat){ const m=el('rmMenu'); if(!m||!ROOM) return;
     fr:[...(ME.guest||DM.off?[]:[it('💬','친구와 대화',()=>openFriends(),DM.lastN?`새 메시지 ${DM.lastN}`:'')]),it('📨','우리 방에 초대',()=>rmInvite()),it('🚪','놀러 가기',()=>rmVisitList(),'우리 반 방 둘러보기'),...(R.mine?[it('📒','방명록',()=>rmGuestbook())]:[])],
     play:[it('🧩','오늘의 퍼즐',()=>pzOpen(),(el('rmPzB')||{}).textContent.replace('🧩 오늘의 퍼즐','').trim()||''),...(Object.keys(R.others).length?[it('⚔️','다 같이 대결',()=>rmDuelAsk(),'방에 있는 친구 모두와')]:[]),
       ...(RG&&!rgStale(RG)&&RG.st!=='end'?[it(RG_NM[RG.g].split(' ')[0],RG_NM[RG.g].split(' ').slice(1).join(' ')+' 판 보기',()=>rgModal(),RG.st==='wait'?'대기실':'하는 중')]:[]),
-      it('💡','놀이 가구 안내',()=>toast('방에 놓인 오목 테이블 · 알까기 경기장 · 다이아몬드 게임판 · 인형 뽑기 기계 옆으로 가면 큰 단추가 떠요'))]};
+      it('💡','놀이 가구 안내',()=>toast('방에 놓인 오목판 · 사목 · 오델로 · 점과 상자 · 알까기 경기장 · 다이아몬드 게임판 · 인형 뽑기 기계 옆으로 가면 큰 단추가 떠요'))]};
   m.innerHTML=L[cat].map((x,i)=>`<button data-i="${i}"><span>${x.ic}</span><b>${x.t}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</button>`).join('');
   m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ rmMenu(); L[cat][+b.dataset.i].f(); });
   m.dataset.cat=cat; m.classList.add('on'); document.querySelectorAll('.rmcat').forEach(b=>b.classList.toggle('open',b.dataset.cat===cat));
@@ -21732,7 +21736,7 @@ function rmNear(){
     unit:'💡 단위원 켜기',fibo:'⛲ 분수대 보기',pc:'💻 약점 연습하러 가기',trophy:'🏆 트로피 보기',portal:'🛡 보스전 들어가기',gb:'📒 방명록 쓰기',
     study:'✏️ 공부하기 (정리 노트)',sit:R.me.st?'🧍 일어나기':'🪑 앉기',lie:R.me.st?'🧍 일어나기':'😴 눕기',water:'💧 물 주기',lamp:best.it.on?'💡 불 끄기':'💡 불 켜기',window:'🪟 창밖 보기',clock:'🕐 시곗바늘 각도 문제',
     piano:'🎹 피아노 치기',music:'🎵 음악 틀기',fish:'🐟 물고기 보기',cat:'🐱 쓰다듬기',dog:'🐶 같이 놀기',draw:'🎨 그림 그리기',ball:'⚽ 공 차기',cal:'📅 달력 보기',dart:'🎯 다트 점수 더하기',
-    plush:'🧸 꼭 안아 주기',juke:'🎵 음악 고르기',clawg:'🧸 인형 뽑기',omok:'♟ 보드게임 하기 (오목·사목·오델로…)',dia:'💎 다이아몬드 게임',alk:'🥌 알까기 하기',fire:'🔥 불 쬐기',crystal:'🔮 구슬 들여다보기',klein:'🫙 클라인 병 보기',spiral:'🌀 황금 나선 보기',planet:'🌌 별자리 켜기',claw:'🧸 인형 뽑기',
+    plush:'🧸 꼭 안아 주기',juke:'🎵 음악 고르기',clawg:'🧸 인형 뽑기',omok:'⚫ 오목 하기',momok:'🔴 다인 오목 하기',c4:'🟡 사목 하기',oth:'⚪ 오델로 하기',dots:'🟦 점과 상자 하기',dia:'💎 다이아몬드 게임',alk:'🥌 알까기 하기',fire:'🔥 불 쬐기',crystal:'🔮 구슬 들여다보기',klein:'🫙 클라인 병 보기',spiral:'🌀 황금 나선 보기',planet:'🌌 별자리 켜기',claw:'🧸 인형 뽑기',
     abacus:'🧮 10초 암산',tangram:'🧩 칠교 놀이',rubik:'🧊 큐브 돌리기',moebius:'➰ 뫼비우스 띠 보기',pascal:'🔺 포스터 보기',hour:'⏳ 시간 단위 문제'};
   b.textContent=LB[best.I.act]||'쓰기'; b.style.display='';
 }
@@ -21770,8 +21774,7 @@ const RM_FACT={
 const rmPick=a=>a[Math.floor(Math.random()*a.length)];
 async function rmDoAct(){
   const N=ROOM&&ROOM.near; if(!N) return; const a=N.I.act;
-  if(a==='omok') return rgPick(['omok','momok','c4','oth','dots']);
-  if(a==='dia') return rgOpen('dia');
+  if(['omok','momok','c4','oth','dots','dia'].includes(a)) return rgOpen(a);
   if(a==='alk') return rgOpen(a);
   if(QZ[a]) return rmQuiz(a);
   if(a==='juke') return rmJuke();
