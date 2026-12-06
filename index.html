@@ -1004,7 +1004,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px}
 .shopnote b{color:var(--ink)}
 .shoph{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--dim);margin:8px 0 -2px 2px}
 .item .tagw.tnew{background:var(--blue)}
-.item .tagw.ths{background:#6b4fd8}
+.item .tagw.ths{background:#6b4fd8}.item .tagw.tms{background:#0e8a6a}
 .state.hslk{display:inline-flex;align-items:center;gap:4px;background:#f1edff;color:#6b4fd8}
 .state.hslk svg{width:11px;height:11px}
 .state.hslk i{font-style:normal}
@@ -1807,6 +1807,55 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .nbwhy .nbw-svg svg{max-width:100%;height:auto;display:block}
 .nbwhy p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink2)}
 .nbwhy p b{color:var(--ink)}
+
+/* ═══ 12.06 정리 노트 — 교과서·문제집의 '개념 정리' 느낌으로 (개념 ① · 예제 · 풀이 · 오답 노트) ═══ */
+.nb2 .nbhero{background:#fff;padding:22px 16px 16px;border-bottom:2px solid var(--tc);position:relative}
+.nb2 .nbhero::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:var(--tc)}
+.nb2 .nbkind{display:inline-block;background:var(--tc);color:#fff;border-radius:4px;padding:2px 8px;font-size:11.5px;margin-bottom:5px}
+.nb2 .nbtt h2{font-size:24px;letter-spacing:-.7px}
+.nb2 .nbsub{margin-top:10px;padding:2px 0 2px 10px;border-left:3px solid var(--ts);font-size:13px}
+.nb2 .nbtoc{gap:6px;margin-top:13px}
+.nb2 .nbtoc button{flex-direction:column;gap:0;border:1px solid var(--line);border-radius:8px;padding:7px 2px;background:#fff}
+.nb2 .nbtoc b{font-size:17px;color:var(--tc)}
+.nb2 .nbtoc span{font-size:11px;color:var(--ink2)}
+.nb2 .nbtoc svg{display:none}
+.nb2 .nbsec{padding:22px 14px 4px;counter-reset:nbc}
+.nb2 .nbsec>h3{font-size:16.5px;color:var(--tc);border-bottom:2px solid var(--tc);padding-bottom:7px;margin-bottom:12px;gap:8px}
+.nb2 .nbsec>h3 svg{width:24px;height:24px;padding:4px;border-radius:6px;background:var(--tc);color:#fff}
+/* 개념 — 왼쪽 색 띠 + '개념 1' 꼬리표 + 형광펜 */
+.nb2 .nbmemo{counter-increment:nbc;border:1px solid var(--line);border-left:4px solid var(--tc);border-radius:4px 12px 12px 4px;padding:12px 13px 13px}
+.nb2 .nbmemo h4{color:var(--ink);font-size:14.5px;font-weight:800;margin-bottom:9px}
+.nb2 .nbmemo h4::before{content:'개념 ' counter(nbc);width:auto;height:auto;border-radius:4px;background:var(--tc);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;line-height:1.3}
+.nb2 .nbmc b{background:linear-gradient(transparent 58%,#fff0a3 58%);padding:0 1px}
+.nb2 .nbmc .fchip{background:#fff;border:1px solid var(--line);border-radius:6px}
+.nb2 .nbmc .kct th{background:var(--ts);color:var(--tc)}
+/* 예제 — 문제 칸 + 풀이 + 답(형광펜) */
+.nb2 .nbway{border:1.5px solid var(--line);border-radius:12px;padding:0;overflow:hidden}
+.nb2 .nbway header{background:var(--ts);padding:8px 12px;border-bottom:1px solid var(--line)}
+.nb2 .nbn{width:auto;height:auto;padding:2px 8px;border-radius:5px;font-size:13px;gap:3px}
+.nb2 .nbn small{font-size:10.5px;font-weight:700;opacity:.9}
+.nb2 .nbway h4{font-size:15px}
+.nb2 .nbex{margin:0;border-radius:0;background:#fff;text-align:left;font-size:19px;padding:12px 14px 10px;border-bottom:1px dashed var(--line)}
+.nb2 .nbex.long{font-size:15px;padding:12px 14px}
+.nb2 .nbcond{display:block;font-size:13px;font-weight:600;color:var(--dim);margin-bottom:3px;line-height:1.4}
+.nb2 .nbvis{margin:10px 12px 0}
+.nb2 .nbsteps{margin:0;padding:9px 14px 12px}
+.nb2 .nbsteps::before{content:'풀이';display:inline-block;font-size:11px;font-weight:800;color:var(--tc);border:1.5px solid var(--tc);border-radius:4px;padding:0 6px;margin:0 0 4px;line-height:1.5}
+.nb2 .nbsteps li{font-size:15px}
+.nb2 .nbsteps li.last{display:table;font-weight:800;background:linear-gradient(transparent 60%,#fff0a3 60%);padding-right:3px}
+.nb2 .nbtip{margin:0 12px 12px;border-radius:4px;background:#fffbea;border:1px dashed #efc94c;font-size:13px}
+.nb2 .nbtip::before{content:'TIP';flex:none;font-size:10.5px;font-weight:900;color:#fff;background:#e0a100;border-radius:3px;padding:1px 5px;margin-top:2px}
+.nb2 .nbtip svg{display:none}
+/* 오답 노트 — 빨간 펜으로 그은 틀린 식, 초록 바른 식, 왜? 메모 */
+.nb2 .nbmiss{counter-increment:nbc;border:1.5px solid #f1cdd5;border-radius:12px;position:relative;padding-top:24px}
+.nb2 .nbmiss::before{content:'오답 ' counter(nbc);position:absolute;left:12px;top:7px;font-size:11px;font-weight:800;color:#c4264f}
+.nb2 .nbmw,.nb2 .nbmr{background:#fff;font-size:16px;padding:7px 14px}
+.nb2 .nbmw span{text-decoration:line-through;text-decoration-color:rgba(229,72,77,.75);text-decoration-thickness:2px;color:#9b2a45}
+.nb2 .nbmr{border-top:1px dashed var(--line)}
+.nb2 .nbmiss p{background:#fbfbfc;border-top:1px solid var(--line);font-size:13.5px;padding:10px 14px 12px}
+.nb2 .nbmiss p b{background:#fde7ec;color:#c4264f}
+/* 그림으로 이해하기 */
+.nb2 .nbwhy{border-left:4px solid var(--tc);border-radius:4px 12px 12px 4px;box-shadow:none}
 .nbpeek-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--blue);font-size:12.5px;font-weight:800;cursor:pointer;margin-top:8px}
 .nbpeek-btn:hover{background:var(--soft);border-color:var(--blue)}
 #ovBook .modal{max-width:740px;width:min(94vw,740px);max-height:86vh;overflow-y:auto;text-align:left;padding:18px}
@@ -2791,7 +2840,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.06 16:30';
+const APP_VER='12.06 18:20';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -7128,7 +7177,7 @@ function previewOf(t,n){
    그대로 써서, 틀렸을 때 보는 풀이와 노트의 말이 같게 합니다.          */
 function noteOf(t){
   const fromHint=(t2,ex,f,tip)=>{ const h=hintOf(f);
-    return {t:t2, ex, svg:h.svg, lines:h.lines.concat(tip?[`<span class="tip">${tip}</span>`]:[])}; };
+    return {t:t2, ex, f, svg:h.svg, lines:h.lines.concat(tip?[`<span class="tip">${tip}</span>`]:[])}; };
   if(t==='addsub') return {
     sub:'덧셈 · 뺄셈 · 받아올림이 있는 덧셈 · 받아내림이 있는 뺄셈 · 빈칸(□) 채우기',
     memo:[
@@ -8001,7 +8050,7 @@ function midNote(t,fromHint){
       {w:'√(−5)² = −5', r:'5', y:'(−5)² = 25 이므로 √25 = 5. √ 의 값은 음수가 될 수 없어요.'},
       {w:'√12 = 3√2', r:'2√3', y:'12 = 4 × 3. 제곱수 4 를 찾아 √4 = 2 를 밖으로 꺼내요.'},
       {w:'3√2 = √6', r:'√18', y:'근호 밖의 3 은 제곱해서 9 로 안에 넣어요: √(9 × 2) = √18.'},
-      {w:'√9 + √16 = √25 = 5', r:'3 + 4 = 7', y:'근호 안끼리 합칠 수 있는 것은 곱셈·나눗셈뿐이에요.'}
+      {w:'√9 + √16 = √25 = 5', r:'√9 + √16 = 3 + 4 = 7', y:'근호 안끼리 합칠 수 있는 것은 곱셈·나눗셈뿐이에요.'}
     ]};
 }
 
@@ -12535,15 +12584,27 @@ function mmNote(t,fh){
     div:{sub:'나눗셈 구구 · 두 자리 ÷ 한 자리 · 몫과 나머지',
       memo:[{h:'핵심 원리', html:tb(['a ÷ b = □ 는 <b>b × □ = a</b> 와 같아요','두 자리 ÷ 한 자리: 십의 자리 몫 + 일의 자리 몫','검산: <b>(나누는 수) × 몫 + 나머지 = 나누어지는 수</b> (나머지 < 나누는 수)'])}],
       ways:[fh('나눗셈 구구','56 ÷ 7',dv1(7,8)),fh('쪼개서 나누기','75 ÷ 5',dv2(5,15)),fh('몫과 나머지','47 ÷ 4',dv3('q',4,11,3))],
-      miss:[{w:'23 ÷ 4 = 몫 4, 나머지 7', r:'몫 5, 나머지 3', y:'나머지는 항상 나누는 수(4)보다 작아야 해요.'}]},
+      miss:[{w:'23 ÷ 4 = 몫 4, 나머지 7', r:'몫 5, 나머지 3', y:'나머지는 항상 나누는 수(4)보다 작아야 해요.'},
+        {w:'60 ÷ 3 = 2', r:'60 ÷ 3 = 20', y:'6 ÷ 3 = 2 는 "6십 ÷ 3 = 2십"이에요. 끝의 0을 빠뜨리지 않아요.'},
+        {w:'84 ÷ 4 = 12', r:'84 ÷ 4 = 21', y:'십의 자리부터: 80 ÷ 4 = 20, 4 ÷ 4 = 1 → 21. 몫의 자리를 바꿔 쓰지 않아요.'},
+        {w:'0 ÷ 5 = 5', r:'0 ÷ 5 = 0', y:'0을 5묶음으로 나누면 한 묶음에 0이에요. 0을 어떤 수로 나누어도 0.'}]},
     mix:{sub:'곱셈·나눗셈 먼저 · 괄호 먼저 · 사칙 혼합',
       memo:[{h:'계산 순서', html:tb(['<b>1순위</b>: 괄호 ( ) 안','<b>2순위</b>: 곱셈(×) · 나눗셈(÷) (앞에서부터)','<b>3순위</b>: 덧셈(+) · 뺄셈(−) (앞에서부터)'])}],
       ways:[fh('곱셈 먼저','12 + 4 × 7',mx1('am',12,4,7)),fh('괄호 먼저','(14 − 6) × 4',mx2('mm',14,6,4)),fh('사칙 혼합','3 × 8 + 4 × 5',mx3('mm',3,8,4,5))],
-      miss:[{w:'10 + 4 × 5 = 70', r:'30', y:'10+4를 먼저 하지 않고 4×5=20을 먼저 계산해요.'}]},
+      miss:[{w:'10 + 4 × 5 = 70', r:'30', y:'10 + 4를 먼저 하지 않고 4 × 5 = 20을 먼저 계산해요.'},
+        {w:'24 ÷ 4 × 2 = 24 ÷ 8 = 3', r:'24 ÷ 4 × 2 = 6 × 2 = 12', y:'× 와 ÷ 만 있으면 앞에서부터 차례로 계산해요.'},
+        {w:'20 − 8 + 2 = 20 − 10 = 10', r:'20 − 8 + 2 = 12 + 2 = 14', y:'+ 와 − 만 있으면 앞에서부터 차례로 계산해요.'},
+        {w:'(3 + 5) × 2 = 3 + 10 = 13', r:'(3 + 5) × 2 = 8 × 2 = 16', y:'괄호 안을 가장 먼저 계산해요.'}]},
     unit:{sub:'길이 · 시간 · 들이와 무게 단위 변환',
-      memo:[{h:'단위 환산표', html:chipList(['1 cm = 10 mm','1 m = 100 cm','1 km = 1000 m','1시간 = 60분','1분 = 60초','1 L = 1000 mL','1 kg = 1000 g'])}],
+      memo:[{h:'단위 환산표', html:chipList(['1 cm = 10 mm','1 m = 100 cm','1 km = 1000 m','1시간 = 60분','1분 = 60초','1 L = 1000 mL','1 kg = 1000 g'])},
+        {h:'곱할까? 나눌까?', html:`<div class="kcvs"><div class="kcv add"><em>큰 단위 → 작은 단위</em><b>곱하기</b><span>수가 커져요 · 소수점이 오른쪽으로</span><strong>2.5 m = 250 cm</strong><small>× 100</small></div>
+          <div class="kcv mul"><em>작은 단위 → 큰 단위</em><b>나누기</b><span>수가 작아져요 · 소수점이 왼쪽으로</span><strong>1500 g = 1.5 kg</strong><small>÷ 1000</small></div></div>
+          <div class="kcp" style="margin-top:8px">시간만 <b>60진법</b>이에요: 0.5시간 = 30분, 0.1시간 = 6분.</div>`}],
       ways:[fh('길이','4.5 m → cm',unF(1)),fh('시간','2시간 15분 → 분',unF(20)),fh('들이·무게','2.4 L → mL',unF(38))],
-      miss:[{w:'1.5시간 = 1시간 50분 = 110분', r:'90분', y:'시간은 60진법! 0.5시간은 50분이 아니라 60 × 0.5 = 30분이에요.'}]},
+      miss:[{w:'1.5시간 = 1시간 50분 = 110분', r:'1.5시간 = 1시간 30분 = 90분', y:'시간은 60진법! 0.5시간은 50분이 아니라 60 × 0.5 = 30분이에요.'},
+        {w:'3.5 m = 35 cm', r:'3.5 m = 350 cm', y:'1 m = 100 cm 이므로 × 100 — 소수점을 오른쪽으로 두 칸 옮겨요.'},
+        {w:'2500 g = 25 kg', r:'2500 g = 2.5 kg', y:'1 kg = 1000 g 이므로 ÷ 1000 — 소수점을 왼쪽으로 세 칸 옮겨요.'},
+        {w:'90초 = 1.3분', r:'90초 = 1분 30초 = 1.5분', y:'1분 = 60초예요. 30초는 0.3분이 아니라 0.5분.'}]},
     alg:{sub:'동류항 · 분배법칙 · 일차식의 덧셈과 뺄셈',
       memo:[{h:'핵심 공식', html:tb(['<b>동류항</b>: 문자와 차수가 같은 항끼리 계수만 계산','<b>분배법칙</b>: a(b + c) = ab + ac','<b>괄호 앞 −</b>: −(a − b) = −a + b (모든 항 부호 반전)'])}],
       ways:[fh('동류항','7x + 5x',al1('x',7,5,0)),fh('분배법칙','3(4x − 5)',al2('x',3,4,-5,'a')),fh('일차식 뺄셈','(8x−3) − (3x−15)',al3('x','-',8,-3,3,-15,'b'))],
@@ -12559,11 +12620,11 @@ function mmNote(t,fh){
     quad:{sub:'곱셈공식 전개 · 이차방정식의 근 · 근과 계수의 관계',
       memo:[{h:'필수 공식', html:chipList(['(x+a)² = x² + 2ax + a²','(x+a)(x−a) = x² − a²','(x+a)(x+b) = x² + (a+b)x + ab','합 = −b/a, 곱 = c/a'])}],
       ways:[fh('완전제곱','(x + 7)²',qd1('s',7,'m')),fh('일차식 곱','(x + 6)(x + 7)',qd2(6,7,'p')),fh('근 구하기','x² − 14x + 24 = 0',qd3('b',2,12)),fh('근과 계수','x² − 13x + 36 = 0',qd4('s',4,9))],
-      miss:[{w:'x² − 7x + 12 = 0 → 두 근의 합은 −7', r:'7', y:'x² + bx + c = 0에서 두 근의 합은 −b = −(−7) = +7이에요.'}]},
+      miss:[{w:'x² − 7x + 12 = 0 → 두 근의 합은 −7', r:'x² − 7x + 12 = 0 → 두 근의 합은 7', y:'x² + bx + c = 0에서 두 근의 합은 −b = −(−7) = +7이에요.'}]},
     cplx:{sub:'iⁿ 의 값 · iⁿ 이 들어간 식 · 덧셈·뺄셈 · 켤레복소수의 곱 · 복소수의 제곱',
       memo:[{h:'핵심 공식', html:chipList(['i² = <b>−1</b>','i³ = −i','i⁴ = <b>1</b>','(a+bi)(a−bi) = <b>a² + b²</b>','(a+bi)² = (a²−b²) + 2abi'])}],
       ways:[fh('iⁿ 계산','10i⁴ − 4i²',cp1(12)),fh('덧셈·뺄셈','(7+3i)+(8+5i)',cp2('+',7,3,8,5,'r')),fh('켤레곱','(3+4i)(3−4i)',cp3('c',3,4))],
-      miss:[{w:'(3 + 4i)(3 − 4i) = 9 − 16 = −7', r:'9 + 16 = 25', y:'−16i² = −16(−1) = +16! 켤레곱은 a² − b²가 아니라 a² + b²예요.'}]},
+      miss:[{w:'(3 + 4i)(3 − 4i) = 9 − 16 = −7', r:'(3 + 4i)(3 − 4i) = 9 + 16 = 25', y:'−16i² = −16(−1) = +16! 켤레곱은 a² − b²가 아니라 a² + b²예요.'}]},
     rem:{sub:'나머지정리 P(a) · 인수정리 · 곱셈공식 변형 · α² + β²',
       memo:[{h:'핵심 공식', html:chipList(['(x − a)로 나눈 나머지 = <b>P(a)</b>','(x − a)로 나누어떨어지면 <b>P(a) = 0</b>','a² + b² = (a+b)² − 2ab','a² + b² = (a−b)² + 2ab','(a−b)² = (a+b)² − 4ab'])}],
       ways:[fh('나머지정리','P(x)=x²+3x+5, x−2',rm1(1,3,5,2)),fh('인수정리','x²+kx−6, x−2',rmF('b',1,2,-3)),fh('곱셈공식 변형','a+b=7, ab=10',rm2('p',7,10)),fh('α² + β²','x²−6x+5=0',rm3('s',6,5))],
@@ -13634,7 +13695,7 @@ function mh9Hint(f){
     case 'df3': return f.w==='t'?{t:'접선의 기울기 = f′(a)', lines:[`y′ = ${poly([[3*f.a,'x²'],[2*f.b,'x'],[f.c,'']])}`, `x = ${MI(f.kk)} 대입 → ${mhB(f.ans)}`]}
       :f.w==='r'?{t:'극값 ⇔ f′(x) = 0', lines:[`y′ = 3x² − ${3*f.a*f.a} = 0 → x² = ${f.a*f.a}`, `양수 x = ${mhB(f.ans)}`]}
       :{t:'극값 ⇔ f′(x) = 0', lines:[`y′ = 3x² − ${6*f.a}x = 3x(x − ${2*f.a}) = 0`, `0 아닌 x = ${mhB(f.ans)}`]};
-    case 'df4': return {t:'이차함수 ax²+bx 의 [p, q] 평균변화율 = a(p+q)+b', lines:[`${f.a} × (${MI(f.p)} + ${PV(f.q)}) ${f.b<0?'−':'+'} ${Math.abs(f.b)} = ${mhB(f.ans)}`, mhTip('(f(q)−f(p)) ÷ (q−p) 를 약분하면 a(p+q)+b 로 2초 컷!')]};
+    case 'df4': return {t:'이차함수 ax²+bx 의 [p, q] 평균변화율 = a(p+q)+b', lines:[`${f.a} × (${MI(f.p)} + ${PV(f.q)}) ${f.b<0?'−':'+'} ${Math.abs(f.b)} = ${mhB(f.ans)}`, mhTip('(f(q)−f(p)) ÷ (q−p) 를 약분하면 a(p+q)+b 로 빠르게 구해요.')]};
     case 'ig1': return {t:'∫ axⁿ dx = (a ÷ (n+1)) xⁿ⁺¹ + C', lines:[`${MI(f.kk*(f.n+1))} ÷ ${f.n+1} = ${mhB(f.ans)}`]};
     case 'ig2': return {t:'원시함수 F(x)에 x = a 만 대입 (F(0)=0)', lines:[`F(x) = ${poly([[f.p,'x³'],[f.q,'x²'],[f.r,'x']])}`, `F(${f.a}) = ${mhB(f.ans)}`]};
     case 'ig3': return {t:'대칭구간 [−a, a]: 홀수차(기함수)는 0으로 소거!', lines:[`짝수차만 남김: 2 × ∫₀${sup(f.a)} (${poly([[3*f.p,'x²'],[f.r,'']])}) dx`, `= 2 × (${MI(f.p*f.a*f.a*f.a+f.r*f.a)}) = ${mhB(f.ans)}`]};
@@ -13775,7 +13836,7 @@ function mh9Preview(t,n){
          ()=>H(lm4('c',3,-1),'분모가 0으로 가는데 수렴하면 분자도 반드시 0으로 가야 해요.',{body:neg})],
     diff:[()=>H(df1(4,5),'거듭제곱 미분: (axⁿ)′ = anxⁿ⁻¹. 지수를 앞으로 내려 곱해요.',{body:neg}),
           ()=>H(df2(1,-3,5,0,2),'항마다 미분해 f′(x)를 구한 뒤 x 값을 대입해요. x = a 에서 접선의 기울기도 f′(a)예요.',{body:neg}),
-          ()=>H(df4(1,3,1,5),'이차함수 ax²+bx 의 [p, q] 평균변화율은 a(p+q)+b 로 2초 컷!',{body:neg}),
+          ()=>H(df4(1,3,1,5),'이차함수 ax²+bx 의 [p, q] 평균변화율은 a(p+q)+b 로 빠르게 구해요.',{body:neg}),
           ()=>H(df3('z',3,2,0,0),'극값을 갖는 x 는 f′(x) = 0 의 해예요. 공통인수 x 로 묶으면 빨라요.',{body:neg})],
     integ:[()=>H(ig1(3,3),'부정적분: 지수에 1을 더하고, 계수를 (지수 + 1)로 나눠요.',{body:neg}),
            ()=>H(ig4('c',2,7,0,5),'상수함수의 정적분은 높이 × 구간의 길이예요.',{body:neg}),
@@ -13800,7 +13861,7 @@ function mh9Note(t,fh){
     disc:{sub:'판별식 D · 중근 조건 · 이차부등식 정수해 개수',
       memo:[{h:'핵심 공식', html:chipList(['D = <b>b² − 4ac</b>','중근 ⇔ <b>D = 0</b>','a < x < b 정수: <b>b − a − 1</b>','a ≤ x ≤ b 정수: <b>b − a + 1</b>'])}],
       ways:[fh('판별식 D','x²−6x+5=0',dc1(1,-6,5)),fh('중근 k','x²−8x+k=0',dc2(1,-4)),fh('정수 개수','(x−2)(x−9)<0',dc3('o',2,9))],
-      miss:[{w:'(x−2)(x−9) < 0 → 9 − 2 = 7개', r:'6개', y:'양 끝 2와 9가 포함되지 않으므로 9 − 2 − 1 = 6개예요.'}]},
+      miss:[{w:'(x−2)(x−9) < 0 → 9 − 2 = 7개', r:'(x−2)(x−9) < 0 → 9 − 2 − 1 = 6개', y:'양 끝 2와 9가 포함되지 않으므로 9 − 2 − 1 = 6개예요.'}]},
     abs:{sub:'절댓값 식 · |ax+b|=c 방정식 · |x−a|<b 의 해 · 정수해의 개수',
       memo:[{h:'핵심 성질', html:tb(['|A| = c ⇔ <b>A = c 또는 A = −c</b>','|x − a| < b ⇔ a − b < x < a + b (정수 <b>2b − 1</b>개)','|x − a| ≤ b ⇔ a − b ≤ x ≤ a + b (정수 <b>2b + 1</b>개)'])}],
       ways:[fh('절댓값 뺄셈','|−12| − |−7|',ab1('s',-12,-7)),fh('절댓값 방정식','|2x−6|=14',ab2(2,3,7,'b')),fh('정수 개수','|x−3|<7',ab3('o',3,7))],
@@ -13814,7 +13875,7 @@ function mh9Note(t,fh){
       ways:[fh('합성함수','(f∘g)(3)',fn1(3,-2,1,5,3)),fh('역함수','f⁻¹(16)',fn2(3,-5,7)),fh('연계','(f∘g⁻¹)(5)',fn3('i',2,1,1,-4,9))],
       miss:[{w:'(f∘g)(a) = g(f(a))', r:'f(g(a))', y:'합성함수는 뒤쪽(안쪽) g(a)부터 먼저 계산해서 f에 넣어요.'}]},
     lim:{sub:'∞/∞ 계수비 · x→0 약분 · 0/0 인수분해 약분 · 수렴 미정계수',
-      memo:[{h:'부정형 2초 컷 규칙', html:tb(['<b>∞/∞</b>: 분모·분자 차수가 같으면 최고차항 계수비','<b>0/0</b>: 0을 만드는 인수를 약분한 뒤 대입','<b>수렴 조건</b>: 분모 → 0 이면 분자도 → 0'])}],
+      memo:[{h:'부정형 극한 정리', html:tb(['<b>∞/∞</b>: 분모·분자 차수가 같으면 최고차항 계수비','<b>0/0</b>: 0을 만드는 인수를 약분한 뒤 대입','<b>수렴 조건</b>: 분모 → 0 이면 분자도 → 0'])}],
       ways:[fh('∞/∞ 계수비','(12x²+5x)/(3x²−1)',lm1('q',12,5,3,-1)),fh('0/0 약분','(x²−36)/(x−6)',lm2('d',6,0)),fh('수렴 조건','x→3 분자=0',lm4('c',3,-1))],
       miss:[{w:'lim(x→6) (x²−36)/(x−6) = 6', r:'12', y:'약분하면 x + 6 이 남으므로 6 + 6 = 12예요.'}]},
     diff:{sub:'거듭제곱 도함수 · 미분계수와 접선의 기울기 · 평균변화율 · 극값을 갖는 x',
@@ -16360,15 +16421,19 @@ function logout(){
    SS : 계산을 아주 잘하는 친구 · SSS : SS 실력에 운까지 더해져야 닿는 기록(SS × 1.12)
    절대평가 — 학생 기록에 맞추지 않고, 등급별 실력(생각 속도)을 정해 둔 풀이 시간 모의실험으로 정했어요(주제·단계별 생각 시간 + 휴대폰 입력 시간 + 문장은 숫자 위주로 훑어 읽는 시간).
    B 기준에 못 미치면 C 등급이에요(11.25). (11.23 저녁 — 34개 주제 전체를 바뀐 문제로 다시 모의실험, 밤에 개편한 7개 주제 다시 모의실험) 선생님 모드 '등급 기준' 탭에서 학생 기록을 참고로 보고 직접 고칠 수 있어요(config/gcut). */
-const GRADE_CUT={addsub:[32,27,22,16,10], gugu:[68,60,52,38,24], fadd:[30,22,18,11,7], fmul:[29,24,20,13,9], ratio:[21,18,14,8,5], factor:[17,15,13,12,7], power:[28,25,20,14,9], pyth:[18,16,13,10,7], lineq:[19,17,14,11,8], boxq:[25,19,16,10,7], pfac:[20,18,15,12,8], linf:[18,16,14,11,6], angle:[20,18,14,10,7], simr:[19,17,12,9,5], dadd:[23,18,14,9,6], int:[25,22,18,14,8], expo:[29,26,22,17,12], root:[22,20,17,13,9], trig:[26,23,17,11,8], logx:[21,19,15,11,6], tfn:[15,13,12,9,8], comb:[20,18,14,11,7], div:[38,32,26,17,11],  mix:[22,19,16,10,7], unit:[48,36,26,16,10], alg:[21,19,15,12,9], ineq:[17,15,13,11,8], sys:[18,16,12,9,6], quad:[19,17,14,12,9], cplx:[21,19,15,12,8], rem:[16,14,11,8,6], seq:[19,17,13,10,7], solid:[22,20,16,12,8], circ:[23,20,16,12,8], disc:[18,16,13,10,6], abs:[21,19,15,11,7], mat:[19,17,13,10,6], fn:[18,16,13,10,6], lim:[20,18,14,11,7], diff:[21,19,15,12,8], integ:[20,18,14,11,7]};
+const GRADE_CUT={addsub:[32,27,22,16,10], gugu:[68,60,52,38,24], fadd:[30,22,18,11,7], fmul:[29,24,20,13,9], ratio:[21,18,14,8,5], factor:[22,19,16,12,7], power:[55,46,32,16,9], pyth:[28,22,17,11,7], lineq:[32,26,20,13,8], boxq:[25,19,16,10,7], pfac:[28,23,18,12,8], linf:[23,20,17,11,6], angle:[26,22,17,11,7], simr:[25,21,15,9,5], dadd:[23,18,14,9,6], int:[30,25,21,14,8], expo:[38,32,27,17,12], root:[29,25,21,13,9], trig:[34,29,21,11,8], logx:[27,24,18,11,6], tfn:[20,17,14,9,7], comb:[26,22,17,11,7], div:[38,32,26,17,11],  mix:[22,19,16,10,7], unit:[48,36,26,16,10], alg:[27,24,18,12,9], ineq:[22,19,16,11,8], sys:[23,20,15,9,6], quad:[25,21,17,12,9], cplx:[27,24,18,12,8], rem:[21,18,13,8,6], seq:[25,21,16,10,7], solid:[29,25,20,12,8], circ:[30,25,20,12,8], disc:[23,20,16,10,6], abs:[27,24,18,11,7], mat:[25,21,16,10,6], fn:[23,20,16,10,6], lim:[26,22,17,11,7], diff:[27,24,18,12,8], integ:[26,22,17,11,7]};
 /* 12.06 초등 10개 주제 등급 기준을 실제 기록(학생 약 100명·실전 약 4,700판)으로 다시 잡았어요.
    개인 최고 기록 기준으로 SSS ≈ 상위 2~5% (SS 실력에 운까지), SS ≈ 10~15%, S ≈ 25~30%.
-   A·B는 절대평가 — A면 실제 수학 공부에 문제없는 정도, B는 기초 (예전 기준과 비슷하거나 조금 낮게) */
+   A·B는 절대평가 — A면 실제 수학 공부에 문제없는 정도, B는 기초 (예전 기준과 비슷하거나 조금 낮게)
+   12.06 중·고등: 기록이 있는 6개 주제(제곱수·일차방정식·소인수분해·정수·도형의 각·피타고라스)는 기록으로,
+   나머지는 초등에서 확인된 차이(예전 기준이 위쪽 등급에서 25~30% 낮았음)만큼 SSS ×1.3 · SS ×1.25 · S ×1.2, A·B는 그대로 */
 const GRADE_DEF=JSON.parse(JSON.stringify(GRADE_CUT));
 /* 실전 난이도가 오르는 속도는 예전 S 기준 그대로 — 기준을 올려도 문제 흐름은 기록을 모을 때와 같게 */
-const REAL_S0={addsub:21,gugu:42,boxq:12,div:21,dadd:12,unit:19,mix:14,fadd:12,fmul:15,ratio:12};
+const REAL_S0={addsub:21,gugu:42,boxq:12,div:21,dadd:12,unit:19,mix:14,fadd:12,fmul:15,ratio:12,power:20,pfac:15,int:18,alg:15,lineq:14,angle:14,solid:16,expo:22,ineq:13,sys:12,linf:14,simr:12,pyth:13,root:17,factor:13,quad:14,trig:17,circ:16,rem:11,cplx:15,disc:13,abs:15,comb:14,mat:13,fn:13,logx:15,tfn:12,seq:13,lim:14,diff:15,integ:14};
 /* 연습 단계 등급 — 단계마다 실전보다 쉽거나 어려운 정도(실제 기록: 같은 학생의 '단계 문항당 시간 ÷ 실전 최고 속도'의 가운값).
    이 배율만큼 기준 시간을 늘리거나 줄여서, 연습 등급과 실전 등급의 뜻이 같아지게 해요 */
+/* 기록이 없는 주제 — 초등 10개 주제의 평균 모양(첫 단계 0.9배 → 마지막 단계 1.3배) */
+function pracKDef(t,n){ const ns=((topicOf(t)||{}).stages||[]).length||1; return ns<2?1:+(0.9+0.4*(n-1)/(ns-1)).toFixed(2); }
 const PRAC_K={addsub:[.95,.95,1,1.35,1.6],gugu:[1.3,1.35,1.45,1.45,1.65],boxq:[1.3,.75,1.45],div:[.7,1,1.25],dadd:[.75,1.35,.7,1.05],unit:[1.2,1.45,1.4],mix:[.8,1.1,1.45],fadd:[.5,.65,1.2],fmul:[.85,.9,1,1.05],ratio:[.7,.75,1.05]};
 function applyGcut(o){ Object.keys(GRADE_DEF).forEach(t=>{ const v=o&&o[t], ok=Array.isArray(v)&&v.length===5&&v.every((x,i)=>x>0&&(i===0||x<v[i-1]));
   GRADE_CUT[t].splice(0,5,...(ok?v.map(Number):GRADE_DEF[t])); }); }
@@ -16385,7 +16450,7 @@ function gradeBadge(t){ const n=(rec(t).best)||0, g=gradeOfRec(t,n); if(!gradeCu
 const stageCount=(t,n)=>{ const s=stageOf(t,n), N=Math.min(PRAC_N,s.take); return s.facts?Math.min(N,s.facts().length):N; };
 function stageGrade(t,n){ return stageGradeP(prog(t),t,n); }
 function stageGradeP(p,t,n){ const c=GRADE_CUT[t], bt=p&&p.bt&&p.bt['s'+n]; if(!c||!bt) return null;
-  const k=((PRAC_K[t]||[])[n-1])||1, spq=bt/stageCount(t,n)/k, names=['SSS','SS','S','A'];
+  const k=((PRAC_K[t]||[])[n-1])||pracKDef(t,n), spq=bt/stageCount(t,n)/k, names=['SSS','SS','S','A'];
   for(let i=0;i<4;i++) if(spq<=60/c[i]) return names[i]; return spq<=60/(c[4]||1)?'B':'C'; }   /* B 속도에 못 미치면 C */
 const gBadge=g=>g?`<span class="gbadge g-${g}">${g}</span>`:'';
 const TL_DEF=['addsub','gugu'];   /* 처음에는 이 두 주제만 열려 있고 나머지는 선생님이 열어 줄 때까지 잠겨 있음 */
@@ -16422,7 +16487,17 @@ function topicSeen(t){
 function midMaxG(){ let g=Math.max(1,myGradeNo()||1); while(g<3&&gradDone('m'+g)) g++; return g; }
 const midAhead=t=>{ if(isTeacher||!ME||ME.guest||canSeeAll()) return false; const sc=SCHOOLS.find(s=>s.topics.includes(t)); if(!sc||sc.k!=='m') return false;
   const g=parseInt(topicOf(t).gr); return g>(myGradeNo()||1)&&g<=midMaxG(); };
-const hsOpen=()=>canSeeAll()||gradDone('m');   /* 고등 전용 · 고등학교는 시험용 계정과 선생님에게만 */
+const midAllDone=()=>gradDone('m')||(gradDone('m1')&&gradDone('m2')&&gradDone('m3'));
+const hsOpen=()=>canSeeAll()||midAllDone();   /* 고등학교·고등 아이템 — 중학교 세 학년 과정을 모두 마치면 (시험용·선생님은 늘) */
+/* 12.06 아이템 등급 — 중등 아이템은 초등학교 졸업, 고등 아이템은 중학교 1·2·3학년 과정(모두 A 이상)을 마치면 살 수 있어요 */
+const msOpen=()=>canSeeAll()||gradDone('e');
+const MS_GOODS={shape:['root','pi'], color:['graph'],
+  item:['hAxes','hPyth','hChef','wand','badge','eGoggle','nFtie','nPiBeads','bkProt','bkKite','ftAxis','fxSqrt','fxPi','pPi','pRoot','bgCoord','formula']};
+MS_GOODS.item.forEach(id=>{ const it=ITEM(id); if(it&&!it.hs) it.ms=1; });
+MS_GOODS.shape.forEach(k=>{ const x=CH_SHAPES.find(s=>s.k===k); if(x&&!x.hs) x.ms=1; });
+MS_GOODS.color.forEach(k=>{ const x=CH_COLORS.find(c=>c.k===k); if(x&&!x.hs) x.ms=1; });
+const tierLock=g=>g.has?'':(g.hs&&!hsOpen())?'h':(g.ms&&!msOpen())?'m':'';
+const TIER_MSG={m:'초등학교를 졸업하면 살 수 있어요',h:'중학교 1·2·3학년 과정을 모두 마치면 살 수 있어요'};
 const shopOpenNow=()=>CFG.shop&&CFG.shop.open===true;   /* 상점은 처음에 잠겨 있고 선생님이 열어 줄 때까지 코인만 모입니다 */
 /* 12.04 시험용 계정은 모드 잠금과 상관없이 모든 주제·모드가 열려요 (선생님 모드 화면은 그대로 잠금 상태를 보여 줘요) */
 const testAll=()=>!isTeacher&&!!(ME&&!ME.guest&&ME.sid&&isTestSid(ME.sid));
@@ -18243,7 +18318,7 @@ let shopCat='new', TRY=null;
 /* 갈래는 두 줄로 모두 보이게 — 둘러보기(새로 나옴·캐릭터·색·상자·우리 반) / 꾸미기(부위별) */
 const SHOP_TOP=[{k:'new',n:'새로 나옴'},{k:'shape',n:'캐릭터'},{k:'color',n:'색'},{k:'box',n:'🎁 랜덤 상자'},{k:'class',n:'🏫 우리 반'}];
 /* 고등 전용 — 시험용 계정과 선생님만 살 수 있어요. 이미 가진 것은 그대로 */
-const hsLocked=g=>!!g.hs&&!g.has&&!hsOpen();
+const hsLocked=g=>!!tierLock(g);
 function ownItems(){ return ME.own||(ME.own=[]); }
 function ownShapes(){
   if(!Array.isArray(ME.ownS)||!ME.ownS.length) ME.ownS=CH_SHAPES.filter(x=>!x.p).map(x=>x.k);
@@ -18259,14 +18334,16 @@ function ownColors(){
 }
 /* 상점 물건 하나 — 종류가 달라도 같은 모양으로 다룹니다 */
 function goodsOf(kind,k){
-  if(kind==='shape'){ const x=shapeInfo(k); return {kind,k,n:`${x.n} ${x.sym}`,p:x.p,hs:x.hs,nw:x.nw,has:ownShapes().includes(k),on:ME.ch.s===k}; }
-  if(kind==='color'){ const x=colorOf(k); return {kind,k,n:x.n,p:x.p,t:x.t,hs:!!x.hs,nw:!!x.nw,has:ownColors().includes(k),on:ME.ch.c===k}; }
-  const it=ITEM(k); return {kind:'item',k,n:it.n,p:it.p,box:!!it.box,hs:!!it.hs,nw:!!it.nw,cat:it.cat,has:ownItems().includes(k),on:(ME.ch.items||[]).includes(k)};
+  if(kind==='shape'){ const x=shapeInfo(k); return {kind,k,n:`${x.n} ${x.sym}`,p:x.p,hs:x.hs,ms:!!x.ms,nw:x.nw,has:ownShapes().includes(k),on:ME.ch.s===k}; }
+  if(kind==='color'){ const x=colorOf(k); return {kind,k,n:x.n,p:x.p,t:x.t,hs:!!x.hs,ms:!!x.ms,nw:!!x.nw,has:ownColors().includes(k),on:ME.ch.c===k}; }
+  const it=ITEM(k); return {kind:'item',k,n:it.n,p:it.p,box:!!it.box,hs:!!it.hs,ms:!!it.ms,nw:!!it.nw,cat:it.cat,has:ownItems().includes(k),on:(ME.ch.items||[]).includes(k)};
 }
 /* 갈래마다 보여 줄 물건 — 꾸미기는 값이 싼 것부터, '새로 나옴'·'고등 전용'은 몸 → 색 → 부위 차례로 */
 /* 고등 전용은 고등학교가 열리기 전에는 상점에 보이지 않아요 (이미 가진 것은 보여요) */
-const hsHid=g=>!!g.hs&&!g.has&&!hsOpen();
-function goodsList(cat){ return goodsList0(cat).filter(g=>!hsHid(g)); }
+/* 12.06 잠긴 중등·고등 아이템도 목표가 보이게 회색으로 보여 주되, 갈래마다 맨 뒤로 */
+const hsHid=g=>false;
+function goodsList(cat){ const L=goodsList0(cat), lk=g=>tierLock(g)==='h'?2:tierLock(g)==='m'?1:0;
+  return L.map((g,i)=>[g,i]).sort((a,b)=>lk(a[0])-lk(b[0])||a[1]-b[1]).map(x=>x[0]); }
 function goodsList0(cat){
   const S=x=>goodsOf('shape',x.k), Co=x=>goodsOf('color',x.k), It=i=>goodsOf('item',i.id), byP=(a,b)=>a.p-b.p;
   if(cat==='shape') return CH_SHAPES.map(S);
@@ -18332,11 +18409,11 @@ function paintShop(){
   const intro= shopCat==='new'?`<div class="shopnote"><span>새로 들어온 꾸미기 <b>${list.length}가지</b> — <b>우리 반 시리즈</b>(배지·깃발·망토·날개·왕관·무대 … 내 반 이름과 반 색으로 그려져요), 동물 친구, 빛의 검, 불사조 날개, 벚꽃 비까지. 랜덤 상자에서도 나와요.</span></div>`
     : shopCat==='hs'?`<div class="shopnote">고등 전용 물건이에요.</div>`:'';
   el('shopItems').innerHTML=intro+list.map(g=>{
-    const lock=hsLocked(g), trying=TRY&&TRY.kind===g.kind&&TRY.k===g.k, poor=!g.has&&!g.box&&!lock&&ME.coin<g.p;
+    const lock=tierLock(g), trying=TRY&&TRY.kind===g.kind&&TRY.k===g.k, poor=!g.has&&!g.box&&!lock&&ME.coin<g.p;
     const icon= g.kind==='shape' ? avatarSVG({s:g.k,c:ME.ch.c,items:[]})
               : g.kind==='color' ? avatarSVG({s:ME.ch.s,c:g.k,items:[]})
               : avatarWith(ME.ch,g.k);
-    const tag= g.on?'':g.box?'<span class="tagw">한정</span>':g.hs?'<span class="tagw ths">고등</span>':g.nw&&shopCat!=='new'?'<span class="tagw tnew">NEW</span>'
+    const tag= g.on?'':g.box?'<span class="tagw">한정</span>':g.hs?'<span class="tagw ths">고등</span>':g.ms?'<span class="tagw tms">중등</span>':g.nw&&shopCat!=='new'?'<span class="tagw tnew">NEW</span>'
              : (g.kind==='color'&&g.t>=3)?`<span class="tagw">${TIERNAME2[g.t]}</span>`
              : (g.kind==='shape'&&g.p>=2400)?'<span class="tagw ttop">최고 인기</span>'
              : (g.kind==='shape'&&g.p>=1200)?'<span class="tagw">특별</span>'
@@ -18344,7 +18421,7 @@ function paintShop(){
     const st= g.on?`<span class="state wear">${g.kind==='item'?'입는 중':'쓰는 중'}</span>`
             : g.has?`<span class="state own">가짐</span>`
             : g.box?`<span class="state">상자에서만</span>`
-            : lock?`<span class="state hslk">${LOCKI}<i>${g.p}</i></span>`
+            : lock?`<span class="state hslk">${LOCKI}<i>${lock==='h'?'중학교 과정':'초등 졸업'}</i></span>`
             : g.p?`<span class="price"><i></i>${g.p}</span>`:`<span class="state own">무료</span>`;
     let head='';
     if(grouped){ const gr=goodsGroup(g); if(gr!==lastGrp){ lastGrp=gr; head=`<div class="shoph">${gr}</div>`; } }
@@ -18358,15 +18435,15 @@ function paintShop(){
 function paintTry(){
   const bar=el('tryBar');
   if(!TRY||!el('s-shop').classList.contains('on')){ bar.classList.remove('on'); return; }
-  const g=goodsOf(TRY.kind,TRY.k), poor=ME.coin<g.p, lock=hsLocked(g);
+  const g=goodsOf(TRY.kind,TRY.k), poor=ME.coin<g.p, lock=tierLock(g);
   el('tryAv').innerHTML=avatarSVG(wearOn(ME.ch,g),{tight:true});
   el('tryName').textContent=g.n;
   el('tryInfo').innerHTML=poor?`<b style="color:var(--x)">${g.p-ME.coin}코인</b> 더 모으면 살 수 있어요`
                               :`${g.p}코인 · 사고 나면 ${ME.coin-g.p}코인`;
   el('tryBuy').disabled=poor||g.box||lock;
-  el('tryBuy').innerHTML=g.box?'상자 전용':lock?'고등 전용':`사기 · ${g.p}`;
+  el('tryBuy').innerHTML=g.box?'상자 전용':lock?(lock==='h'?'고등 아이템':'중등 아이템'):`사기 · ${g.p}`;
   if(g.box) el('tryInfo').innerHTML='랜덤 상자(전설 등급)에서만 나와요';
-  else if(lock) el('tryInfo').innerHTML=`고등학교가 열리면 살 수 있어요 · ${g.p}코인`;
+  else if(lock) el('tryInfo').innerHTML=`${TIER_MSG[lock]} · ${g.p}코인`;
   el('tryBuy').onclick=()=>buyTry();
   el('tryNo').onclick=()=>{ endTry(); paintShop(); };
   bar.classList.add('on');
@@ -18394,7 +18471,7 @@ async function buyTry(){
   const g=goodsOf(TRY.kind,TRY.k);
   if(g.has){ endTry(); return paintShop(); }
   if(g.box) return toast('랜덤 상자에서만 나오는 아이템이에요');
-  if(hsLocked(g)) return toast('고등학교가 열리면 살 수 있어요');
+  if(tierLock(g)) return toast(TIER_MSG[tierLock(g)]);
   if(ME.coin<g.p) return toast(`코인이 ${g.p-ME.coin}개 모자라요`);
   ME.coin-=g.p; spendLog('s',g.p);
   if(g.kind==='shape') ownShapes().push(g.k);
@@ -18420,7 +18497,7 @@ const BOXES=[
   {k:'gold',n:'황금 상자',p:2000,odds:{n:0,r:.35,l:.65},bx:.5,col:'#e8a800',desc:'전설이 훨씬 자주! 전설이 나오면 2번 중 1번은 상자 한정(황금 Σ 왕관·오로라 하늘…)'}
 ];
 /* 고등 전용 물건은 고등학교가 열린 뒤에만 상자에서 나옵니다 */
-const boxPool=k=>ITEMS.filter(i=>i.cat!=='class'&&!i.hide&&rarityOf(i)===k&&(!i.hs||hsOpen()));
+const boxPool=k=>ITEMS.filter(i=>i.cat!=='class'&&!i.hide&&rarityOf(i)===k&&(!i.hs||hsOpen())&&(!i.ms||msOpen()));
 const REFUND=.4;
 function rollBox(box){
   let r=Math.random(), k='n';
@@ -18874,7 +18951,7 @@ const NOTE_PLUS={
         <text x="314" y="54" text-anchor="middle" font-size="14" font-weight="900" fill="#12a05c">□ = 5</text>
       </svg>`,
       p:'□에서 출발해 계산한 순서를 <b>뒤에서부터 반대 연산(+↔−, ×↔÷)</b>으로 되돌아가면 □가 나와요. 단, <code>60 − □ = 24</code>처럼 □를 뺄 때는 큰 수에서 결과를 빼요(60 − 24).'}],
-    miss:[{w:'50 − □ = 18 → □ = 50 + 18 = 68', r:'50 − 18 = 32', y:'50에서 □를 뺐더니 18이 남았으므로 □는 50보다 작아야 해요. 큰 수 50에서 18을 빼요.'}]
+    miss:[{w:'50 − □ = 18 → □ = 50 + 18 = 68', r:'50 − □ = 18 → □ = 50 − 18 = 32', y:'50에서 □를 뺐더니 18이 남았으므로 □는 50보다 작아야 해요. 큰 수 50에서 18을 빼요.'}]
   },
   ratio:{
     why:[{h:'비례식에서 왜 외항의 곱 = 내항의 곱일까?', tag:'분수 비례 원리',
@@ -18963,7 +19040,7 @@ const NOTE_PLUS={
         <text x="240" y="58" text-anchor="middle" font-size="12.5" font-weight="800" fill="#2f5bea">자주 나오는 수: (3,4,5) · (5,12,13) · (8,15,17)</text>
         <text x="240" y="82" text-anchor="middle" font-size="12" font-weight="700" fill="#495057">세 변에 같은 배수(×2, ×0.2)를 해도 직각삼각형!</text>
       </svg>`,
-      p:'직각을 낀 두 변을 한 변으로 하는 정사각형 넓이의 합이 <b>가장 긴 빗변</b>의 정사각형 넓이와 같아요. 닮은 직각삼각형은 <code>(3,4,5)</code>의 배수인지 먼저 약분해 보면 1초 만에 풀려요.'}],
+      p:'직각을 낀 두 변을 한 변으로 하는 정사각형 넓이의 합이 <b>가장 긴 빗변</b>의 정사각형 넓이와 같아요. 닮은 직각삼각형은 <code>(3,4,5)</code>의 배수인지 먼저 약분해 보면 바로 풀려요.'}],
     miss:[{w:'빗변이 5, 한 변이 3일 때 나머지 변 = √(5²+3²)', r:'√(5²−3²) = 4', y:'빗변이 가장 긴 변이에요! 빗변이 아닌 변을 구할 때는 빗변²에서 다른 변²을 빼야 해요.'}]
   },
   factor:{
@@ -19014,7 +19091,7 @@ const NOTE_PLUS={
     miss:[{w:'log₂ 4 + log₂ 8 = log₂ 12', r:'log₂ (4 × 8) = log₂ 32 = 5', y:'로그끼리 더할 때는 진수끼리 더하는 게 아니라 곱해야 해요!'}]
   },
   tfn:{
-    why:[{h:'사분면별 삼각함수의 부호와 호도법(π = 180°)', tag:'단위원 · 얼싸탄코',
+    why:[{h:'사분면별 삼각함수의 부호와 호도법(π = 180°)', tag:'단위원 · 얼싸안코',
       svg:`<svg viewBox="0 0 360 112" width="360" height="112" aria-label="단위원 사분면 부호">
         <circle cx="88" cy="56" r="40" fill="#f8f9fa" stroke="#cbd5e1" stroke-width="1.8"/>
         <line x1="36" y1="56" x2="140" y2="56" stroke="#334155" stroke-width="1.4"/>
@@ -19075,7 +19152,7 @@ const NOTE_PLUS={
         <text x="302" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#111">앞에서부터</text>
       </svg>`,
       p:'곱셈은 묶음의 개수라 덧셈보다 먼저 한 덩어리로 계산해야 해요. 눈으로 <b>괄호와 ×·÷ 덩어리에 먼저 밑줄</b>을 긋고 계산하면 실수가 사라져요.'}],
-    miss:[{w:'12 + 4 × 7 = 16 × 7 = 112', r:'12 + 28 = 40', y:'곱셈 4 × 7 = 28을 먼저 계산한 뒤 12를 더해요.'}]
+    miss:[{w:'12 + 4 × 7 = 16 × 7 = 112', r:'12 + 4 × 7 = 12 + 28 = 40', y:'곱셈 4 × 7 = 28을 먼저 계산한 뒤 12를 더해요.'}]
   },
   unit:{
     why:[{h:'10진 단위(길이·들이·무게)와 60진 단위(시간) 구별하기', tag:'단위 사다리',
@@ -19123,7 +19200,7 @@ const NOTE_PLUS={
     miss:[{w:'−3x > 12 → x > −4', r:'x < −4', y:'양변을 음수 −3으로 나누었으므로 > 가 < 로 반대로 바뀌어야 해요.'}]
   },
   sys:{
-    why:[{h:'연립방정식을 2초 만에 암산하는 소거 전략', tag:'가감법 · 합과 차',
+    why:[{h:'연립방정식을 암산으로 푸는 소거 전략', tag:'가감법 · 합과 차',
       svg:`<svg viewBox="0 0 360 104" width="360" height="104" aria-label="연립방정식 암산">
         <rect x="16" y="14" width="150" height="74" rx="10" fill="#eef2fe" stroke="#2f5bea"/>
         <text x="91" y="38" text-anchor="middle" font-size="13.5" font-weight="900" fill="#2f5bea">x + y = 26</text>
@@ -19134,7 +19211,7 @@ const NOTE_PLUS={
         <text x="270" y="40" text-anchor="middle" font-size="14" font-weight="900" fill="#12a05c">2x = 30 → x = 15</text>
         <text x="270" y="68" text-anchor="middle" font-size="14" font-weight="900" fill="#12a05c">2y = 22 → y = 11</text>
       </svg>`,
-      p:'미지수가 두 개일 땐 <b>한 문자를 없애는 것(소거)</b>이 핵심이에요. 부호가 반대인 항(+y, −y)이 보이면 두 식을 바로 더해서 1초 만에 일차방정식으로 만들어요.'}],
+      p:'미지수가 두 개일 땐 <b>한 문자를 없애는 것(소거)</b>이 핵심이에요. 부호가 반대인 항(+y, −y)이 보이면 두 식을 바로 더해서 곧바로 일차방정식으로 만들어요.'}],
     miss:[{w:'x + y = 20, x − y = 4 → x = 10', r:'x = 12, y = 8', y:'두 식을 더하면 2x = 24 → x = 12예요. 합과 차를 더해 2로 나눠요.'}]
   },
   quad:{
@@ -19147,7 +19224,7 @@ const NOTE_PLUS={
         <rect x="186" y="58" width="158" height="34" rx="8" fill="#fff4e6" stroke="#e8590c"/>
         <text x="265" y="80" text-anchor="middle" font-size="13" font-weight="900" fill="#e8590c">곱 αβ = 상수항</text>
       </svg>`,
-      p:'두 근 α, β를 갖는 이차방정식을 전개하면 x 계수 자리에 <b>−(합)</b>, 상수항 자리에 <b>(곱)</b>이 그대로 나타나요. 그래서 근을 직접 안 구해도 합과 곱을 1초 만에 읽어요.'}],
+      p:'두 근 α, β를 갖는 이차방정식을 전개하면 x 계수 자리에 <b>−(합)</b>, 상수항 자리에 <b>(곱)</b>이 그대로 나타나요. 그래서 근을 직접 구하지 않아도 합과 곱을 바로 읽어요.'}],
     miss:[{w:'x² − 13x + 36 = 0 → 두 근의 합 = −13', r:'13', y:'x 계수의 부호를 반대로 읽어야 해요: −(−13) = +13!'}]
   },
   cplx:{
@@ -19162,8 +19239,8 @@ const NOTE_PLUS={
         <text x="266" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#111">−b²i² = +b² 이 되어</text>
         <text x="266" y="79" text-anchor="middle" font-size="12" font-weight="800" fill="#12a05c">항상 양의 실수!</text>
       </svg>`,
-      p:'<code>i² = −1</code> 하나만 기억하면 <code>i⁴ = 1</code>, <code>(a+bi)(a−bi) = a² − b²i² = a² + b²</code>까지 모두 1초 만에 암산할 수 있어요.'}],
-    miss:[{w:'(3 + 4i)(3 − 4i) = 9 − 16 = −7', r:'9 + 16 = 25', y:'i² = −1 이므로 빼기가 더하기로 바뀌어요: 3² + 4² = 25!'}]
+      p:'<code>i² = −1</code> 하나만 기억하면 <code>i⁴ = 1</code>, <code>(a+bi)(a−bi) = a² − b²i² = a² + b²</code>까지 모두 암산할 수 있어요.'}],
+    miss:[{w:'(3 + 4i)(3 − 4i) = 9 − 16 = −7', r:'(3 + 4i)(3 − 4i) = 9 + 16 = 25', y:'i² = −1 이므로 빼기가 더하기로 바뀌어요: 3² + 4² = 25!'}]
   },
   rem:{
     why:[{h:'왜 직접 나누지 않고 x = a 만 대입해도 나머지가 나올까?', tag:'항등식 P(x) = (x−a)Q(x) + R',
@@ -19204,7 +19281,7 @@ const NOTE_PLUS={
         <text x="268" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#111">원뿔 = 원기둥(πr²h) ÷ 3</text>
         <text x="268" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#111">구 = 4/3 πr³ (겉넓이 4πr²)</text>
       </svg>`,
-      p:'분모 <code>360</code>이나 <code>3</code>을 곱하기 전에 <b>먼저 약분</b>하면 수가 작아져 암산이 2배 빨라져요. 원뿔은 원기둥의 <b>⅓</b>이라는 점을 꼭 기억해요!'}],
+      p:'분모 <code>360</code>이나 <code>3</code>을 곱하기 전에 <b>먼저 약분</b>하면 수가 작아져 암산이 훨씬 쉬워져요. 원뿔은 원기둥의 <b>⅓</b>이라는 점을 꼭 기억해요!'}],
     miss:[{w:'r=3, h=8 원뿔 부피 = 72π', r:'24π', y:'72π는 원기둥 부피예요. 원뿔은 꼭 3으로 나눠야 해요: 72 ÷ 3 = 24.'}]
   },
   circ:{
@@ -19234,11 +19311,11 @@ const NOTE_PLUS={
         <text x="268" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#111">a &lt; x &lt; b → b − a − 1</text>
         <text x="268" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#111">a ≤ x ≤ b → b − a + 1</text>
       </svg>`,
-      p:'근의 공식 <code>(−b ± √D)/2a</code>에서 근호 안의 <b>D = b² − 4ac</b>가 0이면 ±0이 사라져 중근이 돼요. 부등식 정수 개수는 양 끝 포함 여부(<code>−1</code> vs <code>+1</code>)만 확인하면 2초 만에 세요.'}],
+      p:'근의 공식 <code>(−b ± √D)/2a</code>에서 근호 안의 <b>D = b² − 4ac</b>가 0이면 ±0이 사라져 중근이 돼요. 부등식 정수 개수는 양 끝 포함 여부(<code>−1</code> vs <code>+1</code>)만 확인하면 바로 셀 수 있어요.'}],
     miss:[{w:'(x−2)(x−9) < 0 의 정수 개수 = 9 − 2 = 7개', r:'6개', y:'양 끝(2, 9)을 빼므로 9 − 2 − 1 = 6개(3,4,5,6,7,8)예요.'}]
   },
   abs:{
-    why:[{h:'절댓값 |x − a| 를 "a로부터의 거리"로 읽으면 2초 컷!', tag:'수직선 거리 모델',
+    why:[{h:'절댓값 |x − a| 를 "a로부터의 거리"로 읽으면 바로 보여요', tag:'수직선 거리 모델',
       svg:`<svg viewBox="0 0 360 102" width="360" height="102" aria-label="절댓값 수직선 거리">
         <line x1="28" y1="50" x2="332" y2="50" stroke="#334155" stroke-width="2"/>
         <line x1="96" y1="50" x2="264" y2="50" stroke="#2f5bea" stroke-width="5"/>
@@ -19250,7 +19327,7 @@ const NOTE_PLUS={
         <text x="180" y="94" text-anchor="middle" font-size="12.5" font-weight="900" fill="#111">|x − a| &lt; b → 중심 a에서 좌우 b만큼! 정수 (2b − 1)개</text>
       </svg>`,
       p:'<code>|x − a| = b</code>는 중심 <code>a</code>에서 거리가 <code>b</code>인 두 점 <code>a ± b</code>예요. 그래서 두 근의 합은 항상 중심의 2배(<code>2a</code>)가 돼요!'}],
-    miss:[{w:'|x − 3| < 7 의 정수 개수 = 7 × 2 = 14개', r:'13개', y:'중심 3(1개) + 왼쪽 6개 + 오른쪽 6개 = 2×7 − 1 = 13개예요.'}]
+    miss:[{w:'|x − 3| < 7 의 정수 개수 = 7 × 2 = 14개', r:'|x − 3| < 7 의 정수 개수 = 7 × 2 − 1 = 13개', y:'중심 3(1개) + 왼쪽 6개 + 오른쪽 6개 = 2×7 − 1 = 13개예요.'}]
   },
   mat:{
     why:[{h:'2×2 행렬곱은 왜 "가로(행) × 세로(열)"로 곱할까?', tag:'행×열 내적 시각화',
@@ -19285,7 +19362,7 @@ const NOTE_PLUS={
     miss:[{w:'(f ∘ g)(3) = g(f(3))', r:'f(g(3))', y:'x에 가까이 붙어 있는 오른쪽 함수 g부터 먼저 적용해야 해요.'}]
   },
   lim:{
-    why:[{h:'부정형 극한(∞/∞ · 0/0)을 2초 만에 꿰뚫어 보는 법', tag:'극한 패턴 분류',
+    why:[{h:'부정형 극한(∞/∞ · 0/0)을 한눈에 구별하는 법', tag:'극한 패턴 분류',
       svg:`<svg viewBox="0 0 360 104" width="360" height="104" aria-label="함수의 극한 패턴">
         <rect x="14" y="14" width="156" height="74" rx="10" fill="#eef2fe" stroke="#2f5bea"/>
         <text x="92" y="38" text-anchor="middle" font-size="13.5" font-weight="900" fill="#2f5bea">x → ∞ (∞/∞ 꼴)</text>
@@ -19296,7 +19373,7 @@ const NOTE_PLUS={
         <text x="268" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#111">0 만드는 (x − a) 약분 후</text>
         <text x="268" y="76" text-anchor="middle" font-size="12.5" font-weight="900" fill="#12a05c">남은 식에 x = a 대입!</text>
       </svg>`,
-      p:'<code>x → ∞</code>일 때는 <code>x²</code> 앞에서 상수나 <code>x</code>는 먼지처럼 작아져 <b>최고차항 계수비</b>만 남아요. <code>0/0</code> 꼴은 분모가 0이므로 수렴하려면 <b>분자도 0</b>이 되어야 약분할 수 있어요.'}],
+      p:'<code>x → ∞</code>일 때는 <code>x²</code> 앞에서 상수나 <code>x</code>는 상대적으로 아주 작아져 <b>최고차항 계수비</b>만 남아요. <code>0/0</code> 꼴은 분모가 0이므로 수렴하려면 <b>분자도 0</b>이 되어야 약분할 수 있어요.'}],
     miss:[{w:'lim(x→6) (x²−36)/(x−6) = 6', r:'12', y:'(x−6)(x+6)/(x−6) = x + 6 이므로 6을 넣으면 12가 돼요.'}]
   },
   diff:{
@@ -19326,21 +19403,35 @@ const NOTE_PLUS={
         <text x="268" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#111">y축 대칭 → 좌우 넓이 동일</text>
         <text x="268" y="76" text-anchor="middle" font-size="13" font-weight="900" fill="#12a05c">∫₋ₐᵃ = 2 × ∫₀ᵃ</text>
       </svg>`,
-      p:'적분은 미분의 거꾸로! <code>∫ axⁿ dx</code>는 새 지수 <code>n + 1</code>로 계수를 나눠요. 특히 대칭구간 <code>[−a, a]</code>에서는 <b>홀수차를 눈으로 지우고 짝수차만 2배</b>하면 암산이 3배 빨라져요.'}],
+      p:'적분은 미분의 거꾸로! <code>∫ axⁿ dx</code>는 새 지수 <code>n + 1</code>로 계수를 나눠요. 특히 대칭구간 <code>[−a, a]</code>에서는 <b>홀수차를 눈으로 지우고 짝수차만 2배</b>하면 암산이 훨씬 쉬워져요.'}],
     miss:[{w:'∫ 12x³ dx = 36x⁴ + C', r:'3x⁴ + C', y:'미분(곱하기)과 헷갈리지 마세요! 적분은 새 지수 4로 나눠서 12 ÷ 4 = 3이에요.'}]
   }
 };
 
+/* 12.06 노트 예시 — 짧은 꼬리표('r=9, 120°' 같은)만 있고 풀이가 '□ = …'로 끝나면, 실제 문제(조건 + 식)를 그대로 보여 줘요 */
+function noteEx(w,steps){
+  const f=w.f, ex=String(w.ex||''); if(!f||ex.includes('□')||f.pick) return w.ex;
+  const plain=x=>String(x||'').replace(/<[^>]+>/g,'').trim();
+  const last=plain(steps[steps.length-1]);
+  if(!(f.cond||/^(□|답)\s*[=:]|^→|답\s*=|□\s*=/.test(last))) return w.ex;
+  if(!Array.isArray(f.eq)||f.eq.some(x=>typeof x!=='string'&&typeof x!=='number')||(f.cond&&typeof f.cond!=='string')) return w.ex;
+  const eq=f.eq.map(x=>x==='?'?'□':x).join(' ');
+  if(!eq) return w.ex;
+  return (f.cond?`<span class="nbcond">${f.cond}</span>`:'')+eq;
+}
 function buildBookHTML(t,isModal){
   const T=topicOf(t), N=noteOf(t), p=prog(t), plus=NOTE_PLUS[t]||null;
   const nx=(T.stages.find(s=>!p.c.includes(s.n))||T.stages[0]).n;
   const whyList=(plus&&plus.why)||[];
   const extraMiss=(plus&&plus.miss)||[];
-  const allMiss=(N.miss||[]).concat(extraMiss.filter(em=>!(N.miss||[]).some(m=>m.w===em.w)));
+  /* 같은 실수를 말만 바꿔 두 번 싣지 않게 — 숫자 순서가 같으면 같은 실수로 봐요 */
+  const mKey=w=>{ const d=String(w||'').replace(/<[^>]+>/g,'').match(/\d+(\.\d+)?/g)||[]; return d.length>=2?d.join(','):'#'+String(w); };
+  const allMiss=(N.miss||[]).concat(extraMiss.filter(em=>!(N.miss||[]).some(m=>m.w===em.w||mKey(m.w)===mKey(em.w))));
   const way=(w,i)=>{ const tips=[], steps=[];
     (w.lines||[]).forEach(l=>{ const m=String(l).match(BK_TIP); if(m) tips.push(m[1]); else steps.push(l); });
+    w=Object.assign({},w,{ex:noteEx(w,steps)});
     return `<article class="nbway">
-      <header><span class="nbn">${i+1}</span><h4>${mfmt(w.t)}</h4></header>
+      <header><span class="nbn"><small>예제</small>${i+1}</span><h4>${mfmt(w.t)}</h4></header>
       <div class="nbex${(x=>/[가-힣]/.test(x)&&x.length>18)(String(w.ex||'').replace(/<[^>]+>/g,''))?' long':''}">${mfmt(w.ex)}</div>
       ${w.svg?`<div class="nbvis">${w.svg}</div>`:''}
       ${steps.length?`<ol class="nbsteps">${steps.map((l,j)=>`<li${j===steps.length-1?' class="last"':''}>${mfmt(l)}</li>`).join('')}</ol>`:''}
