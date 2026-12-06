@@ -2979,7 +2979,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.06 22:30';
+const APP_VER='12.06 22:45';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -21617,6 +21617,17 @@ function rmGuestMenu(sid){
 /* 랭킹에서 친구를 누르면 그 친구 방으로 놀러 가요 */
 document.addEventListener('click',e=>{ const r=e.target.closest('#rkBody .rk[data-sid], #rkBody .cbp[data-sid]'); if(!r||!ME||ME.guest) return; const sid=r.dataset.sid; if(!/^\d{5}$/.test(sid)) return;
   if(sid===ME.sid) return openRoom(sid); if(confirm(`🏠 ${sid} 친구의 마이룸에 놀러 갈까요?`)) openRoom(sid); });
+
+/* 12.06 새 버전 알림 — 열어 둔 화면이 예전 버전이면 위쪽에 '새로고침' 안내가 떠요 (10분마다·화면으로 돌아올 때 확인) */
+(()=>{ let busy=0;
+  const chk=async()=>{ if(busy||document.hidden) return; busy=1;
+    try{ const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const t=await r.text(), m=t.match(/const APP_VER='([^']+)'/);
+      if(m&&m[1]>APP_VER&&!document.getElementById('newVerBar')){ const d=document.createElement('div'); d.id='newVerBar';
+        d.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9998;background:#2f5bea;color:#fff;font-weight:800;padding:10px 14px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;max-width:94vw;font-size:14px';
+        d.innerHTML='✨ 새 버전이 나왔어요 <button style="background:#fff;color:#2f5bea;border:0;border-radius:10px;padding:6px 10px;font-weight:900">새로고침</button>';
+        d.querySelector('button').onclick=()=>{ try{ LEAVE_OK=true; }catch(e){} location.reload(); }; document.body.appendChild(d); } }catch(e){} finally{ busy=0; } };
+  setTimeout(chk,8000); setInterval(chk,10*60000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(chk,500); });
+})();
 
 boot();
 
