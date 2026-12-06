@@ -1821,9 +1821,18 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .btbar.roombtn .bti{background:#e6f6ee;color:#12a05c}
 .btwrap .btbar.roombtn{grid-column:1/-1}
 .rmwrap{max-width:900px;margin:0 auto;padding:6px 0 18px;user-select:none;-webkit-user-select:none}
-.rmhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
-.rmtt{display:flex;flex-direction:column;min-width:0}.rmtt b{font-size:18px;font-weight:900;letter-spacing:-.4px}.rmtt small{font-size:12px;color:var(--dim)}
-.rmbtns{display:flex;flex-wrap:wrap;gap:5px}.rmbtns .btn.sm{padding:6px 9px;font-size:12.5px}
+.rmhead{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.rmtt{display:flex;flex-direction:column;min-width:0;flex:1}.rmtt b{font-size:19px;font-weight:900;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rmtt small{font-size:11.5px;color:var(--dim);display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}
+.rmtt .rmcoinc{margin:0;font-size:11.5px;padding:1px 7px;vertical-align:0}
+.rmcat{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:44px;border:1.5px solid var(--line);border-radius:13px;background:#fff;font:inherit;font-size:18px;line-height:1;cursor:pointer;padding:0}
+.rmcat span{font-size:10.5px;font-weight:800;margin-top:2px;color:#3b4256}.rmcat.open{background:#1f2433;border-color:#1f2433}.rmcat.open span{color:#fff}
+.rmcat.out{width:38px;font-size:16px;color:#5b6275}.rmcat.lk{width:40px}.rmcat.lk.on{background:#fff0f2;border-color:#ffc9d1}
+.rmbadge{position:absolute;top:-5px;right:-5px;background:#e5484d;color:#fff;font-style:normal;font-size:10px;font-weight:900;border-radius:99px;padding:1px 5px}
+.rmdot{position:absolute;top:4px;right:5px;width:8px;height:8px;border-radius:50%;background:#e5484d}
+.rmmenu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 30px rgba(20,24,40,.2);padding:8px;width:min(300px,calc(100vw - 24px));grid-template-columns:1fr 1fr;gap:6px}
+.rmmenu.on{display:grid}.rmmenu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:0;background:#f4f6fa;border-radius:12px;padding:9px 10px;font:inherit;text-align:left;cursor:pointer}
+.rmmenu button span{font-size:20px}.rmmenu button b{font-size:13.5px;font-weight:900}.rmmenu button small{font-size:10.5px;color:var(--dim);line-height:1.3}
+.rmbtns{display:flex;flex-wrap:nowrap;gap:5px;flex:none}.rmbtns .btn.sm{padding:6px 9px;font-size:12.5px}
 .rmstage{position:relative;isolation:isolate;z-index:0;overflow:auto;border-radius:18px;display:flex;justify-content:center;align-items:flex-start;touch-action:none;
   background:radial-gradient(circle at 1px 1px,rgba(80,90,130,.13) 1px,transparent 1.6px) 0 0/18px 18px,linear-gradient(180deg,#eef1f8,#e1e6f1);box-shadow:inset 0 0 0 1px rgba(40,50,90,.08)}
 .rmworld{position:relative;flex:none;margin:8px auto;border-radius:14px;box-shadow:0 16px 30px -8px rgba(40,50,90,.28),0 0 0 1px rgba(40,50,90,.08)}
@@ -1895,7 +1904,8 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .pzlock{text-align:center;display:flex;flex-direction:column;gap:9px;align-items:center;padding:6px 0}.pzlk{font-size:40px}.pzlock small{color:var(--dim);font-size:12.5px;line-height:1.5}
 .pzbar{width:100%;max-width:240px;height:10px;border-radius:99px;background:#eef0f5;overflow:hidden}.pzbar i{display:block;height:100%;background:#12a05c;border-radius:99px}
 .btn.rmpzb small{font-size:11px;color:#8a6d00}
-.rmrooms{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:0 0 6px}
+.rmrooms{display:flex;gap:5px;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;margin:0 0 6px;scrollbar-width:none}.rmrooms::-webkit-scrollbar{display:none}
+.rmrooms button{flex:none;padding:4px 10px!important;font-size:12px!important}
 .rmrooms button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;color:#3b4256}
 .rmrooms button.on{background:#1f2433;color:#fff;border-color:#1f2433}.rmrooms button.lk{border-style:dashed;color:#8a90a2}.rmrooms small{font-size:10.5px;opacity:.8}
 .rmdoor{position:absolute;z-index:5;cursor:pointer;display:flex;align-items:center}
@@ -1966,13 +1976,30 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rgom button.s2::before{background:radial-gradient(circle at 35% 35%,#fff,#d8d8d8)}.rgom button.s1::after,.rgom button.s2::after{display:none}
 .rgom button.pv::before{opacity:.5}.rgom button.last::after{display:block;content:'';position:absolute;inset:38%;left:38%;top:38%;bottom:38%;width:auto;border-radius:50%;background:#e5484d;z-index:3}
 .rgom .fbx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;color:#e5484d;font-weight:900;font-size:clamp(13px,3.6vw,19px);line-height:1;z-index:3;pointer-events:none;opacity:.9}
+.rgom button:nth-child(-n+15)::before,.rgom button:nth-last-child(-n+15)::before{height:2.4px;margin-top:-.7px}.rgom button:nth-child(15n+1)::after,.rgom button:nth-child(15n)::after{width:2.4px;margin-left:-.7px}
+.rgom .hp{position:absolute;left:50%;top:50%;width:26%;height:26%;transform:translate(-50%,-50%);border-radius:50%;background:#5a3a1a;z-index:1}
+.rgom button.s3::before,.rgom button.s4::before{content:'';position:absolute;inset:6%;height:auto;top:6%;left:6%;right:6%;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.5);z-index:2}
+.rgom button.s3::before{background:radial-gradient(circle at 35% 35%,#ff8a8f,#c8243c)}.rgom button.s4::before{background:radial-gradient(circle at 35% 35%,#8fb0ff,#2340b8)}.rgom button.s3::after,.rgom button.s4::after{display:none}
+.rgom button.pv.s3::before,.rgom button.pv.s4::before{opacity:.5}
+.rgput{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.rgput .rghint{margin:0;text-align:left;flex:1}.rgput .btn{min-width:110px;font-size:16px}
 .rgom button.win::before{box-shadow:0 0 0 2px #ffd23f}
 .rghint{text-align:center;font-size:12px;color:var(--dim);margin:6px 0 0}
 .rgak.poly{background:none!important;box-shadow:none!important}.rgbd{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}
 .rgak{position:relative;width:min(100%,400px);aspect-ratio:1;margin:0 auto;background:radial-gradient(circle at 50% 50%,#3fae6a,#2a8a52);border-radius:10px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 0 0 6px #7a5230;touch-action:none;overflow:visible}
 .rgaim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
 .rgst{position:absolute;width:7.6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--pc),0 3px 4px rgba(0,0,0,.35);overflow:hidden;z-index:2;transition:opacity .3s}
-.rgst svg{width:100%;height:100%;display:block}.rgst.dead{opacity:0;transform:translate(-50%,-50%) scale(.4);transition:opacity .4s,transform .4s}.rgst.sel{box-shadow:0 0 0 3px var(--pc),0 0 0 7px #fff,0 0 14px 6px rgba(255,210,63,.9)!important;z-index:3}
+.rgst svg{width:100%;height:100%;display:block}.rgst.dead{opacity:0;transform:translate(-50%,-50%) scale(.4);transition:opacity .4s,transform .4s}.rgst.badp{opacity:.55;box-shadow:0 0 0 3px #e5484d!important}.rgp.rdy::after{content:'✅';margin-left:2px}
+.rgpick{display:flex;flex-direction:column;gap:7px}.rgpick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;font:inherit;text-align:left;cursor:pointer}.rgpick b{font-size:15px}.rgpick small{font-size:11.5px;color:var(--dim)}
+.otsc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-weight:900;margin-bottom:6px;font-size:13.5px}
+.c4b{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:min(100%,340px);margin:0 auto;background:#2f5bea;border-radius:12px;padding:6px}
+.c4c{display:flex;flex-direction:column;gap:4px;border:0;background:none;padding:0;cursor:pointer;border-radius:8px}.c4c:not(:disabled):hover{background:rgba(255,255,255,.15)}
+.c4c i{display:block;aspect-ratio:1;border-radius:50%;background:#dfe7ff;box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}.c4c i.p1{background:radial-gradient(circle at 35% 35%,#ff8a8f,#d83a4c)}.c4c i.p2{background:radial-gradient(circle at 35% 35%,#ffe680,#f2b800)}.c4c i.last{box-shadow:0 0 0 2px #fff}.c4c i.win{box-shadow:0 0 0 3px #12e07a}
+.otb{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,330px);margin:0 auto;background:#1f8a4c;border:4px solid #145c33;border-radius:8px;gap:1px;padding:1px}
+.otb button{position:relative;aspect-ratio:1;border:0;background:#25a05a;padding:0;cursor:default}.otb button.p1::before,.otb button.p2::before{content:'';position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#555,#111);box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.otb button.p2::before{background:radial-gradient(circle at 35% 35%,#fff,#d8d8d8)}.otb button.mv{cursor:pointer}.otb button.mv::after{content:'';position:absolute;inset:40%;border-radius:50%;background:rgba(255,255,255,.55)}.otb button.last::before{box-shadow:0 0 0 2px #ffd23f}
+.dbb{display:block;width:min(100%,330px);margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:12px}.dbb.my .dbh{cursor:pointer}.dbb.my .dbh:hover{stroke:rgba(47,91,234,.35)}
+.diab{display:block;width:min(100%,360px);margin:0 auto}.diab .dp.mine{cursor:pointer}.diab .dp.sel{stroke:#ffd23f;stroke-width:1.4}.diab .dd{cursor:pointer;animation:clBlink 1s infinite}
+.rgst.sel{box-shadow:0 0 0 3px var(--pc),0 0 0 7px #fff,0 0 14px 6px rgba(255,210,63,.9)!important;z-index:3}
 .rmsnap{width:100%;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:block}
 .rgtm small{font-weight:600;color:var(--dim);font-size:11px}
 .rgakh{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px}.rgakh .rghint{margin:0;line-height:1.5}
@@ -2014,11 +2041,14 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rmsay.dn{bottom:auto;top:100%;margin:4px 0 0}.rmsay.dn::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#fff}
 .rmsay.on{opacity:1}.rmsay.pop{animation:rmPop .25s ease-out}
 @keyframes rmPop{from{transform:translateX(-50%) scale(.6);opacity:0}}
-.rmctl{display:flex;gap:10px;align-items:center;margin-top:10px}
-.rmjoy{flex:none;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle,#eef2fb 0,#dfe5f2 70%);border:2px solid #cfd7e8;position:relative;touch-action:none}
+.rmov{position:absolute;inset:0;pointer-events:none;z-index:40}
+.rmjoy{position:absolute;left:10px;bottom:10px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55) 0,rgba(223,229,242,.55) 70%);border:2px solid rgba(160,172,200,.6);touch-action:none;pointer-events:auto;backdrop-filter:blur(2px)}
+.rmjoy i{width:40px!important;height:40px!important;margin:-20px 0 0 -20px!important;opacity:.92}
+.rmact{position:absolute;right:10px;bottom:12px;max-width:60%;pointer-events:auto;border:0;border-radius:99px;padding:12px 16px;font:inherit;font-size:14.5px;font-weight:900;color:#fff;background:linear-gradient(180deg,#4f7cff,#2f5bea);box-shadow:0 6px 16px rgba(47,91,234,.45);cursor:pointer}
+.rmov .rmgameb{position:absolute;right:10px;top:10px;pointer-events:auto;border:1.5px solid #ffd5a8;background:#fff4e6;color:#b45f06;border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.12)}
+.rmbot{display:flex;flex-direction:column;gap:6px;margin-top:8px}.rmbot .rmthread{max-height:58px}
 .rmjoy i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:linear-gradient(180deg,#4f7cff,#2f5bea);box-shadow:0 4px 10px rgba(47,91,234,.4);pointer-events:none}
-.rmside{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
-.rmact{width:100%}
+
 
 .rmtalk{margin:0}.rmthread{display:none;max-height:92px;min-height:0;overflow:auto;margin:0;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:#fafbfd}
 .rmthread.on{display:block}.rmthread .cbub{margin:3px 0}.rmthread .cbub span{font-size:13.5px;padding:5px 10px}
@@ -3112,7 +3142,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.07 08:45';
+const APP_VER='12.07 09:00';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -21303,7 +21333,8 @@ const RM_ITEMS=[
   {k:'achCal',n:'골드 출석 달력',cat:'wall',p:0,ach:1,w:1,h:1,wall:1,act:'cal',d:c=>RB(7,4,26,30,'#fffaf0',3)+RB(7,4,26,9,'#e0b52c',3)+`<rect x="7" y="10" width="26" height="3" fill="#e0b52c"/>`+[0,1,2,3,4,5,6].map(i=>`<circle cx="${11+(i%4)*6}" cy="${18+Math.floor(i/4)*7}" r="2.3" fill="#f2c84b"/><path d="M${9.6+(i%4)*6} ${18+Math.floor(i/4)*7} l1 1 2 -2" stroke="#8b5a00" stroke-width=".9" fill="none"/>`).join('')+RT(20,10.5,'7',6,'#fff',900)},
   {k:'achFlag',n:'보스전 승리 깃발',cat:'deco',p:0,ach:1,w:1,h:1,solid:1,d:c=>`<ellipse cx="20" cy="36" rx="7" ry="2.4" fill="#555"/><rect x="11" y="2" width="2.4" height="34" fill="#7a5230"/><path d="M13 3 H34 L29 10 L34 17 H13 Z" fill="#7a4cf0"/><path d="M19 7 l2 3 3-4" stroke="#ffd23f" stroke-width="1.8" fill="none"/>`+RT(23,15.5,'WIN',4.5,'#fff',900)},
   /* ── 12.07 놀이 가구 — 방에 놓으면 친구들과 함께 해요 ── */
-  {k:'omok',n:'오목 테이블',cat:'act',p:2400,act:'omok',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RB(10,62,6,12,'#7a5230',2)+RB(64,62,6,12,'#7a5230',2)+RBOX(4,6,72,60,c,8)+RB(10,10,60,48,'#e9c88a',3)+Array.from({length:7},(_,i)=>`<line x1="${14+i*8.6}" y1="13" x2="${14+i*8.6}" y2="55" stroke="#8b5a2b" stroke-width=".7"/><line x1="13" y1="${14+i*6.8}" x2="67" y2="${14+i*6.8}" stroke="#8b5a2b" stroke-width=".7"/>`).join('')+[[31,28,'#1f2433'],[40,34,'#fff'],[48,28,'#1f2433'],[40,21,'#fff'],[57,41,'#1f2433']].map(([x,y,f])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${f}" stroke="#333" stroke-width=".5"/>`).join('')},
+  {k:'diaB',n:'다이아몬드 게임판',cat:'act',p:3600,act:'dia',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RBOX(4,4,72,68,RM_SHADE(c,-.25),8)+`<path d="M40 9 L50 27 L71 27 L60 40 L71 54 L50 54 L40 71 L30 54 L9 54 L20 40 L9 27 L30 27 Z" fill="#f6efe2" stroke="#c9a77a" stroke-width="1.2"/>`+[[40,14,'#2f5bea'],[37,19,'#2f5bea'],[43,19,'#2f5bea'],[40,66,'#e5484d'],[37,61,'#e5484d'],[43,61,'#e5484d'],[14,30,'#12a05c'],[19,30,'#12a05c'],[66,50,'#f08c00'],[61,50,'#f08c00']].map(([x,y,f])=>`<circle cx="${x}" cy="${y}" r="2.3" fill="${f}"/>`).join('')+[30,35,40,45,50].map(x=>`<circle cx="${x}" cy="40" r="1.3" fill="#c9a77a"/>`).join('')},
+  {k:'omok',n:'보드게임 테이블 (오목 외 4종)',cat:'act',p:2400,act:'omok',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RB(10,62,6,12,'#7a5230',2)+RB(64,62,6,12,'#7a5230',2)+RBOX(4,6,72,60,c,8)+RB(10,10,60,48,'#e9c88a',3)+Array.from({length:7},(_,i)=>`<line x1="${14+i*8.6}" y1="13" x2="${14+i*8.6}" y2="55" stroke="#8b5a2b" stroke-width=".7"/><line x1="13" y1="${14+i*6.8}" x2="67" y2="${14+i*6.8}" stroke="#8b5a2b" stroke-width=".7"/>`).join('')+[[31,28,'#1f2433'],[40,34,'#fff'],[48,28,'#1f2433'],[40,21,'#fff'],[57,41,'#1f2433']].map(([x,y,f])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="${f}" stroke="#333" stroke-width=".5"/>`).join('')},
   {k:'alkka',n:'알까기 경기장',cat:'act',p:4200,act:'alk',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.14)"/>`+RBOX(3,4,74,68,RM_SHADE(c,-.25),8)+RB(8,8,64,56,'#2f9a5a',4)+`<rect x="8" y="8" width="64" height="56" rx="4" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="3 3"/>`+[[24,22,'#2f5bea'],[40,20,'#2f5bea'],[56,22,'#2f5bea'],[26,50,'#e5484d'],[44,52,'#e5484d'],[58,46,'#e5484d']].map(([x,y,f])=>`<circle cx="${x}" cy="${y+2}" r="5.4" fill="rgba(0,0,0,.25)"/><circle cx="${x}" cy="${y}" r="5.4" fill="#fff" stroke="${f}" stroke-width="2.4"/>`).join('')},
   /* ── 12.06 비싼 물건 (희귀 · 영웅 · 전설) ── */
   {k:'hammock',n:'해먹',cat:'fur',p:2200,act:'lie',w:2,h:1,d:c=>`<path d="M4 6 L4 36 M76 6 L76 36" stroke="#8b5a2b" stroke-width="3"/><ellipse cx="40" cy="38" rx="34" ry="2.5" fill="rgba(0,0,0,.12)"/><path d="M5 10 Q40 40 75 10 Q40 30 5 10 Z" fill="${c}"/><path d="M5 10 Q40 30 75 10" stroke="${RM_SHADE(c,-.3)}" stroke-width="1.4" fill="none"/>`+[16,28,40,52,64].map(x=>`<path d="M${x} ${14+Math.sin((x-5)/70*Math.PI)*14} l0 4" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/>`).join('')},
@@ -21322,7 +21353,7 @@ const RM_ITEMS=[
   {k:'spiral',n:'황금 나선 조각상',cat:'math',p:5500,act:'spiral',w:1,h:1,solid:1,d:c=>RBOX(6,30,28,8,'#e9ecf3',3)+`<path d="M20 28 a2 2 0 0 1 2 -2 a4 4 0 0 1 -4 -4 a6 6 0 0 1 6 -6 a10 10 0 0 1 10 10 M24 16 a16 16 0 0 0 -16 -14" fill="none" stroke="#e0b52c" stroke-width="3.4" stroke-linecap="round"/><circle cx="8" cy="3" r="2" fill="${c}"/>`},
   {k:'planet',n:'천체 투영기',cat:'math',p:12000,act:'planet',w:1,h:1,solid:1,d:c=>`<ellipse cx="20" cy="35" rx="11" ry="3" fill="#333"/><rect x="17" y="22" width="6" height="13" fill="#555"/><circle cx="20" cy="16" r="11" fill="#1d1e3a"/>`+[[14,11],[24,9],[27,17],[17,20],[21,14],[12,17]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('')+`<ellipse cx="20" cy="16" rx="15" ry="4" fill="none" stroke="${c}" stroke-width="1.8" transform="rotate(-20 20 16)"/>`},
   {k:'jukebox',n:'주크박스',cat:'act',p:3200,act:'music',w:1,h:1,solid:1,d:c=>`<path d="M6 38 V14 Q6 1 20 1 Q34 1 34 14 V38 Z" fill="${c}"/><path d="M10 34 V15 Q10 6 20 6 Q30 6 30 15 V34 Z" fill="#2b2d38"/><path d="M12 16 Q12 9 20 9 Q28 9 28 16 Z" fill="#ffd23f"/>`+[0,1,2].map(i=>`<rect x="12" y="${19+i*4.5}" width="16" height="2.4" rx="1" fill="${['#ff5d8f','#5cc99a','#7c9cf5'][i]}"/>`).join('')},
-  {k:'claw',n:'인형 뽑기 기계',cat:'act',p:4500,act:'claw',w:1,h:1,solid:1,d:c=>RBOX(4,0,32,38,c,6)+RB(7,3,26,20,'#dff4ff',2)+`<path d="M20 3 V9 M16 13 L20 9 L24 13" stroke="#555" stroke-width="1.6" fill="none"/><circle cx="12" cy="20" r="3" fill="#ff9f43"/><circle cx="19" cy="21" r="3" fill="#ff5d8f"/><circle cx="27" cy="20" r="3" fill="#5cc99a"/>`+RB(10,26,8,4,'#2b2d38',1.5)+`<circle cx="27" cy="28" r="2.6" fill="#e5484d"/>`},
+  {k:'claw',n:'인형 뽑기 기계',cat:'act',p:16000,act:'claw',w:1,h:1,solid:1,d:c=>RBOX(4,0,32,38,c,6)+RB(7,3,26,20,'#dff4ff',2)+`<path d="M20 3 V9 M16 13 L20 9 L24 13" stroke="#555" stroke-width="1.6" fill="none"/><circle cx="12" cy="20" r="3" fill="#ff9f43"/><circle cx="19" cy="21" r="3" fill="#ff5d8f"/><circle cx="27" cy="20" r="3" fill="#5cc99a"/>`+RB(10,26,8,4,'#2b2d38',1.5)+`<circle cx="27" cy="28" r="2.6" fill="#e5484d"/>`},
   {k:'rocket',n:'로켓 침대',cat:'act',p:15000,act:'lie',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.15)"/><path d="M8 68 Q4 40 40 8 Q76 40 72 68 Z" fill="#eef2f7"/><path d="M40 8 Q56 22 62 36 H18 Q24 22 40 8 Z" fill="${c}"/><circle cx="40" cy="44" r="8" fill="#7fd3ff" stroke="#9aa4b2" stroke-width="2.4"/>`+RB(18,54,44,12,RM_SHADE(c,.4),5)+`<path d="M8 68 L0 76 L14 70 Z M72 68 L80 76 L66 70 Z" fill="${c}"/><path d="M30 72 Q40 80 50 72" fill="#ff9f43"/>`},
 ];
 /* 12.06 탭 재편 — 가구 · 소품(러그 모두) · 벽 장식 · 🧮 교구(만지고 생각하는 것) · 🎮 놀이(진짜 놀이만) */
@@ -21460,10 +21491,10 @@ function rmGo(k,tab){
 /* 방 위쪽 — [왼쪽 방] [메인 방] [오른쪽 방] */
 function rmRoomsPaint(){
   const b=el('rmRooms'); if(!b||!ROOM) return; const R=ROOM, cnt=k=>(k===R.cur?1:0)+Object.values(R.others).filter(o=>(o.rm||'c')===k).length;
-  const L=RM_ORD.filter(k=>rmHas(k)||R.mine);
-  if(L.length<2){ b.innerHTML=''; b.style.display='none'; return; } b.style.display='';
-  b.innerHTML=L.map(k=>{ const has=rmHas(k), n=cnt(k), E=RM_EX[k];
-    return `<button data-go="${k}" class="${k===R.cur?'on':''}${has?'':' lk'}">${has?(k==='c'?'🏠':E.ic):'🔒'} ${esc((k==='c'?R.all.nm:((R.all.sub||{})[k]||{}).nm)||RM_SUBN[k])}${!has?` <small>${E.p}</small>`:n?` <small>👥${n}</small>`:''}</button>`; }).join('');
+  const has=RM_ORD.filter(k=>rmHas(k)), next=R.mine&&!R.edit?RM_ORD.find(k=>!rmHas(k)&&(!RM_EX[k].need||rmHas(RM_EX[k].need))):null;
+  if(has.length<2&&!next){ b.innerHTML=''; b.style.display='none'; return; } b.style.display='';
+  b.innerHTML=has.map(k=>{ const n=cnt(k); return `<button data-go="${k}" class="${k===R.cur?'on':''}">${k==='c'?'🏠':RM_EX[k].ic} ${esc((k==='c'?R.all.nm:((R.all.sub||{})[k]||{}).nm)||RM_SUBN[k])}${n&&k!==R.cur?` <small>👥${n}</small>`:''}</button>`; }).join('')
+    +(next?`<button data-go="${next}" class="lk">🔒 ${RM_SUBN[next]} <small>${RM_EX[next].p}</small></button>`:'');
   b.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>rmGo(x.dataset.go,1));
 }
 async function rmLeave(silent){
@@ -21480,51 +21511,60 @@ function rmBuild(){
   const b=el('rmBody');
   b.innerHTML=`<div class="rmhead" id="rmHead"></div>
     <div class="rmrooms" id="rmRooms"></div>
-    <div class="rmstage" id="rmStage"><div class="rmworld" id="rmWorld"><div class="rmwall" id="rmWall"></div><div class="rmfloor" id="rmFloor"></div><div class="rmlayer" id="rmLayer"></div></div></div>
-    <div class="rmctl" id="rmCtl">
-      <div class="rmjoy" id="rmJoy"><i></i></div>
-      <div class="rmside"><button class="btn primary rmact" id="rmAct" style="display:none"></button>
-        <div class="rmems" id="rmEms"><button class="btn sm rmpzb" id="rmPzB"></button><button class="btn sm rmgameb" id="rmGameB" style="display:none"></button><button class="btn sm rmduelb" id="rmDuelB" style="display:none">⚔️ 다 같이 대결</button></div>
-        <div class="cthread rmthread" id="rmLog"></div>
-        <form class="crow rmtalk" id="rmTalk"><input class="cin" id="rmIn" maxlength="40" placeholder="메시지를 써요" autocomplete="off"><button class="btn primary" type="submit">보내기</button></form></div>
-    </div>
+    <div class="rmstage" id="rmStage"><div class="rmworld" id="rmWorld"><div class="rmwall" id="rmWall"></div><div class="rmfloor" id="rmFloor"></div><div class="rmlayer" id="rmLayer"></div></div>
+      <div class="rmov" id="rmCtl"><div class="rmjoy" id="rmJoy"><i></i></div><button class="rmact" id="rmAct" style="display:none"></button><button class="rmgameb" id="rmGameB" style="display:none"></button></div></div>
+    <div class="rmbot" id="rmBot"><div class="cthread rmthread" id="rmLog"></div>
+      <form class="crow rmtalk" id="rmTalk"><input class="cin" id="rmIn" maxlength="40" placeholder="메시지를 써요" autocomplete="off"><button class="btn primary" type="submit">보내기</button></form></div>
+    <div class="rmems" id="rmEms" style="display:none"><button id="rmPzB"></button><button id="rmDuelB"></button></div>
     <div class="rmedit" id="rmEdit"></div>`;
   rmHead(); rmPaintStatic(); rmRoomsPaint(); rmJoyBind();
   el('rmTalk').onsubmit=e=>{ e.preventDefault(); rmSay(el('rmIn').value); el('rmIn').value=''; el('rmIn').blur(); };
-  el('rmAct').onclick=()=>rmDoAct();
-  el('rmDuelB').onclick=()=>rmDuelAsk();
-  el('rmPzB').onclick=()=>pzOpen(); rmPzBtn();
-  el('rmGameB').onclick=()=>rgModal(); rgChip();
+  el('rmAct').onclick=e=>{ e.stopPropagation(); rmDoAct(); }; el('rmAct').onpointerdown=e=>e.stopPropagation();
+  el('rmGameB').onclick=e=>{ e.stopPropagation(); rgModal(); }; el('rmGameB').onpointerdown=e=>e.stopPropagation(); rgChip(); rmPzBtn();
   el('rmStage').addEventListener('pointerdown',rmStageTap);
   document.addEventListener('keydown',rmKey); document.addEventListener('keyup',rmKey);
-  if(!rmBuild.rs){ rmBuild.rs=1; addEventListener('resize',()=>rmLayout()); }
-  rmLayout();
+  if(!rmBuild.rs){ rmBuild.rs=1; addEventListener('resize',()=>rmLayout()); document.addEventListener('pointerdown',e=>{ const m=el('rmMenu'); if(m&&m.classList.contains('on')&&!e.target.closest('#rmMenu,.rmcat')) rmMenu(); },true); }
+  rmLayout(); setTimeout(rmLayout,60);
 }
+/* 12.07 머리 — 왼쪽 위에 방 이름, 오른쪽에 범주 단추 3개(🏠 방 · 👥 친구 · 🎮 놀이) + 나가기. 누르면 아래로 하위 메뉴가 열려요 */
 function rmHead(){
   if(!ROOM||!el('rmHead')) return;
   const n=1+Object.keys(ROOM.others).length, nm=ROOM.mine?rmName(ROOM.data,ME.sid):rmName(ROOM.data,ROOM.own);
-  const ownerIn=ROOM.mine||!!ROOM.others[ROOM.own];
-  const btns=ROOM.edit?`<button class="btn sm" id="rmNmB">✏️ 방 이름</button><button class="btn sm" id="rmShopB">🚪 새 방 열기</button><button class="btn sm primary" id="rmEditB">✔ 다 꾸몄어요</button>`
-    :(ROOM.mine?`<button class="btn sm primary" id="rmEditB">🎨 꾸미기</button><button class="btn sm" id="rmShopB">🛒 상점</button>`
-      :`<button class="btn sm${ROOM.liked?' primary':''}" id="rmLikeB">${ROOM.liked?'❤️ 좋아요 했어요':'🤍 좋아요'}</button><button class="btn sm" id="rmHomeB">🏠 내 방</button>`)
-     +(ME.guest||DM.off?'':'<button class="btn sm frbtn rmfr" onclick="openFriends()">👥 친구</button>')+`<button class="btn sm" id="rmSnapB">📸 사진</button><button class="btn sm" id="rmVisitB">🚪 놀러 가기</button><button class="btn sm" id="rmInvB">📨 초대</button><button class="btn sm" id="rmGbB">📒 방명록</button><button class="btn sm" id="rmOutB">나가기</button>`;
-  el('rmHead').innerHTML=`<div class="rmtt"><b>🏠 ${esc(nm)} <span class="rmcoinc" title="내 코인"><i></i>${ME.coin}</span></b><small>${ROOM.edit?'🎨 꾸미는 중 — 다 하면 오른쪽 위 단추를 눌러요':`${ROOM.mine?'내 방':`${esc(ROOM.own)}${ownerIn?' · 주인이 있어요':' · 주인은 지금 없어요'}`} · 👥 ${n}명 · ❤️ ${ROOM.likes||0}`}</small></div>
-    <div class="rmbtns">${btns}</div>`;
+  const ownerIn=ROOM.mine||!!ROOM.others[ROOM.own], pz=ME&&ME.rm&&ME.rm.pz&&ME.rm.pz.d===pzDay();
+  const cats=ROOM.edit?`<button class="btn sm" id="rmNmB">✏️ 이름</button><button class="btn sm" id="rmShopB">🚪 새 방</button><button class="btn sm primary" id="rmEditB">✔ 다 꾸몄어요</button>`
+    :`${ROOM.mine?'':`<button class="rmcat lk${ROOM.liked?' on':''}" id="rmLikeB" title="좋아요">${ROOM.liked?'❤️':'🤍'}</button>`}<button class="rmcat" data-cat="room">🏠<span>방</span></button><button class="rmcat" data-cat="fr">👥<span>친구</span>${DM.lastN?`<em class="rmbadge">${DM.lastN}</em>`:''}</button><button class="rmcat" data-cat="play">🎮<span>놀이</span>${pz?'':'<em class="rmdot"></em>'}</button><button class="rmcat out" id="rmOutB" title="나가기">✕</button>`;
+  el('rmHead').innerHTML=`<div class="rmtt"><b>🏠 ${esc(nm)}</b><small><span class="rmcoinc" title="내 코인"><i></i>${ME.coin}</span>${ROOM.edit?' 🎨 꾸미는 중':` ${ROOM.mine?'내 방':esc(whoPlain(ROOM.own)||ROOM.own)+(ownerIn?'':' · 주인 없음')} · 👥${n} · ❤️${ROOM.likes||0}`}</small></div>
+    <div class="rmbtns">${cats}</div><div class="rmmenu" id="rmMenu"></div>`;
   const on=(id,f)=>{ if(el(id)) el(id).onclick=f; };
-  on('rmEditB',()=>rmEditToggle()); on('rmShopB',()=>rmShop(ROOM.edit?'size':'fur')); on('rmHomeB',()=>openRoom(ME.sid));
+  on('rmEditB',()=>rmEditToggle()); on('rmShopB',()=>rmShop('size')); on('rmOutB',()=>rmLeave());
   on('rmNmB',async()=>{ const v=await uiAsk({t:'✏️ 방 이름',inp:ROOM.data.nm||'',max:12,ph:'12글자까지 · 비우면 기본 이름',yes:'바꾸기'}); if(v==null||!ROOM) return; const n=dmClean(v).trim().slice(0,12); ROOM.data.nm=n||null; rmHead(); rmSave(true); });
-  on('rmLikeB',()=>{ const on=!ROOM.liked; ROOM.liked=on; ROOM.likes=(ROOM.likes||0)+(on?1:-1); rmHead(); dbSet(`roomLike/${ROOM.own}/${ME.sid}`,on?serverNow():null); if(on) rmEmo('heart'); });
-  on('rmVisitB',()=>rmVisitList()); on('rmSnapB',()=>rmSnap()); on('rmInvB',()=>rmInvite()); on('rmGbB',()=>rmGuestbook()); on('rmOutB',()=>rmLeave());
-  rmDuelBtnPaint(); rmRoomsPaint(); if(typeof DM!=='undefined'&&DM.lastN!=null) paintFriendBtn(DM.lastN);
+  on('rmLikeB',()=>{ const on=!ROOM.liked; ROOM.liked=on; ROOM.likes=(ROOM.likes||0)+(on?1:-1); rmHead(); dbSet(`roomLike/${ROOM.own}/${ME.sid}`,on?serverNow():null); if(on){ rmEmo('heart'); toast('❤️ 좋아요를 눌렀어요'); } });
+  el('rmHead').querySelectorAll('[data-cat]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); rmMenu(b.dataset.cat); });
+  rmRoomsPaint();
+}
+/* 하위 메뉴 */
+function rmMenu(cat){ const m=el('rmMenu'); if(!m||!ROOM) return;
+  if(!cat||m.dataset.cat===cat&&m.classList.contains('on')){ m.classList.remove('on'); m.dataset.cat=''; document.querySelectorAll('.rmcat').forEach(b=>b.classList.remove('open')); return; }
+  const R=ROOM, it=(ic,t,f,sub)=>({ic,t,f,sub});
+  const L={room:R.mine?[it('🎨','꾸미기',()=>rmEditToggle(),'물건 놓기 · 옮기기'),it('🛒','상점',()=>rmShop('fur'),'물건 · 바닥 · 벽지'),it('🚪','새 방 열기',()=>rmShop('size'),'옆방 · 테라스'),it('📸','방 사진',()=>rmSnap(),'그림으로 저장')]
+                      :[it('🏠','내 방으로',()=>openRoom(ME.sid)),it('📸','방 사진',()=>rmSnap(),'그림으로 저장'),it('📒','방명록',()=>rmGuestbook(),'한 줄 남기기')],
+    fr:[...(ME.guest||DM.off?[]:[it('💬','친구와 대화',()=>openFriends(),DM.lastN?`새 메시지 ${DM.lastN}`:'')]),it('📨','우리 방에 초대',()=>rmInvite()),it('🚪','놀러 가기',()=>rmVisitList(),'우리 반 방 둘러보기'),...(R.mine?[it('📒','방명록',()=>rmGuestbook())]:[])],
+    play:[it('🧩','오늘의 퍼즐',()=>pzOpen(),(el('rmPzB')||{}).textContent.replace('🧩 오늘의 퍼즐','').trim()||''),...(Object.keys(R.others).length?[it('⚔️','다 같이 대결',()=>rmDuelAsk(),'방에 있는 친구 모두와')]:[]),
+      ...(RG&&!rgStale(RG)&&RG.st!=='end'?[it(RG_NM[RG.g].split(' ')[0],RG_NM[RG.g].split(' ').slice(1).join(' ')+' 판 보기',()=>rgModal(),RG.st==='wait'?'대기실':'하는 중')]:[]),
+      it('💡','놀이 가구 안내',()=>toast('방에 놓인 오목 테이블 · 알까기 경기장 · 다이아몬드 게임판 · 인형 뽑기 기계 옆으로 가면 큰 단추가 떠요'))]};
+  m.innerHTML=L[cat].map((x,i)=>`<button data-i="${i}"><span>${x.ic}</span><b>${x.t}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</button>`).join('');
+  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ rmMenu(); L[cat][+b.dataset.i].f(); });
+  m.dataset.cat=cat; m.classList.add('on'); document.querySelectorAll('.rmcat').forEach(b=>b.classList.toggle('open',b.dataset.cat===cat));
 }
 function rmLayout(){
   if(!ROOM||!el('rmStage')) return;
-  const st=el('rmStage'), cw=(st.clientWidth||360)-16, vh=window.innerHeight||700;
-  const maxH=Math.max(220,vh-(ROOM.edit?380:290));
-  ROOM.T=Math.max(22,Math.min(58,Math.floor(Math.min(cw/ROOM.W,maxH/(ROOM.H+1.7)))));
+  const st=el('rmStage'), cw=(st.clientWidth||360)-12, vh=window.innerHeight||700, top=Math.max(0,st.getBoundingClientRect().top+window.scrollY);
+  const bot=ROOM.edit?250:((el('rmBot')||{}).offsetHeight||96)+14;
+  const maxH=Math.max(200,vh-Math.min(top,170)-bot-14);
+  ROOM.T=Math.max(20,Math.min(58,Math.floor(Math.min(cw/ROOM.W,maxH/(ROOM.H+1.7)))));
   const T=ROOM.T, wh=Math.round(T*1.7), w=el('rmWorld');
   w.style.width=ROOM.W*T+'px'; w.style.height=(ROOM.H*T+wh)+'px'; w.style.setProperty('--T',T+'px'); w.style.setProperty('--wh',wh+'px');
-  st.style.height=(Math.min(ROOM.H*T+wh,maxH+wh)+16)+'px';
+  st.style.height=(ROOM.H*T+wh+12)+'px';
   ROOM.wh=wh; rmPaintStatic();
 }
 function rmFloorCSS(f){ const T=(ROOM&&ROOM.T)||40;
@@ -21671,7 +21711,7 @@ function rmJoyBind(){
 }
 function rmTilePt(e){ const w=el('rmWorld').getBoundingClientRect(), T=ROOM.T; return {fx:(e.clientX-w.left)/T, fy:(e.clientY-w.top-ROOM.wh)/T}; }
 function rmStageTap(e){
-  if(!ROOM) return;
+  if(!ROOM||e.target.closest('.rmjoy,.rmact,.rmgameb')) return;
   if(ROOM.edit) return rmEditDown(e);
   if(e.target.closest('.rmch.me')) return;
   const oc=e.target.closest('.rmch'); if(oc&&!ROOM.edit){ const sid=oc.dataset.s; if(ROOM.mine&&sid!==ME.sid){ rmGuestMenu(sid); return; } }
@@ -21692,7 +21732,7 @@ function rmNear(){
     unit:'💡 단위원 켜기',fibo:'⛲ 분수대 보기',pc:'💻 약점 연습하러 가기',trophy:'🏆 트로피 보기',portal:'🛡 보스전 들어가기',gb:'📒 방명록 쓰기',
     study:'✏️ 공부하기 (정리 노트)',sit:R.me.st?'🧍 일어나기':'🪑 앉기',lie:R.me.st?'🧍 일어나기':'😴 눕기',water:'💧 물 주기',lamp:best.it.on?'💡 불 끄기':'💡 불 켜기',window:'🪟 창밖 보기',clock:'🕐 시곗바늘 각도 문제',
     piano:'🎹 피아노 치기',music:'🎵 음악 틀기',fish:'🐟 물고기 보기',cat:'🐱 쓰다듬기',dog:'🐶 같이 놀기',draw:'🎨 그림 그리기',ball:'⚽ 공 차기',cal:'📅 달력 보기',dart:'🎯 다트 점수 더하기',
-    plush:'🧸 꼭 안아 주기',juke:'🎵 음악 고르기',clawg:'🧸 인형 뽑기',omok:'⚫ 오목 두기',alk:'🥌 알까기 하기',fire:'🔥 불 쬐기',crystal:'🔮 구슬 들여다보기',klein:'🫙 클라인 병 보기',spiral:'🌀 황금 나선 보기',planet:'🌌 별자리 켜기',claw:'🧸 인형 뽑기',
+    plush:'🧸 꼭 안아 주기',juke:'🎵 음악 고르기',clawg:'🧸 인형 뽑기',omok:'♟ 보드게임 하기 (오목·사목·오델로…)',dia:'💎 다이아몬드 게임',alk:'🥌 알까기 하기',fire:'🔥 불 쬐기',crystal:'🔮 구슬 들여다보기',klein:'🫙 클라인 병 보기',spiral:'🌀 황금 나선 보기',planet:'🌌 별자리 켜기',claw:'🧸 인형 뽑기',
     abacus:'🧮 10초 암산',tangram:'🧩 칠교 놀이',rubik:'🧊 큐브 돌리기',moebius:'➰ 뫼비우스 띠 보기',pascal:'🔺 포스터 보기',hour:'⏳ 시간 단위 문제'};
   b.textContent=LB[best.I.act]||'쓰기'; b.style.display='';
 }
@@ -21730,7 +21770,9 @@ const RM_FACT={
 const rmPick=a=>a[Math.floor(Math.random()*a.length)];
 async function rmDoAct(){
   const N=ROOM&&ROOM.near; if(!N) return; const a=N.I.act;
-  if(a==='omok'||a==='alk') return rgOpen(a);
+  if(a==='omok') return rgPick(['omok','momok','c4','oth','dots']);
+  if(a==='dia') return rgOpen('dia');
+  if(a==='alk') return rgOpen(a);
   if(QZ[a]) return rmQuiz(a);
   if(a==='juke') return rmJuke();
   if(a==='plush'){ rmSparkle(); return rmSay(rmPick(['🧸 폭신폭신~','🧸 꼭 안아 줬어요','🧸 '+N.I.n+'이(가) 웃어요']),true); }
@@ -21790,7 +21832,7 @@ function rmEditToggle(force){
   if(ROOM.edit&&!force&&rmTrials().n) return rmTrialAsk();
   if(!ROOM.edit) ROOM.skin0={fl:ROOM.data.fl||'plain',wl:ROOM.data.wl||'plain'};
   ROOM.edit=!ROOM.edit; ROOM.sel=null; ROOM.drag=null; ROOM.undo=[]; ROOM.joy={x:0,y:0}; ROOM.tgt=null; if(ROOM.me.st) rmStand();
-  el('rmCtl').style.display=ROOM.edit?'none':''; el('rmWorld').classList.toggle('editing',ROOM.edit); rmHead(); rmLayout(); rmEditPaint();
+  el('rmCtl').style.display=ROOM.edit?'none':''; el('rmBot').style.display=ROOM.edit?'none':''; el('rmWorld').classList.toggle('editing',ROOM.edit); rmHead(); rmLayout(); rmEditPaint();
   if(!ROOM.edit) rmSave(true);
 }
 /* 12.07 되돌리기 — 꾸미기 안에서 바꾼 것을 하나씩 되돌려요 (방을 옮기거나 꾸미기를 끝내면 비워요) */
@@ -22207,22 +22249,22 @@ function rmPzBtn(){ const b=el('rmPzB'); if(!b) return; const r=ME&&ME.rm, done=
      알까기 S:[{x,y,o,a}] 지금 알, P:쏘기 전 알, mv:{s,vx,vy,by} 마지막 한 번 — 모두 같은 계산으로 다시 굴려서 보여 줘요
      win: 학번 · 'T0'/'T1'(팀) · 'draw' }
    roomCheer/{주인} = {e,f,at} 관전 응원 */
-const RG_T={omok:20000,alk:15000}, RG_WIN_COIN=40, RG_WIN_MAX=3, OM_N=15, AK_W=100, AK_R=3.8, AK_F=.972, AK_VMAX=3.1;
-const RG_NM={omok:'⚫ 오목',alk:'🥌 알까기'}, RG_MAXP={omok:2,alk:5}, AK_COL=['#2f5bea','#e5484d','#12a05c','#f08c00','#9b59f0'];
+const RG_T={omok:20000,alk:15000,momok:20000,c4:15000,oth:20000,dots:15000,dia:30000}, RG_WIN_COIN=40, RG_WIN_MAX=3, OM_N=15, AK_W=100, AK_R=3.8, AK_F=.972, AK_VMAX=3.1;
+const RG_NM={omok:'⚫ 오목',alk:'🥌 알까기',momok:'🔴 다인 오목',c4:'🟡 사목',oth:'⚪ 오델로',dots:'🟦 점과 상자',dia:'💎 다이아몬드 게임'}, RG_MAXP={omok:2,alk:5,momok:4,c4:2,oth:2,dots:4,dia:4}, AK_COL=['#2f5bea','#e5484d','#12a05c','#f08c00','#9b59f0'];
 let RG=null, RG_UI={pv:-1, aim:null, anim:null, shown:'', seen:''};
 const rgMe=()=>RG&&Array.isArray(RG.o)?RG.o.indexOf(ME.sid):-1;
 const rgStale=v=>!v||v.st==='end'||(serverNow()-(v.tt||v.at||0)>(v.st==='wait'?10*60000:3*60000));
 function rgOn(v){
   const prev=RG; RG=v||null; rgChip();
   if(RG&&RG.st==='wait'&&RG.id!==RG_UI.seen&&RG.host!==ME.sid){ RG_UI.seen=RG.id; toast(`${RG_NM[RG.g]} 대기실이 열렸어요 — 아래 🎮 단추로 참가해요`); }
-  if(RG&&RG.st==='run'&&rgMe()>=0&&RG_UI.shown!==RG.id){ RG_UI.shown=RG.id; rgModal(); }
+  if(RG&&(RG.st==='run'||RG.st==='place')&&rgMe()>=0&&RG_UI.shown!==RG.id){ RG_UI.shown=RG.id; rgModal(); }
   if(RG&&RG.g==='alk'&&RG.mv&&prev&&prev.n!==RG.n&&RG.P) rgAkAnim(RG);
   if(RG&&RG.st==='end') rgReward(RG);
   if(el('rmOvGame')&&el('rmOvGame').classList.contains('on')) rgPaint();
 }
 function rgChip(){ const b=el('rmGameB'); if(!b) return; const v=RG;
   if(!v||(v.st==='end'&&serverNow()-(v.tt||0)>60000)||rgStale(v)&&v.st!=='end'){ b.style.display='none'; return; } b.style.display='';
-  b.textContent=`${RG_NM[v.g]} ${v.st==='wait'?`대기실 ${v.o.length}/${RG_MAXP[v.g]}`:v.st==='run'?(rgMe()>=0?'하는 중':'👀 관전'):'결과 보기'}`; }
+  b.textContent=`${RG_NM[v.g]} ${v.st==='place'?'알 놓는 중':v.st==='wait'?`대기실 ${v.o.length}/${RG_MAXP[v.g]}`:v.st==='run'?(rgMe()>=0?'하는 중':'👀 관전'):'결과 보기'}`; }
 /* 놀이 가구를 누르면 — 대기실을 열거나, 하고 있는 판을 봐요 */
 async function rgOpen(g){
   if(!ROOM) return; const own=ROOM.own;
@@ -22238,15 +22280,22 @@ async function rgJoin(){ const own=ROOM.own;
 async function rgQuit(){ if(!ROOM||!RG) return; const own=ROOM.own;
   await dbTx('roomGame/'+own,cur=>{ if(!cur) return cur; const i=(cur.o||[]).indexOf(ME.sid); if(i<0) return;
     if(cur.st==='wait'){ cur.o.splice(i,1); if(!cur.o.length) return null; if(cur.host===ME.sid) cur.host=cur.o[0]; delete (cur.nk||{})[ME.sid]; return cur; }
+    if((cur.st==='run'||cur.st==='place')&&G_DEF[cur.g]){ cur.out=Object.assign({},cur.out||{},{[i]:1}); const L=rgLeft(cur);
+      if(L.length<=1){ cur.st='end'; cur.win=L.length?cur.o[L[0]]:'draw'; cur.why='quit'; } else if(cur.t===i){ cur.t=rgNextP(cur,i); } cur.n=(cur.n||0)+1; cur.tt=serverNow(); return cur; }
+    if(cur.st==='place'&&cur.g==='alk'){ cur.S=(cur.S||[]).map(q=>q.o===i?Object.assign({},q,{a:0}):q); cur.out=Object.assign({},cur.out||{},{[i]:1}); rgAkEnd(cur); if(cur.st==='place'&&cur.o.every((s,j)=>(cur.rd||{})[s]||rgOut(cur,j))){ cur.st='run'; cur.t=rgAkNext(cur,-1+cur.o.length)%cur.o.length; } cur.n=(cur.n||0)+1; cur.tt=serverNow(); return cur; }
     if(cur.st==='run'){ if(cur.g==='omok'){ cur.st='end'; cur.win=cur.o[1-i]; cur.why='quit'; cur.tt=serverNow(); return cur; }
       cur.S=(cur.S||[]).map(q=>q.o===i?Object.assign({},q,{a:0}):q); cur.P=null; cur.mv=null; rgAkEnd(cur); if(cur.st==='run'&&cur.t===i){ cur.t=rgAkNext(cur,i); cur.tt=serverNow(); } cur.n=(cur.n||0)+1; return cur; }
     return; }); }
 async function rgStart(){ const own=ROOM.own;
   await dbTx('roomGame/'+own,cur=>{ if(!cur) return null; if(cur.st!=='wait'||cur.host!==ME.sid) return; const n=(cur.o||[]).length;
-    if(n<2||(cur.g==='omok'&&n!==2)) return; if(cur.tm&&n!==4) cur.tm=0;
-    Object.assign(cur,{st:'run',n:1,t:0,tt:serverNow(),win:null,line:null,last:-1,mv:null,P:null});
-    if(cur.g==='omok') cur.b='0'.repeat(OM_N*OM_N); else { cur.S=rgAkSetup(n); cur.pk=akSides(n); } return cur; }); }
+    const G=G_DEF[cur.g]; if(n<2||(cur.g==='omok'&&n!==2)||(G&&(n<G.min||n>G.max))) return; if(cur.tm&&n!==4) cur.tm=0;
+    Object.assign(cur,{st:'run',n:1,t:0,tt:serverNow(),win:null,line:null,last:-1,mv:null,P:null,out:null,rd:null,pass:0});
+    if(G) G.init(cur); else if(cur.g==='omok') cur.b='0'.repeat(OM_N*OM_N); else { cur.S=rgAkSetup(n); cur.pk=akSides(n); cur.st='place'; } return cur; }); }
 /* ⚫ 오목 */
+/* 오목판 — 화점 5곳 · 바깥 테두리 굵게 · 돌 미리 보기 */
+const OM_ST=['⚫','⚪','🔴','🔵'], OM_HP=new Set([3*15+3,3*15+11,11*15+3,11*15+11,7*15+7]);
+function omBoardHTML(v,me,FB,L){ const b=v.b||''; FB=FB||new Set(); L=L||new Set(v.line||[]);
+  return `<div class="rgom">${[...b].map((c,i)=>`<button data-i="${i}" class="${c!=='0'?'s'+c:''}${FB.has(i)?' fb':''}${i===v.last?' last':''}${L.has(i)?' win':''}${RG_UI.pv===i&&c==='0'?' pv s'+(me+1):''}">${OM_HP.has(i)&&c==='0'?'<i class="hp"></i>':''}${FB.has(i)?'<i class="fbx">×</i>':''}</button>`).join('')}</div>`; }
 function rgOmLine(b,i,exact){ const x=i%OM_N, y=Math.floor(i/OM_N), c=b[i];
   for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){ const L=[i];
     for(const s of [1,-1]){ let k=1; while(true){ const X=x+dx*k*s, Y=y+dy*k*s; if(X<0||Y<0||X>=OM_N||Y>=OM_N||b[Y*OM_N+X]!==c) break; L.push(Y*OM_N+X); k++; } }
@@ -22286,6 +22335,140 @@ async function rgOmPut(i){ const own=ROOM.own, n0=RG.n;
     Object.assign(cur,{b,last:i,n:cur.n+1,tt:serverNow(),skip:0});
     if(L){ cur.st='end'; cur.win=ME.sid; cur.line=L; } else if(!b.includes('0')){ cur.st='end'; cur.win='draw'; } else cur.t=1-cur.t; return cur; });
   RG_UI.pv=-1; if(!(r&&r.ok)) toast('지금은 둘 수 없어요'); }
+/* ── 12.07 보드게임 모음 — 다인 오목(2~4) · 사목(2) · 오델로(2) · 점과 상자(2~4) · 다이아몬드 게임(2~4) ──
+   모두 roomGame/{주인} 한 판 구조를 같이 써요. 판 상태는 글자열(b) — 칸마다 0(빈칸) 또는 1~4(사람 순번+1) */
+const GC=['#1f2433','#f2f2f2','#e5484d','#2f5bea'], GC2=['#2f5bea','#e5484d','#12a05c','#f08c00'];
+const rgOut=(cur,i)=>!!(cur.out&&cur.out[i]);
+function rgNextP(cur,t){ const n=cur.o.length; for(let k=1;k<=n;k++){ const j=(t+k)%n; if(!rgOut(cur,j)) return j; } return t; }
+function rgLeft(cur){ return cur.o.map((s,i)=>i).filter(i=>!rgOut(cur,i)); }
+const rgPutStr=(b,i,c)=>b.slice(0,i)+c+b.slice(i+1);
+/* 사목 */
+const C4W=7, C4H=6;
+function c4Win(b,i){ const c=b[i], x=i%C4W, y=Math.floor(i/C4W);
+  for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){ const L=[i]; for(const s of [1,-1]){ let k=1; while(true){ const X=x+dx*k*s, Y=y+dy*k*s; if(X<0||Y<0||X>=C4W||Y>=C4H||b[Y*C4W+X]!==c) break; L.push(Y*C4W+X); k++; } } if(L.length>=4) return L; } return null; }
+/* 오델로 */
+const OT=8;
+function otFlips(b,i,c){ if(b[i]!=='0') return []; const x=i%OT, y=Math.floor(i/OT), F=[];
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){ const L=[]; let X=x+dx, Y=y+dy;
+    while(X>=0&&Y>=0&&X<OT&&Y<OT&&b[Y*OT+X]!=='0'&&b[Y*OT+X]!==c){ L.push(Y*OT+X); X+=dx; Y+=dy; }
+    if(L.length&&X>=0&&Y>=0&&X<OT&&Y<OT&&b[Y*OT+X]===c) F.push(...L); } return F; }
+const otMoves=(b,c)=>[...Array(OT*OT).keys()].filter(i=>otFlips(b,i,c).length);
+/* 점과 상자 — 가로선 (N+1)×N , 세로선 N×(N+1) */
+const dbN=cur=>cur.nb||4, dbH=N=>(N+1)*N;
+function dbBoxEdges(N,r,c){ return [r*N+c,(r+1)*N+c,dbH(N)+r*(N+1)+c,dbH(N)+r*(N+1)+c+1]; }
+/* 다이아몬드 게임 — 별 모양 121칸 (축 좌표 q,r · s=-q-r) */
+const DIA=(()=>{ const C=[]; for(let q=-8;q<=8;q++) for(let r=-8;r<=8;r++){ const s=-q-r; if(Math.abs(s)>8) continue; const t1=q<=4&&r<=4&&s<=4, t2=q>=-4&&r>=-4&&s>=-4; if(t1||t2) C.push([q,r,s]); }
+  const idx={}; C.forEach((c,i)=>idx[c[0]+','+c[1]]=i); return {C,idx}; })();
+const DIA_ARM={'r+':c=>c[1]>4,'r-':c=>c[1]<-4,'q+':c=>c[0]>4,'q-':c=>c[0]<-4,'s+':c=>c[2]>4,'s-':c=>c[2]<-4};
+const DIA_SEAT={2:[['r+','r-'],['r-','r+']],3:[['r+','r-'],['s+','s-'],['q+','q-']],4:[['r+','r-'],['q-','q+'],['r-','r+'],['q+','q-']]};
+const DIA_D=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
+function diaReach(b,i){ const [q,r]=DIA.C[i], at=(q,r)=>DIA.idx[q+','+r], S=new Set();
+  DIA_D.forEach(([dq,dr])=>{ const j=at(q+dq,r+dr); if(j!=null&&b[j]==='0') S.add(j); });
+  const seen=new Set([i]), Q=[i]; while(Q.length){ const k=Q.shift(), [a,c]=DIA.C[k];
+    DIA_D.forEach(([dq,dr])=>{ const m=at(a+dq,c+dr), j=at(a+2*dq,c+2*dr); if(m!=null&&j!=null&&b[m]!=='0'&&b[j]==='0'&&!seen.has(j)){ seen.add(j); S.add(j); Q.push(j); } }); }
+  S.delete(i); return S; }
+const diaXY=i=>{ const [q,r]=DIA.C[i]; return [50+Math.sqrt(3)*(q+r/2)*3.85, 50+1.5*r*3.85]; };
+/* 게임마다 */
+const G_DEF={
+  momok:{nm:'🔴 다인 오목',min:2,max:4,T:20000,col:i=>GC[i],rule:'2~4명 · 차례대로 돌을 놓고, 가로·세로·대각선으로 다섯 개를 먼저 잇는 사람이 이겨요 (금수 없음)',
+    init(cur){ cur.b='0'.repeat(OM_N*OM_N); },
+    html(v,me,my){ return omBoardHTML(v,me)+(my?`<div class="rgput"><span class="rghint">자리를 누르고 <b>착수</b>를 눌러요</span><button class="btn primary" id="rgPut" ${RG_UI.pv>=0&&v.b[RG_UI.pv]==='0'?'':'disabled'}>${OM_ST[me]} 착수</button></div>`:''); },
+    bind(B,v,me){ B.querySelectorAll('.rgom [data-i]').forEach(x=>x.onclick=()=>{ if(v.st!=='run'||v.o[v.t]!==ME.sid) return; const i=+x.dataset.i; if(v.b[i]!=='0') return; RG_UI.pv=i; rgPaint(); });
+      if(el('rgPut')) el('rgPut').onclick=()=>{ if(RG_UI.pv>=0) rgMoPut(RG_UI.pv); }; }},
+  c4:{nm:'🟡 사목',min:2,max:2,T:15000,col:i=>['#e5484d','#f2c14e'][i],rule:'2명 · 칸을 고르면 돌이 맨 아래로 떨어져요 · 가로·세로·대각선으로 네 개를 먼저 잇는 사람이 이겨요',
+    init(cur){ cur.b='0'.repeat(C4W*C4H); },
+    html(v,me,my){ const L=new Set(v.line||[]); return `<div class="c4b">${[...Array(C4W).keys()].map(x=>`<button class="c4c" data-x="${x}" ${my?'':'disabled'}>${[...Array(C4H).keys()].map(y=>{ const i=y*C4W+x, c=v.b[i]; return `<i class="${c!=='0'?'p'+c:''}${i===v.last?' last':''}${L.has(i)?' win':''}"></i>`; }).join('')}</button>`).join('')}</div>${my?'<p class="rghint">넣을 줄을 누르면 돌이 아래로 떨어져요</p>':''}`; },
+    bind(B,v){ B.querySelectorAll('.c4c').forEach(x=>x.onclick=()=>rgGMove({x:+x.dataset.x})); },
+    move(cur,m,me){ const x=m.x; let y=-1; for(let k=C4H-1;k>=0;k--) if(cur.b[k*C4W+x]==='0'){ y=k; break; } if(y<0) return false;
+      const i=y*C4W+x; cur.b=rgPutStr(cur.b,i,String(me+1)); cur.last=i; const L=c4Win(cur.b,i); if(L){ cur.st='end'; cur.win=cur.o[me]; cur.line=L; } else if(!cur.b.includes('0')){ cur.st='end'; cur.win='draw'; } else cur.t=rgNextP(cur,me); return true; }},
+  oth:{nm:'⚪ 오델로',min:2,max:2,T:20000,col:i=>GC[i],rule:'2명 · 상대 돌을 내 돌 사이에 끼우면 내 색으로 뒤집혀요 · 둘 곳이 없으면 넘어가요 · 끝났을 때 돌이 많은 사람이 이겨요',
+    init(cur){ const b=[...'0'.repeat(64)]; b[27]='2'; b[36]='2'; b[28]='1'; b[35]='1'; cur.b=b.join(''); },
+    html(v,me,my){ const M=my?new Set(otMoves(v.b,String(me+1))):new Set(), n1=[...v.b].filter(c=>c==='1').length, n2=[...v.b].filter(c=>c==='2').length;
+      return `<div class="otsc"><span>⚫ ${n1}</span><span>⚪ ${n2}</span></div><div class="otb">${[...v.b].map((c,i)=>`<button data-i="${i}" class="${c!=='0'?'p'+c:''}${M.has(i)?' mv':''}${i===v.last?' last':''}"></button>`).join('')}</div>${my?'<p class="rghint">점이 찍힌 곳에 둘 수 있어요</p>':''}`; },
+    bind(B,v){ B.querySelectorAll('.otb [data-i]').forEach(x=>x.onclick=()=>{ if(x.classList.contains('mv')) rgGMove({i:+x.dataset.i}); }); },
+    move(cur,m,me){ const c=String(me+1), F=otFlips(cur.b,m.i,c); if(!F.length) return false; let b=rgPutStr(cur.b,m.i,c); F.forEach(j=>b=rgPutStr(b,j,c)); cur.b=b; cur.last=m.i; G_DEF.oth.after(cur,me); return true; },
+    after(cur,me){ const o=1-me; if(otMoves(cur.b,String(o+1)).length) cur.t=o; else if(otMoves(cur.b,String(me+1)).length){ cur.t=me; cur.pass=1; } else { const a=[...cur.b].filter(c=>c==='1').length, z=[...cur.b].filter(c=>c==='2').length; cur.st='end'; cur.win=a===z?'draw':cur.o[a>z?0:1]; } },
+    skip(cur){ G_DEF.oth.after(cur,cur.t); }},
+  dots:{nm:'🟦 점과 상자',min:2,max:4,T:15000,col:i=>GC2[i],rule:'2~4명 · 점과 점 사이에 선을 하나씩 그어요 · 상자의 네 번째 선을 그으면 내 상자가 되고 한 번 더 해요 · 상자가 많은 사람이 이겨요',
+    init(cur){ const N=cur.o.length<=2?4:5; cur.nb=N; cur.e='0'.repeat(dbH(N)*2); cur.bx='0'.repeat(N*N); },
+    html(v,me,my){ const N=dbN(v), S=88/N, o=6, sc=v.o.map((s,i)=>[...(v.bx||'')].filter(c=>c===String(i+1)).length);
+      let g=''; for(let r=0;r<N;r++) for(let c=0;c<N;c++){ const w=v.bx[r*N+c]; if(w!=='0') g+=`<rect x="${o+c*S+1}" y="${o+r*S+1}" width="${S-2}" height="${S-2}" rx="2" fill="${GC2[+w-1]}" opacity=".28"/><text x="${o+c*S+S/2}" y="${o+r*S+S/2+3}" text-anchor="middle" font-size="${S*.32}" font-weight="900" fill="${GC2[+w-1]}">${['●','■','▲','◆'][+w-1]||w}</text>`; }
+      const line=(k,x1,y1,x2,y2)=>{ const w=v.e[k]; return w!=='0'?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${GC2[+w-1]}" stroke-width="2.4" stroke-linecap="round"/>${k===v.last?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffd23f" stroke-width="1" stroke-dasharray="1.5 1.5"/>`:''}`
+        :`<line class="dbe" data-k="${k}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d6dbe6" stroke-width="1.4" stroke-dasharray="1.5 2"/><line class="dbh" data-k="${k}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="7"/>`; };
+      for(let r=0;r<=N;r++) for(let c=0;c<N;c++) g+=line(r*N+c,o+c*S,o+r*S,o+(c+1)*S,o+r*S);
+      for(let r=0;r<N;r++) for(let c=0;c<=N;c++) g+=line(dbH(N)+r*(N+1)+c,o+c*S,o+r*S,o+c*S,o+(r+1)*S);
+      for(let r=0;r<=N;r++) for(let c=0;c<=N;c++) g+=`<circle cx="${o+c*S}" cy="${o+r*S}" r="1.7" fill="#1f2433"/>`;
+      return `<div class="otsc">${v.o.map((s,i)=>`<span style="color:${GC2[i]}">${['●','■','▲','◆'][i]} ${rgNm(v,s)} ${sc[i]}</span>`).join('')}</div><svg class="dbb${my?' my':''}" viewBox="0 0 100 100">${g}</svg>${my?'<p class="rghint">두 점 사이의 점선을 눌러 선을 그어요</p>':''}`; },
+    bind(B,v){ B.querySelectorAll('.dbh').forEach(x=>x.onclick=()=>rgGMove({k:+x.dataset.k})); },
+    move(cur,m,me){ const N=dbN(cur), k=m.k; if(cur.e[k]!=='0') return false; cur.e=rgPutStr(cur.e,k,String(me+1)); cur.last=k; let got=0;
+      for(let r=0;r<N;r++) for(let c=0;c<N;c++){ if(cur.bx[r*N+c]!=='0') continue; if(dbBoxEdges(N,r,c).every(j=>cur.e[j]!=='0')){ cur.bx=rgPutStr(cur.bx,r*N+c,String(me+1)); got++; } }
+      if(!cur.e.includes('0')){ const sc=cur.o.map((s,i)=>[...cur.bx].filter(c=>c===String(i+1)).length), mx=Math.max(...sc), W=sc.map((x,i)=>x===mx?i:-1).filter(i=>i>=0); cur.st='end'; cur.win=W.length>1?'draw':cur.o[W[0]]; }
+      else if(!got) cur.t=rgNextP(cur,me); return true; }},
+  dia:{nm:'💎 다이아몬드 게임',min:2,max:4,T:30000,col:i=>GC2[i],rule:'2~4명 · 내 말 10개를 맞은편 삼각형으로 모두 옮기면 이겨요 · 한 칸 옮기거나, 바로 옆 말을 뛰어넘어요 (이어서 여러 번 뛰어넘기도 돼요)',
+    init(cur){ const n=cur.o.length, b=[...'0'.repeat(DIA.C.length)]; DIA_SEAT[n].forEach(([h],i)=>DIA.C.forEach((c,j)=>{ if(DIA_ARM[h](c)) b[j]=String(i+1); })); cur.b=b.join(''); },
+    html(v,me,my){ const n=v.o.length, S=DIA_SEAT[n], sel=RG_UI.dsel, R=my&&sel!=null&&v.b[sel]===String(me+1)?diaReach(v.b,sel):new Set();
+      const tri=pts=>pts.map(([q,r])=>{ const x=50+Math.sqrt(3)*(q+r/2)*3.85, y=50+1.5*r*3.85; return x+','+y; }).join(' ');
+      let g=`<polygon points="${tri([[4,4],[4,-8],[-8,4]])}" fill="#f6efe2" stroke="#c9a77a" stroke-width="1.2" stroke-linejoin="round" transform="translate(0 0)"/><polygon points="${tri([[-4,-4],[-4,8],[8,-4]])}" fill="#f6efe2" stroke="#c9a77a" stroke-width="1.2" stroke-linejoin="round"/>`;
+      const armOf=c=>{ for(let i=0;i<S.length;i++){ if(DIA_ARM[S[i][0]](c)) return [i,'h']; if(DIA_ARM[S[i][1]](c)) return [i,'t']; } return null; };
+      const lastP=v.mv&&v.mv.p?v.mv.p:null;
+      if(lastP) g+=`<polyline points="${lastP.map(j=>diaXY(j).join(',')).join(' ')}" fill="none" stroke="#ffd23f" stroke-width="1.6" stroke-dasharray="2 1.5" stroke-linecap="round"/>`;
+      DIA.C.forEach((c,i)=>{ const [x,y]=diaXY(i), a=armOf(c), w=v.b[i];
+        g+=`<circle cx="${x}" cy="${y}" r="2.1" fill="${a?GC2[a[0]]:'#c9b28f'}" opacity="${a?(a[1]==='t'?.28:.18):.35}"/>`;
+        if(w!=='0') g+=`<circle class="dp${+w-1===me&&my?' mine':''}${sel===i?' sel':''}" data-i="${i}" cx="${x}" cy="${y}" r="2.7" fill="${GC2[+w-1]}" stroke="#fff" stroke-width=".7"/>`;
+        else if(R.has(i)) g+=`<circle class="dd" data-i="${i}" cx="${x}" cy="${y}" r="2.4" fill="#ffd23f" stroke="#b8860b" stroke-width=".5"/>`;
+        else g+=`<circle data-i="${i}" cx="${x}" cy="${y}" r="2.4" fill="transparent"/>`; });
+      const prog=v.o.map((s,i)=>DIA.C.filter((c,j)=>v.b[j]===String(i+1)&&DIA_ARM[S[i][1]](c)).length);
+      return `<div class="otsc">${v.o.map((s,i)=>`<span style="color:${GC2[i]}">${rgNm(v,s)} ${prog[i]}/10</span>`).join('')}</div><svg class="diab" viewBox="0 0 100 100">${g}</svg>${my?'<p class="rghint">내 말을 누르면 갈 수 있는 곳이 노랗게 보여요 · 노란 곳을 눌러 옮겨요</p>':''}`; },
+    bind(B,v,me){ B.querySelectorAll('.diab [data-i]').forEach(x=>x.onclick=()=>{ if(v.st!=='run'||v.o[v.t]!==ME.sid) return; const i=+x.dataset.i;
+      if(v.b[i]===String(me+1)){ RG_UI.dsel=RG_UI.dsel===i?null:i; return rgPaint(); }
+      if(x.classList.contains('dd')){ const f=RG_UI.dsel; RG_UI.dsel=null; rgGMove({f,to:i}); } }); },
+    move(cur,m,me){ const n=cur.o.length, c=String(me+1); if(cur.b[m.f]!==c||!diaReach(cur.b,m.f).has(m.to)) return false;
+      /* 지나온 길(뛰어넘기면 여러 칸) — 그림용 */
+      const at=(q,r)=>DIA.idx[q+','+r], [q0,r0]=DIA.C[m.f], [q1,r1]=DIA.C[m.to]; let path=[m.f,m.to];
+      if(Math.max(Math.abs(q1-q0),Math.abs(r1-r0),Math.abs((q1+r1)-(q0+r0)))>1){ const prev={[m.f]:-1}, Q=[m.f]; while(Q.length){ const k=Q.shift(), [a,b2]=DIA.C[k]; if(k===m.to) break;
+          DIA_D.forEach(([dq,dr])=>{ const mid=at(a+dq,b2+dr), j=at(a+2*dq,b2+2*dr); if(mid!=null&&j!=null&&cur.b[mid]!=='0'&&cur.b[j]==='0'&&prev[j]==null){ prev[j]=k; Q.push(j); } }); }
+        if(prev[m.to]!=null){ path=[]; for(let k=m.to;k!==-1&&k!=null;k=prev[k]) path.unshift(k); } }
+      cur.b=rgPutStr(rgPutStr(cur.b,m.f,'0'),m.to,c); cur.mv={p:path}; cur.last=m.to;
+      const T=DIA_SEAT[n][me][1]; if(DIA.C.every((cc,j)=>cur.b[j]!==c||DIA_ARM[T](cc))){ cur.st='end'; cur.win=cur.o[me]; } else cur.t=rgNextP(cur,me); return true; }}
+};
+async function rgGMove(m){ const own=ROOM.own, n0=RG.n, me=rgMe();
+  const r=await dbTx('roomGame/'+own,cur=>{ if(!cur) return null; const G=G_DEF[cur.g]; if(!G||cur.st!=='run'||cur.n!==n0||cur.t!==me||cur.o[me]!==ME.sid) return;
+    cur.pass=0; if(!G.move(cur,m,me)) return; cur.n++; cur.tt=serverNow(); cur.skip=0; return cur; });
+  if(!(r&&r.ok)) toast('지금은 둘 수 없어요'); }
+async function rgMoPut(i){ const own=ROOM.own, n0=RG.n, me=rgMe();
+  const r=await dbTx('roomGame/'+own,cur=>{ if(!cur) return null; if(cur.st!=='run'||cur.g!=='momok'||cur.n!==n0||cur.t!==me||cur.b[i]!=='0') return;
+    cur.b=rgPutStr(cur.b,i,String(me+1)); cur.last=i; const L=rgOmLine(cur.b,i); if(L){ cur.st='end'; cur.win=ME.sid; cur.line=L; } else if(!cur.b.includes('0')){ cur.st='end'; cur.win='draw'; } else cur.t=rgNextP(cur,me);
+    cur.n++; cur.tt=serverNow(); cur.skip=0; return cur; });
+  RG_UI.pv=-1; if(!(r&&r.ok)) toast('지금은 둘 수 없어요'); }
+/* 보드게임 테이블 — 어떤 놀이를 할지 골라요 */
+function rgPick(L){ if(RG&&!rgStale(RG)&&RG.st!=='end') return rgModal(); const o=rmOv('rmOvPick','♟ 무엇을 할까요?');
+  o.querySelector('.rmovb').innerHTML=`<div class="rgpick">${L.map(g=>`<button data-g="${g}"><b>${g==='omok'?'⚫ 오목 (렌주룰)':(G_DEF[g]||{}).nm||RG_NM[g]}</b><small>${g==='omok'?'2명 · 다섯 개를 먼저 이어요':(G_DEF[g].min===G_DEF[g].max?G_DEF[g].min+'명':G_DEF[g].min+'~'+G_DEF[g].max+'명')+' · '+G_DEF[g].rule.split(' · ').slice(1,2).join('')}</small></button>`).join('')}</div>`;
+  o.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ o.classList.remove('on'); rgOpen(b.dataset.g); }); }
+/* 12.07 알까기 배치 — 시작하면 각자 자기 진영(내 변 쪽 띠) 안에서 알 3개를 원하는 곳에 놓고 '준비 완료' (45초가 지나면 그대로 시작) */
+const AK_PLACE_T=45000;
+function akZone(v,i){ const k=v.pk, n=v.o.length, [a,b]=akEdge(k,n===2?i*2:i), V=akPoly(k), C=[V.reduce((s,p)=>s+p[0],0)/k,V.reduce((s,p)=>s+p[1],0)/k];
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]), ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L; let nx=-uy, ny=ux; if((C[0]-a[0])*nx+(C[1]-a[1])*ny<0){ nx=-nx; ny=-ny; }
+  const ap=(C[0]-a[0])*nx+(C[1]-a[1])*ny; return {a,b,L,ux,uy,nx,ny,dep:ap*.46}; }
+function akZoneOK(v,i,x,y){ const Z=akZone(v,i), dx=x-Z.a[0], dy=y-Z.a[1], t=dx*Z.ux+dy*Z.uy, d=dx*Z.nx+dy*Z.ny;
+  return akIn(v.pk,x,y)&&d>=AK_R+1&&d<=Z.dep&&t>=AK_R+1&&t<=Z.L-AK_R-1; }
+async function rgAkPlace(s,x,y){ const own=ROOM.own, me=rgMe();
+  const r=await dbTx('roomGame/'+own,cur=>{ if(!cur) return null; if(cur.st!=='place'||!cur.S[s]||cur.S[s].o!==me||!akZoneOK(cur,me,x,y)) return;
+    if(cur.S.some((q,j)=>j!==s&&q.a&&Math.hypot(q.x-x,q.y-y)<2*AK_R+.6)) return; cur.S[s]=Object.assign({},cur.S[s],{x:+x.toFixed(2),y:+y.toFixed(2)}); if(cur.rd) delete cur.rd[ME.sid]; return cur; });
+  if(!(r&&r.ok)) toast('거기에는 놓을 수 없어요 — 내 진영(색칠된 곳) 안, 다른 알과 겹치지 않게'); }
+async function rgAkReady(){ const own=ROOM.own;
+  await dbTx('roomGame/'+own,cur=>{ if(!cur) return null; if(cur.st!=='place') return; cur.rd=Object.assign({},cur.rd||{},{[ME.sid]:1});
+    if(cur.o.every((s,i)=>cur.rd[s]||rgOut(cur,i))){ cur.st='run'; cur.t=0; cur.n=(cur.n||0)+1; cur.tt=serverNow(); } return cur; }); }
+function rgAkZones(v){ const me=rgMe(); return v.o.map((s,i)=>{ const Z=akZone(v,i), p=[Z.a,Z.b,[Z.b[0]+Z.nx*Z.dep,Z.b[1]+Z.ny*Z.dep],[Z.a[0]+Z.nx*Z.dep,Z.a[1]+Z.ny*Z.dep]].map(q=>q.join(',')).join(' ');
+  return `<polygon points="${p}" fill="${AK_COL[v.tm?i%2:i]}" opacity="${i===me?.3:.12}" clip-path="url(#akClip)"/>`; }).join(''); }
+function rgAkPlaceBind(){ const bd=el('rgAk'); if(!bd) return; const v=RG, me=rgMe(); if(me<0) return;
+  bd.onpointerdown=e=>{ const r=bd.getBoundingClientRect(), k=AK_W/r.width, P={x:(e.clientX-r.left)*k, y:(e.clientY-r.top)*k};
+    const near=v.S.map((q,i)=>({q,i,d:Math.hypot(q.x-P.x,q.y-P.y)})).filter(o=>o.q.o===me).sort((a,b)=>a.d-b.d)[0];
+    if(near&&near.d<6.5){ RG_UI.selS=near.i; rgAkDraw(v.S); e.preventDefault(); try{ bd.setPointerCapture(e.pointerId); }catch(x){}
+      const g=bd.querySelector(`[data-s="${near.i}"]`); let last=null;
+      bd.onpointermove=ev=>{ last={x:(ev.clientX-r.left)*k, y:(ev.clientY-r.top)*k}; if(g){ g.style.left=last.x+'%'; g.style.top=last.y+'%'; g.classList.toggle('badp',!akZoneOK(v,me,last.x,last.y)); } };
+      bd.onpointerup=bd.onpointercancel=()=>{ bd.onpointermove=null; bd.onpointerup=bd.onpointercancel=null; if(last&&Math.hypot(last.x-near.q.x,last.y-near.q.y)>1.5) rgAkPlace(near.i,last.x,last.y); else rgAkDraw(v.S); };
+      return; }
+    if(RG_UI.selS!=null&&v.S[RG_UI.selS]&&v.S[RG_UI.selS].o===me) rgAkPlace(RG_UI.selS,P.x,P.y); else toast('먼저 내 알을 눌러 골라요'); }; }
 /* 🥌 알까기 — 고정 걸음으로 굴리는 같은 계산이라 모든 화면이 똑같이 움직여요 */
 /* 12.07 판 모양 — 사람 수만큼 변이 있는 정다각형 (2·4명 정사각형 · 3명 삼각형 · 5명 오각형) · 변 하나가 한 사람의 자리 */
 const akSides=n=>n<=2?4:n;
@@ -22299,10 +22482,10 @@ function akPoly(k){ if(AK_PV[k]) return AK_PV[k];
 const akEdge=(k,i)=>{ const V=akPoly(k); return [V[(i-1+k)%k],V[i%k]]; };
 function akIn(k,x,y){ if(!k) return x>=0&&y>=0&&x<=AK_W&&y<=AK_W; const V=akPoly(k); let sg=0;
   for(let i=0;i<k;i++){ const [a,b]=[V[i],V[(i+1)%k]], c=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]); if(c!==0){ const t=c>0?1:-1; if(sg&&t!==sg) return false; sg=t; } } return true; }
-function rgAkBoard(v){ const k=v.pk, V=akPoly(k), pts=V.map(p=>p.join(',')).join(' '), n=v.o.length;
+function rgAkBoard(v,zone){ const k=v.pk, V=akPoly(k), pts=V.map(p=>p.join(',')).join(' '), n=v.o.length;
   const edges=[...Array(n).keys()].map(i=>{ const [a,b]=akEdge(k,n===2?i*2:i); return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${AK_COL[v.tm?i%2:i]}" stroke-width="2.6" stroke-linecap="round" opacity="${rgAkAlive(v,i)?1:.25}"/>`; }).join('');
   return `<svg class="rgbd" viewBox="0 0 100 100"><defs><radialGradient id="akG" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#3fae6a"/><stop offset="1" stop-color="#2a8a52"/></radialGradient></defs>
-    <polygon points="${pts}" fill="#7a5230" stroke="#7a5230" stroke-width="7" stroke-linejoin="round"/><polygon points="${pts}" fill="url(#akG)" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-linejoin="round"/>${edges}</svg>`; }
+    <polygon points="${pts}" fill="#7a5230" stroke="#7a5230" stroke-width="7" stroke-linejoin="round"/><polygon points="${pts}" fill="url(#akG)" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-linejoin="round"/><clipPath id="akClip"><polygon points="${pts}"/></clipPath>${zone?rgAkZones(v):''}${edges}</svg>`; }
 function rgAkSetup(n){ const k=akSides(n), V=akPoly(k), C=[V.reduce((a,v)=>a+v[0],0)/k,V.reduce((a,v)=>a+v[1],0)/k], S=[];
   for(let i=0;i<n;i++){ const e=n===2?i*2:i, [a,b]=akEdge(k,e), L=Math.hypot(b[0]-a[0],b[1]-a[1]), mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
     const ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, cx=mx+(C[0]-mx)*.24, cy=my+(C[1]-my)*.24, d=Math.min(14,L*.2);
@@ -22332,10 +22515,12 @@ function rgAkAnim(v){ const sim=rgAkSim(v.P,v.mv.s,v.mv.vx,v.mv.vy,v.pk); cancel
   const A=RG_UI.anim={sim,n:v.n,raf:0}; const tick=()=>{ if(RG_UI.anim!==A) return; let m=false; for(let k=0;k<2;k++) m=sim.step()||m; rgAkDraw(sim.S);
     if(m) A.raf=requestAnimationFrame(tick); else { RG_UI.anim=null; rgPaint(); } }; A.raf=requestAnimationFrame(tick); }
 /* 차례 시간이 지나면 넘겨요 (참가자 아무나) · 상 주기 */
-setInterval(()=>{ const v=RG; if(!v||!ROOM||v.st!=='run'||rgMe()<0) return; if(el('rmOvGame')&&el('rmOvGame').classList.contains('on')) rgTimer();
-  if(serverNow()-(v.tt||0)<RG_T[v.g]+600) return; const own=ROOM.own, n0=v.n;
+setInterval(()=>{ const v=RG; if(!v||!ROOM||!(v.st==='run'||v.st==='place')||rgMe()<0) return; if(el('rmOvGame')&&el('rmOvGame').classList.contains('on')) rgTimer();
+  const lim=v.st==='place'?AK_PLACE_T:RG_T[v.g]; if(serverNow()-(v.tt||0)<lim+600) return; const own=ROOM.own, n0=v.n;
+  if(v.st==='place') return dbTx('roomGame/'+own,cur=>{ if(!cur) return null; if(cur.st!=='place'||cur.n!==n0||serverNow()-(cur.tt||0)<AK_PLACE_T) return; cur.st='run'; cur.t=0; cur.n++; cur.tt=serverNow(); return cur; });
   dbTx('roomGame/'+own,cur=>{ if(!cur) return null; if(cur.st!=='run'||cur.n!==n0||serverNow()-(cur.tt||0)<RG_T[cur.g]) return;
-    cur.t=cur.g==='omok'?1-cur.t:rgAkNext(cur,cur.t); cur.n++; cur.tt=serverNow(); cur.mv=null; cur.P=null; cur.skip=1; return cur; }); },1000);
+    const G=G_DEF[cur.g]; if(G&&G.skip){ G.skip(cur); cur.n++; cur.tt=serverNow(); cur.skip=1; return cur; }
+    cur.t=G?rgNextP(cur,cur.t):cur.g==='omok'?1-cur.t:rgAkNext(cur,cur.t); cur.n++; cur.tt=serverNow(); cur.mv=null; cur.P=null; cur.skip=1; return cur; }); },1000);
 function rgWinners(v){ if(!v||!v.win||v.win==='draw') return []; if(v.win[0]==='T'){ const t=+v.win[1]; return v.o.filter((s,i)=>i%2===t); } return [v.win]; }
 async function rgReward(v){ const r=rmMine(), gw=r.gw&&r.gw.d===todayKey()?r.gw:(r.gw={d:todayKey(),n:0,ids:[]}); gw.ids=arr(gw.ids);
   if(!v.o.includes(ME.sid)||gw.ids.includes(v.id)) return; gw.ids=gw.ids.concat(v.id).slice(-20);
@@ -22349,28 +22534,31 @@ function rgCheerOn(v){ if(!v||serverNow()-(v.at||0)>4000) return; const o=el('rm
 /* 창 */
 function rgModal(){ if(!RG) return; rmOv('rmOvGame',RG_NM[RG.g]); rgPaint(); }
 const rgNm=(v,s)=>s===ME.sid?'나':esc((v.nk||{})[s]||s);
-function rgTimer(){ const t=el('rgTime'); if(!t||!RG) return; const left=Math.max(0,Math.ceil((RG_T[RG.g]-(serverNow()-(RG.tt||0)))/1000)); t.textContent=left+'초'; t.classList.toggle('hurry',left<=5); }
+function rgTimer(){ const t=el('rgTime'); if(!t||!RG) return; const left=Math.max(0,Math.ceil(((RG.st==='place'?AK_PLACE_T:RG_T[RG.g])-(serverNow()-(RG.tt||0)))/1000)); t.textContent=left+'초'; t.classList.toggle('hurry',left<=5); }
 function rgPaint(){
   const o=el('rmOvGame'); if(!o) return; const v=RG, B=o.querySelector('.rmovb'); o.querySelector('h3').textContent=v?RG_NM[v.g]:'🎮 놀이';
   if(!v||rgStale(v)&&v.st!=='end'){ B.innerHTML='<div class="cempty">지금 하는 판이 없어요 — 방의 놀이 가구를 눌러 새 판을 열어요</div>'; return; }
   const me=rgMe(), mine=me>=0, full=v.o.length>=RG_MAXP[v.g];
-  const pl=v.o.map((s,i)=>`<span class="rgp${v.st==='run'&&v.t===i?' turn':''}${v.g==='alk'&&v.st!=='wait'&&!rgAkAlive(v,i)?' out':''}" style="--pc:${v.g==='omok'?(i?'#fff':'#1f2433'):AK_COL[v.tm?i%2:i]}"><i>${avatarSVG((v.ch||{})[s]||{},{tight:true})}</i>${rgNm(v,s)}${v.tm?` <small>${i%2?'빨강':'파랑'} 팀</small>`:''}${s===v.host&&v.st==='wait'?' 👑':''}</span>`).join('');
+  const pl=v.o.map((s,i)=>`<span class="rgp${v.st==='run'&&v.t===i?' turn':''}${v.g==='alk'&&v.st!=='wait'&&!rgAkAlive(v,i)||G_DEF[v.g]&&rgOut(v,i)?' out':''}${v.st==='place'&&(v.rd||{})[s]?' rdy':''}" style="--pc:${G_DEF[v.g]?G_DEF[v.g].col(i):v.g==='omok'?(i?'#fff':'#1f2433'):AK_COL[v.tm?i%2:i]}"><i>${avatarSVG((v.ch||{})[s]||{},{tight:true})}</i>${rgNm(v,s)}${v.tm?` <small>${i%2?'빨강':'파랑'} 팀</small>`:''}${s===v.host&&v.st==='wait'?' 👑':''}</span>`).join('');
   let main='', foot='';
   if(v.st==='wait'){
-    main=`<div class="rgwait"><p>${v.g==='omok'?'두 명이 모이면 시작해요 · 다섯 개를 먼저 잇는 사람이 이겨요':`2~5명 · 사람 수에 따라 판 모양이 바뀌어요 (3명 삼각형 · 4명 사각형 · 5명 오각형) · 친구 알을 판 밖으로 밀어내요 · 끝까지 남으면 우승${v.o.length>=2?` <b>· 지금 ${v.o.length}명 → ${({2:'사각형',3:'삼각형',4:'사각형',5:'오각형'})[v.o.length]} 판</b>`:''}`}</p>
+    main=`<div class="rgwait"><p>${G_DEF[v.g]?G_DEF[v.g].rule:v.g==='omok'?'두 명이 모이면 시작해요 · 다섯 개를 먼저 잇는 사람이 이겨요':`2~5명 · 사람 수에 따라 판 모양이 바뀌어요 (3명 삼각형 · 4명 사각형 · 5명 오각형) · 친구 알을 판 밖으로 밀어내요 · 끝까지 남으면 우승${v.o.length>=2?` <b>· 지금 ${v.o.length}명 → ${({2:'사각형',3:'삼각형',4:'사각형',5:'오각형'})[v.o.length]} 판</b>`:''}`}</p>
       ${v.g==='omok'?`<label class="rgtm"><input type="checkbox" id="rgRj" ${v.rj?'checked':''} ${v.host===ME.sid?'':'disabled'}> 📏 렌주룰 <small>먼저 두는 ⚫흑은 3-3 · 4-4 · 6목 금지, 정확히 다섯만 승리(4-3으로 이겨요) · ⚪백은 제한 없음 · 끄면 자유 오목</small></label>`:''}
       ${v.g==='alk'&&v.o.length===4?`<label class="rgtm"><input type="checkbox" id="rgTm" ${v.tm?'checked':''} ${v.host===ME.sid?'':'disabled'}> 2:2 팀전</label>`:''}</div>`;
     foot=!mine?(full?'<button class="btn" disabled>자리가 찼어요</button>':'<button class="btn primary" data-join>🙋 참가하기</button>')
-      :`<button class="btn" data-quit>나가기</button>${v.host===ME.sid?`<button class="btn primary" data-start ${(v.g==='omok'?v.o.length===2:v.o.length>=2)?'':'disabled'}>▶ 시작하기</button>`:'<button class="btn" disabled>방장이 시작하기를 기다려요</button>'}`; }
+      :`<button class="btn" data-quit>나가기</button>${v.host===ME.sid?`<button class="btn primary" data-start ${(G_DEF[v.g]?v.o.length>=G_DEF[v.g].min&&v.o.length<=G_DEF[v.g].max:v.g==='omok'?v.o.length===2:v.o.length>=2)?'':'disabled'}>▶ 시작하기</button>`:'<button class="btn" disabled>방장이 시작하기를 기다려요</button>'}`; }
   else {
     const turnS=v.o[v.t], my=v.st==='run'&&turnS===ME.sid;
     const head=v.st==='end'?`<div class="rgres">${v.win==='draw'?'🤝 비겼어요':rgWinners(v).includes(ME.sid)?'🏆 이겼어요!':mine?'다음엔 이길 수 있어요!':'🏆 '+rgWinners(v).map(s=>rgNm(v,s)).join(' · ')+' 승리!'}${v.why==='quit'?' <small>(상대가 나갔어요)</small>':''}</div>`
       :`<div class="rgturn">${my?'👉 내 차례예요':`${rgNm(v,turnS)}의 차례`} · <b id="rgTime"></b>${v.g==='omok'?(v.rj?' <small>· 📏 렌주룰</small>':' <small>· 자유 오목</small>'):''}${v.skip?' <small>(시간이 지나 차례가 넘어갔어요)</small>':''}</div>`;
-    if(v.g==='omok'){ const b=v.b||'', L=new Set(v.line||[]), FB=v.st==='run'&&v.rj&&v.t===0&&b?omForbidAll(v):new Set();
-      main=head+`<div class="rgom">${[...b].map((c,i)=>`<button data-i="${i}" class="${c==='1'?'s1':c==='2'?'s2':''}${FB.has(i)?' fb':''}${i===v.last?' last':''}${L.has(i)?' win':''}${RG_UI.pv===i&&c==='0'?' pv s'+(me+1):''}">${FB.has(i)?'<i class="fbx">×</i>':''}</button>`).join('')}</div>
-        ${my?`<p class="rghint">한 번 누르면 미리 보기 · 같은 곳을 한 번 더 누르면 둬요${FB.size?' · <b style="color:#e5484d">×</b> 는 흑이 둘 수 없는 자리(금수)':''}</p>`:''}`; }
+    if(v.st==='place'){ const rd=(v.rd||{})[ME.sid]; main=`<div class="rgturn">📍 알 놓기 — 내 진영(색칠된 띠) 안에 알 3개를 놓아요 · <b id="rgTime"></b></div><div class="rgak poly" id="rgAk">${rgAkBoard(v,1)}<svg class="rgaim" id="rgAim" viewBox="0 0 100 100"></svg></div>
+        <p class="rghint">${mine?'내 알을 끌어서 옮기거나, 알을 누른 뒤 놓을 곳을 눌러요':'모두 알을 놓으면 시작해요'} · 준비 ${v.o.filter(s=>(v.rd||{})[s]).length}/${v.o.length}</p>`;
+      foot=mine?`<button class="btn" data-quit>그만하기</button><button class="btn primary" id="rgRdy" ${rd?'disabled':''}>${rd?'✅ 준비 완료 — 친구를 기다려요':'✅ 준비 완료'}</button>`:''; }
+    else if(G_DEF[v.g]) main=head+G_DEF[v.g].html(v,me,my);
+    else if(v.g==='omok'){ const b=v.b||'', L=new Set(v.line||[]), FB=v.st==='run'&&v.rj&&v.t===0&&b?omForbidAll(v):new Set();
+      main=head+omBoardHTML(v,me,FB,L)+(my?`<div class="rgput"><span class="rghint">자리를 누르고 <b>착수</b>를 눌러요${FB.size?' · <b style="color:#e5484d">×</b> 흑 금수':''}</span><button class="btn primary" id="rgPut" ${RG_UI.pv>=0&&b[RG_UI.pv]==='0'?'':'disabled'}>${OM_ST[me]} 착수</button></div>`:''); }
     else { main=head+`<div class="rgak${v.pk?' poly':''}" id="rgAk">${v.pk?rgAkBoard(v):''}<svg class="rgaim" id="rgAim" viewBox="0 0 100 100"></svg></div><div class="rgakh">${my?`<p class="rghint">👉 내 알을 누르고 ${AK_MODE==='pull'?'<b>뒤로 당기면</b>':'<b>날릴 쪽으로 끌면</b>'} 화살표가 날아갈 방향을 보여 줘요 · 길게 끌수록 세게 나가요 · 손을 떼면 쏴요</p>`:''}<button class="btn sm" id="rgAkMode">조작: ${AK_MODE==='pull'?'🎯 뒤로 당겨 쏘기':'👉 앞으로 밀어 쏘기'} ⇄</button></div>`; }
-    foot=v.st==='end'?`<button class="btn" data-x>닫기</button><button class="btn primary" data-again>🔁 새 판 열기</button>`
+    if(v.st!=='place') foot=v.st==='end'?`<button class="btn" data-x>닫기</button><button class="btn primary" data-again>🔁 새 판 열기</button>`
       :mine?`<button class="btn" data-quit>그만하기</button>`:`<span class="rgch">${['👏','😮','🔥','💪'].map(e=>`<button data-ch="${e}">${e}</button>`).join('')}</span>`; }
   B.innerHTML=`<div class="rgps">${pl}</div>${main}<div class="rgfoot">${foot}</div>`;
   o.querySelector('.modal>.row').style.display='none';
@@ -22379,14 +22567,17 @@ function rgPaint(){
   on('[data-start]',()=>rgStart()); on('[data-x]',()=>o.classList.remove('on')); on('[data-again]',()=>rgOpen(v.g)); on('[data-ch]',x=>rgCheer(x.dataset.ch));
   if(el('rgRj')) el('rgRj').onchange=e=>dbTx('roomGame/'+ROOM.own,cur=>{ if(!cur) return null; if(cur.st!=='wait'||cur.host!==ME.sid) return; cur.rj=e.target.checked?1:0; return cur; });
   if(el('rgTm')) el('rgTm').onchange=e=>dbTx('roomGame/'+ROOM.own,cur=>{ if(!cur) return null; if(cur.st!=='wait'||cur.host!==ME.sid) return; cur.tm=e.target.checked&&cur.o.length===4?1:0; return cur; });
-  if(v.g==='omok'&&v.st==='run') on('.rgom [data-i]',x=>{ if(v.o[v.t]!==ME.sid) return; const i=+x.dataset.i; if(v.b[i]!=='0') return; if(x.classList.contains('fb')){ const f=omForbid(v.b.slice(0,i)+'1'+v.b.slice(i+1),i); return toast(OM_FBM[f]||'🚫 금수 자리예요'); } if(RG_UI.pv===i) rgOmPut(i); else { RG_UI.pv=i; rgPaint(); } });
-  if(v.g==='alk'&&v.st!=='wait'){ if(!RG_UI.anim) rgAkDraw(v.S||[]); rgAkBind(); }
+  if(v.g==='omok'&&v.st==='run') on('.rgom [data-i]',x=>{ if(v.o[v.t]!==ME.sid) return; const i=+x.dataset.i; if(v.b[i]!=='0') return; if(x.classList.contains('fb')){ const f=omForbid(v.b.slice(0,i)+'1'+v.b.slice(i+1),i); return toast(OM_FBM[f]||'🚫 금수 자리예요'); } RG_UI.pv=i; rgPaint(); });
+  if(el('rgPut')) el('rgPut').onclick=()=>{ const i=RG_UI.pv; if(i>=0) (v.g==='omok'?rgOmPut:rgMoPut)(i); };
+  if(v.g==='alk'&&v.st==='place'){ rgAkDraw(v.S||[]); rgAkPlaceBind(); if(el('rgRdy')) el('rgRdy').onclick=()=>rgAkReady(); }
+  else if(v.g==='alk'&&v.st!=='wait'){ if(!RG_UI.anim) rgAkDraw(v.S||[]); rgAkBind(); }
+  if(G_DEF[v.g]&&v.st!=='wait') G_DEF[v.g].bind(B,v,me);
   rgTimer();
 }
 function rgAkDraw(S){ const bd=el('rgAk'); if(!bd||!RG) return; const v=RG;
   S.forEach((q,i)=>{ let e=bd.querySelector(`[data-s="${i}"]`); if(!e){ e=document.createElement('div'); e.className='rgst'; e.dataset.s=i; const sid=v.o[q.o];
       e.innerHTML=avatarSVG((v.ch||{})[sid]||{},{tight:true}); e.style.setProperty('--pc',AK_COL[v.tm?q.o%2:q.o]); bd.appendChild(e); }
-    e.style.left=(q.x/AK_W*100)+'%'; e.style.top=(q.y/AK_W*100)+'%'; e.classList.toggle('dead',!q.a); e.classList.toggle('mine',v.st==='run'&&q.o===rgMe()&&v.t===rgMe()&&!!q.a); e.classList.toggle('sel',RG_UI.selS===i&&e.classList.contains('mine')); }); }
+    e.style.left=(q.x/AK_W*100)+'%'; e.style.top=(q.y/AK_W*100)+'%'; e.classList.toggle('dead',!q.a); e.classList.toggle('mine',(v.st==='run'&&v.t===rgMe()||v.st==='place')&&q.o===rgMe()&&!!q.a); e.classList.remove('badp'); e.classList.toggle('sel',RG_UI.selS===i&&e.classList.contains('mine')); }); }
 /* 12.07 알까기 조작 — 내 알을 누르고 끌면 날아갈 방향이 화살표로 보여요 · 길게 끌수록 세게
    조작 방식 두 가지(이 기기에 기억): 'pull' 뒤로 당겨 쏘기(새총처럼) · 'push' 앞으로 밀어 쏘기(끈 방향으로) */
 const AK_PULL=34;
@@ -22505,25 +22696,29 @@ function rmJuke(){ const o=rmOv('rmOvJk','🎵 주크박스'), L=[['calm','🌙 
 /* ── 12.07 인형 뽑기 (3D) — 코인을 넣고 집게를 앞뒤·좌우로 옮긴 뒤 내려서 잡아요 ──
    뽑은 인형·소품은 가방으로 들어가 마이룸에 놓을 수 있어요 · 손님이 넣은 코인은 이 기계 주인(방 주인)에게 가요
    주인은 자기 기계를 하루 5번 무료로 · 손님은 한 번에 60코인, 하루 20번까지 */
-const CLAW_COST=60, CLAW_OWN_MAX=5, CLAW_VIS_MAX=20, CLAW_AIM_T=20000;
+const CLAW_COST=60, CLAW_OWN_MAX=5, CLAW_VIS_MAX=20, CLAW_AIM_T=15000, CLAW_STOCK_MAX=20;
+/* 12.07 상품은 기계 주인이 직접 사서 넣어요 — roomClaw/{주인}/st/{id} = {k,c} · 뽑히면 빠져요 */
+const clawHash=(s,n)=>{ let h=2166136261; for(const ch of s+':'+n) h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0; return h/4294967296; };
 const CLAW_POOL=[['dlPi',14],['dlSig',11],['dlRt',11],['dlAng',10],['dlFr',6],['dlInf',4],['dlPr',2.5],['dlGold',.6],['books',7],['flowers',6],['cactus',6],['cushion',7],['ball',6],['rubik',3.5],['hourglass',3.5],['crystal',.8]];
 const CLAW_DOLL_KEYS=CLAW_POOL.map(x=>x[0]).filter(k=>/^dl/.test(k));
 let CLAW=null;
 function clawPick(){ const T=CLAW_POOL.reduce((a,x)=>a+x[1],0); let r=Math.random()*T; for(const [k,w] of CLAW_POOL){ r-=w; if(r<0) return k; } return 'dlPi'; }
-function clawPile(L){ L=L||[]; let n=0; while(L.length<11&&n<400){ n++; const x=8+Math.random()*84, z=8+Math.random()*84; if(x<26&&z<26) continue; if(L.some(p=>Math.hypot(p.x-x,p.z-z)<11)) continue;
-    L.push({k:clawPick(),x,z,c:Math.floor(Math.random()*RM_COL.length),r:(Math.random()-.5)*24}); } return L; }
+function clawPile(C){ const st=C.stock||{}, pos=C.pos||(C.pos={});
+  C.pile=Object.entries(st).filter(([id])=>!(C.car&&C.car.id===id)&&!(C.drop&&C.drop.p.id===id)).map(([id,q])=>{ if(!pos[id]){ let x=10+clawHash(id,1)*80, z=10+clawHash(id,2)*80; if(x<27&&z<27) x+=24; pos[id]={x,z,r:(clawHash(id,3)-.5)*24}; }
+    return {id,k:q.k,c:q.c||0,x:pos[id].x,z:pos[id].z,r:pos[id].r}; }).filter(q=>RM_IT(q.k)); return C.pile; }
 /* 3D 처럼 보이게 — 바닥(x 0~100, z 0 앞~100 뒤)을 사다리꼴로 비춰요 */
 const CLP=(x,z,y)=>{ const t=z/100, yf=304-112*t, xl=34+40*t, xr=286-40*t, s=1-.34*t; return [xl+(xr-xl)*x/100, yf-(y||0)*s, s]; };
 const CLTOP=z=>76+26*z/100;
 function clawCount(){ const r=rmMine(), cw=r.cw&&r.cw.d===todayKey()?r.cw:{d:todayKey(),n:0,o:0}; return cw; }
 function rmClaw(){ if(!ROOM) return; const own=ROOM.own, mine=ROOM.mine, o=rmOv('rmOvClaw','🧸 인형 뽑기'); o.querySelector('.modal>.row').style.display='none'; o.querySelector('.modal').classList.add('clawm');
   cancelAnimationFrame(CLAW&&CLAW.raf);
-  CLAW={own,mine,x:50,z:50,d:0,oa:.15,ph:'idle',vx:0,vz:0,pile:clawPile(CLAW&&CLAW.own===own?CLAW.pile:null),car:null,fall:null,t0:0,lt:0,msg:''};
+  CLAW={own,mine,x:50,z:50,d:0,oa:.15,ph:'idle',vx:0,vz:0,ux:0,uz:0,sx:0,sz:0,pile:[],stock:{},pos:{},car:null,fall:null,t0:0,lt:0,msg:''};
+  { const C0=CLAW; dbOn(`roomClaw/${own}/st`,v=>{ if(CLAW!==C0) return; C0.stock=v||{}; clawPile(C0); clawUI(); }).then(off=>{ if(CLAW===C0) C0.off=off; else try{ off(); }catch(e){} }); }
   o.querySelector('.rmovb').innerHTML=`<div class="claw3"><svg id="clawSvg" viewBox="0 0 320 380"></svg></div>
     <div class="clawmsg" id="clawMsg"></div>
     <div class="clawctl"><div class="clawpad"><button data-m="zu" aria-label="안쪽으로">▲</button><button data-m="xl" aria-label="왼쪽">◀</button><button data-m="xr" aria-label="오른쪽">▶</button><button data-m="zd" aria-label="앞쪽으로">▼</button></div>
       <div class="clawbtns"><button class="btn primary" id="clawGo"></button><button class="clawdrop" id="clawDrop">⬇<small>내리기</small></button></div></div>
-    <div class="rgfoot"><small class="qzn" id="clawCnt"></small><button class="btn" data-book>📖 뽑기 도감</button><button class="btn" data-x>닫기</button></div>`;
+    <div class="rgfoot"><small class="qzn" id="clawCnt"></small>${mine?'<button class="btn" data-stock>🧺 상품 넣기</button>':''}<button class="btn" data-book>📖 뽑기 도감</button><button class="btn" data-x>닫기</button></div>`;
   const C=CLAW, hold=(m,on)=>{ if(C.ph!=='aim') return; if(m==='xl') C.vx=on?-1:0; if(m==='xr') C.vx=on?1:0; if(m==='zu') C.vz=on?1:0; if(m==='zd') C.vz=on?-1:0; };
   o.querySelectorAll('.clawpad [data-m]').forEach(b=>{ b.onpointerdown=e=>{ e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(x){} hold(b.dataset.m,1); }; b.onpointerup=b.onpointercancel=()=>hold(b.dataset.m,0); });
   C.key=e=>{ if(!o.classList.contains('on')||C.ph!=='aim') return; const m={ArrowLeft:'xl',ArrowRight:'xr',ArrowUp:'zu',ArrowDown:'zd'}[e.key]; if(m){ hold(m,e.type==='keydown'); e.preventDefault(); } if(e.key===' '&&e.type==='keydown'){ e.preventDefault(); clawDrop(); } };
@@ -22531,28 +22726,34 @@ function rmClaw(){ if(!ROOM) return; const own=ROOM.own, mine=ROOM.mine, o=rmOv(
   el('clawGo').onclick=()=>clawStart(); el('clawDrop').onclick=()=>clawDrop();
   o.querySelector('[data-x]').onclick=()=>{ if(C.ph!=='idle'&&C.ph!=='done'&&C.ph!=='aim') return toast('집게가 움직이는 중이에요'); clawClose(); };
   o.onclick=e=>{ if(e.target===o&&(C.ph==='idle'||C.ph==='done')) clawClose(); };
-  o.querySelector('[data-book]').onclick=()=>rmClawBook();
+  o.querySelector('[data-book]').onclick=()=>rmClawBook0(); { const sb=o.querySelector('[data-stock]'); if(sb) sb.onclick=()=>rmClawStock(); }
   clawUI(); const tick=ts=>{ if(CLAW!==C) return; const dt=Math.min(.05,((ts-(C.lt||ts))/1000)||0); C.lt=ts; clawStep(C,dt); clawDraw(C); C.raf=requestAnimationFrame(tick); }; C.raf=requestAnimationFrame(tick);
 }
-function clawClose(){ const o=el('rmOvClaw'); if(o) o.classList.remove('on'); if(CLAW){ cancelAnimationFrame(CLAW.raf); document.removeEventListener('keydown',CLAW.key,true); document.removeEventListener('keyup',CLAW.key,true); CLAW.ph='closed'; } }
+function clawClose(){ const o=el('rmOvClaw'); if(o) o.classList.remove('on'); if(CLAW){ if(CLAW.off) try{ CLAW.off(); }catch(e){} cancelAnimationFrame(CLAW.raf); document.removeEventListener('keydown',CLAW.key,true); document.removeEventListener('keyup',CLAW.key,true); CLAW.ph='closed'; } }
 function clawUI(){ const C=CLAW; if(!C) return; const cw=clawCount(), left=C.mine?CLAW_OWN_MAX-(cw.o||0):CLAW_VIS_MAX-(cw.n||0), g=el('clawGo'), d=el('clawDrop'), m=el('clawMsg');
   g.style.display=C.ph==='idle'||C.ph==='done'?'':'none'; d.style.display=C.ph==='aim'?'':'none';
-  g.disabled=left<=0||(!C.mine&&ME.coin<CLAW_COST);
-  g.innerHTML=left<=0?'오늘은 다 했어요':C.mine?`▶ 시작 (내 기계 · 무료)`:`🪙 ${CLAW_COST}코인 넣고 시작`;
+  const empty=!Object.keys(C.stock||{}).length;
+  g.disabled=left<=0||empty||(!C.mine&&ME.coin<CLAW_COST);
+  g.innerHTML=empty?'🧺 상품이 비었어요':left<=0?'오늘은 다 했어요':C.mine?`▶ 시작 (내 기계 · 무료)`:`🪙 ${CLAW_COST}코인 넣고 시작`;
+  { const sb=document.querySelector('#rmOvClaw [data-stock]'); if(sb) sb.textContent=`🧺 상품 넣기 (${Object.keys(C.stock||{}).length}/${CLAW_STOCK_MAX})`; }
   el('clawCnt').textContent=C.mine?`내 기계 · 오늘 무료 ${Math.max(0,left)}/${CLAW_OWN_MAX}번`:`넣은 코인은 방 주인에게 가요 · 오늘 ${Math.max(0,left)}/${CLAW_VIS_MAX}번 · 내 코인 ${ME.coin}`;
-  if(C.ph==='idle') m.innerHTML=C.msg||'코인을 넣고 ◀▶▲▼로 집게를 옮긴 뒤 <b>⬇ 내리기</b>를 눌러요'; else if(C.msg) m.innerHTML=C.msg; }
-async function clawStart(){ const C=CLAW; if(!C||!(C.ph==='idle'||C.ph==='done')||C.busy) return; const r=rmMine(), cw=clawCount(); r.cw=cw; C.busy=1;
+  if(C.ph==='idle') m.innerHTML=empty?(C.mine?'기계가 비었어요 — <b>🧺 상품 넣기</b>로 인형·소품을 사서 넣어요':'기계가 비었어요 — 주인이 상품을 넣어야 해요'):(C.msg||'코인을 넣고 ◀▶▲▼로 집게를 옮긴 뒤 <b>⬇ 내리기</b>를 눌러요 · 집게는 미끄러지듯 움직여요!'); else if(C.msg) m.innerHTML=C.msg; }
+async function clawStart(){ const C=CLAW; if(!C||!(C.ph==='idle'||C.ph==='done')||C.busy) return; if(!Object.keys(C.stock||{}).length) return toast('기계에 상품이 없어요'); const r=rmMine(), cw=clawCount(); r.cw=cw; C.busy=1;
   if(C.mine){ if((cw.o||0)>=CLAW_OWN_MAX){ C.busy=0; return toast('오늘 무료 횟수를 다 썼어요'); } cw.o=(cw.o||0)+1; }
   else { if((cw.n||0)>=CLAW_VIS_MAX){ C.busy=0; return toast('오늘은 다 했어요 — 내일 또 해요'); } await refreshMe(); if(ME.coin<CLAW_COST){ C.busy=0; clawUI(); return toast(`코인이 ${CLAW_COST-ME.coin}개 모자라요`); }
     cw.n=(cw.n||0)+1; ME.coin-=CLAW_COST; if(typeof spendLog==='function') spendLog('r',CLAW_COST); paintMe();
     C.pay=Date.now().toString(36)+ME.sid; dbTx(`users/${C.own}/coin`,cur=>(+cur||0)+CLAW_COST);
     dbSet(`roomClawLog/${C.own}/${C.pay}`,{f:ME.sid,nk:ME.nk||'',v:CLAW_COST,at:serverNow()}); }
   saveMe(); try{ SND.coin(); }catch(e){}
-  C.busy=0; C.ph='aim'; C.t0=performance.now(); C.msg=''; C.car=null; C.x=50; C.z=50; C.d=0; C.oa=.15; if(C.pile.length<7) clawPile(C.pile); clawUI(); }
-function clawDrop(){ const C=CLAW; if(!C||C.ph!=='aim') return; C.vx=C.vz=0; C.ph='open'; C.pt=0; clawUI(); }
+  C.busy=0; C.ph='aim'; C.t0=performance.now(); C.msg=''; C.car=null; C.x=50; C.z=50; C.ux=C.uz=0; C.sx=C.sz=0; C.d=0; C.oa=.15; C.pow=.7+Math.random()*.45; clawPile(C); clawUI(); }
+function clawDrop(){ const C=CLAW; if(!C||C.ph!=='aim') return; C.vx=C.vz=0; C.ph='open'; C.pt=0; C.swA=1.2+Math.random()*2.6; C.swP=Math.random()*6.3; clawUI(); }
 function clawStep(C,dt){
   const sp=dt*(C.ph==='carry'?40:34);
-  if(C.ph==='aim'){ C.x=Math.max(4,Math.min(96,C.x+C.vx*sp)); C.z=Math.max(4,Math.min(96,C.z+C.vz*sp)); const left=CLAW_AIM_T-(performance.now()-C.t0);
+  /* 관성 — 단추를 떼도 조금 더 미끄러져요 */
+  if(C.ph==='aim'||C.ph==='open'){ const k=Math.min(1,dt*2.6); C.ux+=((C.ph==='aim'?C.vx:0)-C.ux)*k; C.uz+=((C.ph==='aim'?C.vz:0)-C.uz)*k; C.x=Math.max(4,Math.min(96,C.x+C.ux*sp*1.15)); C.z=Math.max(4,Math.min(96,C.z+C.uz*sp*1.15)); }
+  /* 내려갈 때 줄이 흔들려요 */
+  if(C.ph==='down'||C.ph==='grab'){ const t=(C.pt||0)+(C.ph==='grab'?1:0); const sp0=C.swP||0, sa=C.swA||0; C.sx=sa*Math.sin(sp0+t*4.2); C.sz=sa*.8*Math.cos(sp0*1.3+t*3.4); } else if(C.ph!=='open'){ C.sx*=.9; C.sz*=.9; }
+  if(C.ph==='aim'){ const left=CLAW_AIM_T-(performance.now()-C.t0);
     const m=el('clawMsg'); if(m) m.innerHTML=`◀▶ 좌우 · ▲▼ 앞뒤로 옮기고 <b>⬇ 내리기</b> · <b class="${left<5000?'hurry':''}">${Math.ceil(left/1000)}초</b>`; if(left<=0) clawDrop(); return; }
   C.pt=(C.pt||0)+dt;
   if(C.ph==='open'){ C.oa=Math.min(1,C.oa+dt*3); if(C.oa>=1){ C.ph='down'; C.pt=0; } }
@@ -22561,29 +22762,31 @@ function clawStep(C,dt){
   else if(C.ph==='up'){ C.d=Math.max(0,C.d-dt*.9); if(C.car&&C.car.slip&&C.d<C.car.slip) clawSlip(C); if(C.d<=0){ C.ph='carry'; C.pt=0; } }
   else if(C.ph==='carry'){ const tx=10, tz=10, dx=tx-C.x, dz=tz-C.z, L=Math.hypot(dx,dz); if(L<1){ C.ph='rel'; C.pt=0; } else { C.x+=dx/L*Math.min(L,sp); C.z+=dz/L*Math.min(L,sp); }
     if(C.car&&C.car.slip2&&L<C.car.slip2) clawSlip(C); }
-  else if(C.ph==='rel'){ C.oa=Math.min(1,C.oa+dt*3); if(C.oa>=.8){ if(C.car){ C.fall={k:C.car.k,c:C.car.c,y:0,v:0}; C.car=null; } C.ph='fall'; C.pt=0; } }
+  else if(C.ph==='rel'){ C.oa=Math.min(1,C.oa+dt*3); if(C.oa>=.8){ if(C.car){ C.fall={k:C.car.k,c:C.car.c,id:C.car.id,y:0,v:0}; C.car=null; } C.ph='fall'; C.pt=0; } }
   else if(C.ph==='fall'){ if(C.fall){ C.fall.v+=dt*600; C.fall.y+=C.fall.v*dt; } if(C.pt>.7){ const f=C.fall; C.fall=null; C.oa=.15; C.ph='done'; clawWin(C,f); } }
-  if(C.drop){ C.drop.v+=dt*500; C.drop.h=Math.max(0,C.drop.h-C.drop.v*dt); if(C.drop.h<=0){ C.pile.push(C.drop.p); C.drop=null; } }
+  if(C.drop){ C.drop.v+=dt*500; C.drop.h=Math.max(0,C.drop.h-C.drop.v*dt); if(C.drop.h<=0){ C.drop=null; clawPile(C); } }
 }
-function clawGrab(C){ const P=C.pile.map((p,i)=>({p,i,d:Math.hypot(p.x-C.x,(p.z-C.z)*.9)})).sort((a,b)=>a.d-b.d)[0];
-  if(!P){ return; } const I=RM_IT(P.p.k)||{p:100}, grip=I.p>=2500?.55:I.p>=800?.7:I.p>=300?.85:1;
-  const ch=(P.d<4?.85:P.d<7?.55:P.d<10?.22:0)*grip; if(Math.random()>=ch) { C.miss=P.d<10?'near':'far'; return; }
-  C.pile.splice(P.i,1); const slipP=I.p>=2500?.35:I.p>=800?.22:.1, sl=Math.random()<slipP;
+function clawGrab(C){ const gx=C.x+C.sx, gz=C.z+C.sz, P=C.pile.map((p,i)=>({p,i,d:Math.hypot(p.x-gx,(p.z-gz)*.9)})).sort((a,b)=>a.d-b.d)[0];
+  if(!P){ return; } const I=RM_IT(P.p.k)||{p:100}, grip=I.p>=2500?.5:I.p>=800?.65:I.p>=300?.82:1;
+  const ch=(P.d<3?.62:P.d<5.5?.32:P.d<8?.1:0)*grip*(C.pow||1); if(Math.random()>=ch) { C.miss=P.d<8?'near':'far'; return; }
+  C.pile.splice(P.i,1); const slipP=(I.p>=2500?.45:I.p>=800?.36:.26)*(C.pow<.85?1.4:1), sl=Math.random()<slipP;
   C.car=Object.assign({},P.p,{slip:sl&&Math.random()<.5?.25+Math.random()*.5:0, slip2:0}); if(sl&&!C.car.slip) C.car.slip2=10+Math.random()*30; C.miss=''; }
-function clawSlip(C){ const p=C.car; if(!p) return; C.car=null; const x=C.x, z=C.z; C.drop={p:Object.assign({},p,{x:Math.max(6,Math.min(94,x)),z:Math.max(6,Math.min(94,z)),slip:0,slip2:0}),h:60*(1-C.d)+20,v:0};
+function clawSlip(C){ const p=C.car; if(!p) return; C.car=null; const x=C.x+(Math.random()-.5)*8, z=C.z+(Math.random()-.5)*8; if(C.pos&&p.id) C.pos[p.id]={x:Math.max(6,Math.min(94,x)),z:Math.max(6,Math.min(94,z)),r:p.r}; C.drop={p:Object.assign({},p,{x:Math.max(6,Math.min(94,x)),z:Math.max(6,Math.min(94,z)),slip:0,slip2:0}),h:60*(1-C.d)+20,v:0};
   C.msg='😱 앗, 미끄러졌어요!'; const m=el('clawMsg'); if(m) m.innerHTML=C.msg; }
-async function clawWin(C,f){ if(!f){ C.msg=C.miss==='near'?'아깝다… 집게가 살짝 빗나갔어요':C.miss==='far'?'집게 아래에 아무것도 없었어요 — 그림자를 보고 맞춰요':'😱 미끄러져서 놓쳤어요'; clawUI(); clawLog(C,''); return; }
+async function clawWin(C,f){ if(!f){ C.msg=C.miss==='near'?'아깝다… 집게가 살짝 빗나갔어요 (줄이 흔들렸어요)':C.miss==='far'?'집게 아래에 아무것도 없었어요 — 그림자를 보고 맞춰요':'😱 미끄러져서 놓쳤어요'; clawPile(C); clawUI(); clawLog(C,''); return; }
+  if(f.id){ let had=false; const rr=await dbTx(`roomClaw/${C.own}/st/${f.id}`,cur=>{ if(!cur) return; had=true; return null; }); if(!had){ C.msg='앗, 그 상품은 방금 다른 친구가 뽑아 갔어요'; clawUI(); clawLog(C,''); return; } }
   const r=rmMine(), I=RM_IT(f.k); r.inv[f.k]=(r.inv[f.k]||0)+1; const dl=r.dl||(r.dl={}), first=!dl[f.k]; dl[f.k]=(dl[f.k]||0)+1; saveMe();
   C.msg=`🎉 <b>${esc(I.n)}</b> 획득! 가방에 넣었어요${first?' <em class="new">도감 새로 등록!</em>':''}<br><small>꾸미기 → 🧸 소품에서 방에 놓아 보세요</small>`; clawUI(); rmSparkle(); try{ SND.clear(); }catch(e){}
   if((first||I.p>=600)&&ROOM) rmSay(`🧸 인형 뽑기로 ${I.n}을(를) 뽑았어요!`,true); clawLog(C,f.k); }
 function clawLog(C,k){ if(C.pay&&!C.mine){ dbUpdate(`roomClawLog/${C.own}/${C.pay}`,{k:k||'-'}); C.pay=null; } }
 /* 그리기 */
 function clawItem(k,c,x,y,sz,rot){ const I=RM_IT(k); if(!I) return ''; return `<g transform="translate(${x} ${y}) rotate(${rot||0})"><svg x="${-sz/2}" y="${-sz}" width="${sz}" height="${sz}" viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}" overflow="visible">${I.d(RM_COL[c||0])}</svg></g>`; }
-function clawShape(sx,sy,s,oa){ const a=8+oa*30, k=s*1.5, pr=(dir)=>`<path d="M0 0 C${dir*3} 8 ${dir*5} 14 ${dir*3} 22 Q${dir*1} 27 ${-dir*3} 26" fill="none" stroke="#c9cfdb" stroke-width="3.2" stroke-linecap="round"/><path d="M0 0 C${dir*3} 8 ${dir*5} 14 ${dir*3} 22 Q${dir*1} 27 ${-dir*3} 26" fill="none" stroke="#8a93a6" stroke-width="1.2" stroke-linecap="round"/>`;
-  return `<g transform="translate(${sx} ${sy}) scale(${k})"><g transform="rotate(${a*.5})" opacity=".8">${pr(0)}</g><g transform="rotate(${a})">${pr(1)}</g><g transform="rotate(${-a})">${pr(-1)}</g>
-    <rect x="-8" y="-11" width="16" height="9" rx="3" fill="#e5484d"/><rect x="-8" y="-11" width="16" height="3" rx="1.5" fill="#ff8a8f"/><circle cx="0" cy="-1" r="3.6" fill="#8a93a6"/></g>`; }
+function clawShape(sx,sy,s,oa){ const a=-10+oa*38, k=s*1.55;
+  const fing=(dir,col,sc)=>`<g transform="translate(${dir*3.2} 0) rotate(${dir*a}) scale(${sc||1})"><path d="M0 0 L${dir*5.5} 10.5 Q${dir*7.2} 16.5 ${dir*3.4} 22.5 L${-dir*.8} 24.6" fill="none" stroke="${col}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M${dir*.6} 1 L${dir*5.4} 10.6 Q${dir*6.7} 16 ${dir*3.4} 21.6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round"/><circle cx="${dir*5.5}" cy="10.5" r="1.7" fill="#4a5163"/></g>`;
+  return `<g transform="translate(${sx} ${sy}) scale(${k})">${fing(.35,'#7d8597',.82)}${fing(1,'#b9c0ce')}${fing(-1,'#b9c0ce')}
+    <rect x="-10" y="-15" width="20" height="13" rx="4" fill="url(#clMetal)"/><rect x="-10" y="-10.5" width="20" height="3.2" fill="#e5484d"/><ellipse cx="0" cy="-2" rx="7.5" ry="2.4" fill="#5b6275"/><circle cx="0" cy="-1" r="2.2" fill="#c9cfdb"/></g>`; }
 function clawDraw(C){ const svg=el('clawSvg'); if(!svg) return;
-  const [fx,fy,fs]=CLP(C.x,C.z,0), ty=CLTOP(C.z), [cx]=CLP(C.x,C.z,0), cy=ty+C.d*((fy-40*fs)-ty);
+  const [fx,fy,fs]=CLP(C.x,C.z,0), ty=CLTOP(C.z), [cx]=CLP(C.x+(C.sx||0),C.z+(C.sz||0),0), cy=ty+C.d*((fy-40*fs)-ty);
   const pile=C.pile.map(p=>({p,P:CLP(p.x,p.z,0)})), back=pile.filter(o=>o.p.z>C.z).sort((a,b)=>b.p.z-a.p.z), front=pile.filter(o=>o.p.z<=C.z).sort((a,b)=>b.p.z-a.p.z);
   const it=o=>clawItem(o.p.k,o.p.c,o.P[0],o.P[1]+2*o.P[2],58*o.P[2],o.p.r);
   const chute=[CLP(0,0),CLP(22,0),CLP(22,22),CLP(0,22)].map(q=>q[0]+','+q[1]).join(' ');
@@ -22593,6 +22796,7 @@ function clawDraw(C){ const svg=el('clawSvg'); if(!svg) return;
   let dropping=''; if(C.drop){ const [dx,dy,ds]=CLP(C.drop.p.x,C.drop.p.z,0); dropping=clawItem(C.drop.p.k,C.drop.p.c,dx,dy-C.drop.h*ds,58*ds,C.drop.p.r); }
   svg.innerHTML=`<defs><linearGradient id="clBody" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff8f8f"/><stop offset="1" stop-color="#d9475a"/></linearGradient>
       <linearGradient id="clBack" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#cdeeff"/><stop offset="1" stop-color="#9fd3f5"/></linearGradient>
+      <linearGradient id="clMetal" x1="0" x2="1"><stop offset="0" stop-color="#8a93a6"/><stop offset=".45" stop-color="#eef1f6"/><stop offset="1" stop-color="#7d8597"/></linearGradient>
       <linearGradient id="clFloor" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f7d9e6"/><stop offset="1" stop-color="#f3c1d4"/></linearGradient>
       <clipPath id="clChute"><polygon points="${chute}"/><rect x="0" y="${CLP(0,0)[1]}" width="120" height="60"/></clipPath></defs>
     <rect x="6" y="4" width="308" height="372" rx="22" fill="url(#clBody)"/><rect x="18" y="34" width="284" height="296" rx="10" fill="#3a2a3e"/>
@@ -22608,16 +22812,27 @@ function clawDraw(C){ const svg=el('clawSvg'); if(!svg) return;
     <line x1="${CLP(0,0)[0]}" y1="${CLTOP(0)-6}" x2="${CLP(0,100)[0]}" y2="${CLTOP(100)-6}" stroke="#6b7388" stroke-width="3"/><line x1="${CLP(100,0)[0]}" y1="${CLTOP(0)-6}" x2="${CLP(100,100)[0]}" y2="${CLTOP(100)-6}" stroke="#6b7388" stroke-width="3"/>
     ${back.map(it).join('')}${C.drop&&C.drop.p.z>C.z?dropping:''}
     <ellipse cx="${fx}" cy="${fy}" rx="${15*fs}" ry="${4.5*fs}" fill="#3a2a3e" opacity="${C.ph==='aim'?.35:.18}"/>${C.ph==='aim'?`<ellipse cx="${fx}" cy="${fy}" rx="${15*fs}" ry="${4.5*fs}" fill="none" stroke="#ffd23f" stroke-width="1.2" stroke-dasharray="3 2"/>`:''}
-    <rect x="${cx-9}" y="${ty-9}" width="18" height="10" rx="3" fill="#5b6275"/><line x1="${cx}" y1="${ty}" x2="${cx}" y2="${cy-10*fs}" stroke="#444" stroke-width="1.4"/>
+    <rect x="${fx-9}" y="${ty-9}" width="18" height="10" rx="3" fill="#5b6275"/><line x1="${fx}" y1="${ty}" x2="${cx}" y2="${cy-14*fs}" stroke="#444" stroke-width="1.4"/>
     ${carried}${clawShape(cx,cy,fs,C.oa)}
     ${front.map(it).join('')}${C.drop&&C.drop.p.z<=C.z?dropping:''}${falling}
     <path d="M40 60 L80 60 L40 160 Z M250 70 L270 70 L210 250 L196 250 Z" fill="#fff" opacity=".1"/>
     <rect x="18" y="322" width="284" height="44" rx="8" fill="#2b1d2e"/><rect x="34" y="330" width="70" height="28" rx="6" fill="#120c14"/><text x="69" y="349" text-anchor="middle" font-size="10" font-weight="900" fill="#ffd23f" font-family="sans-serif">⬇ 출구</text>
     <circle cx="250" cy="344" r="12" fill="#e5484d"/><circle cx="250" cy="341" r="12" fill="#ff6b6b"/><rect x="146" y="332" width="60" height="22" rx="4" fill="#120c14"/><text x="176" y="347" text-anchor="middle" font-size="10" font-weight="900" fill="#5cf2b0" font-family="monospace">${CLAW.mine?'FREE':CLAW_COST+'C'}</text>`;
 }
-function rmClawBook(){ const o=rmOv('rmOvClawB','📖 뽑기 도감'), dl=rmMine().dl||{}, L=CLAW_POOL.map(x=>x[0]), n=L.filter(k=>dl[k]).length, nd=CLAW_DOLL_KEYS.filter(k=>dl[k]).length;
+function rmClawBook0(){ const o=rmOv('rmOvClawB','📖 뽑기 도감'), dl=rmMine().dl||{}, L=CLAW_POOL.map(x=>x[0]), n=L.filter(k=>dl[k]).length, nd=CLAW_DOLL_KEYS.filter(k=>dl[k]).length;
   o.querySelector('.rmovb').innerHTML=`<div class="clawbook">${L.map(k=>{ const I=RM_IT(k); return `<div class="${dl[k]?'':'no'}"><span><svg viewBox="0 0 40 40">${dl[k]?I.d(RM_COL[0]):'<text x="20" y="28" text-anchor="middle" font-size="22">❔</text>'}</svg></span><b>${dl[k]?esc(I.n):'???'}</b><small>${dl[k]?dl[k]+'번 뽑음':I.p>=800?'아주 드물어요':''}</small></div>`; }).join('')}</div>
     <p class="frnote">인형 ${nd}/${CLAW_DOLL_KEYS.length} · 전체 ${n}/${L.length} 모았어요${nd===CLAW_DOLL_KEYS.length?' — 🎉 인형 도감 완성!':''} · 뽑은 것은 가방에 들어가요 (꾸미기 → 🧸 소품)</p>`; }
+/* 🧺 상품 넣기 — 주인이 코인으로 사서 기계에 넣어요 (손님이 넣은 코인은 주인에게) */
+function rmClawStock(){ const C=CLAW; if(!C||!C.mine) return; const o=rmOv('rmOvClawS','🧺 기계에 상품 넣기'), st=C.stock||{}, cnt={}; Object.values(st).forEach(q=>cnt[q.k]=(cnt[q.k]||0)+1);
+  const n=Object.keys(st).length;
+  o.querySelector('.rmovb').innerHTML=`<p class="frnote" style="margin-top:0">지금 ${n}/${CLAW_STOCK_MAX}개 · 내 코인 <b>${ME.coin}</b> · 손님이 한 번 할 때마다 ${CLAW_COST}코인이 나에게 와요</p>
+    <div class="rmshop">${CLAW_POOL.map(([k])=>{ const I=RM_IT(k); return I?`<button class="rmsh g${rmGr(I.p)}" data-k="${k}">${rmGrTag(I.p)}<span><svg viewBox="0 0 40 40">${I.d(RM_COL[0])}</svg></span><b>${esc(I.n)}</b><small class="pr"><i></i>${I.p}</small>${cnt[k]?`<em class="own">${cnt[k]}개 들어 있음</em>`:''}</button>`:''; }).join('')}</div>`;
+  o.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{ const I=RM_IT(b.dataset.k); if(Object.keys(C.stock||{}).length>=CLAW_STOCK_MAX) return toast(`기계에는 ${CLAW_STOCK_MAX}개까지 넣을 수 있어요`);
+    await refreshMe(); if(ME.coin<I.p) return toast(`코인이 ${I.p-ME.coin}개 모자라요`);
+    ME.coin-=I.p; if(typeof spendLog==='function') spendLog('r',I.p); saveMe(); paintMe();
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5); await dbSet(`roomClaw/${C.own}/st/${id}`,{k:I.k,c:Math.floor(Math.random()*RM_COL.length)});
+    toast(`🧺 ${I.n}을(를) 기계에 넣었어요`); C.stock=Object.assign({},C.stock,{[id]:{k:I.k}}); rmClawStock(); });
+}
 /* 손님이 넣은 코인 알림 (방 주인) */
 function rmClawLogOn(v){ if(!ROOM||!ROOM.mine||!v) return; const seen=ROOM.clawSeen||(ROOM.clawSeen={}); let sum=0; const who=[];
   Object.entries(v).forEach(([id,m])=>{ if(!m||seen[id]) return; if(!m.k&&serverNow()-(m.at||0)<10*60000) return; seen[id]=1; sum+=+m.v||0; who.push(m.nk||m.f); dbSet(`roomClawLog/${ME.sid}/${id}`,null); });
