@@ -1862,6 +1862,10 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rmtc .cnt{position:absolute;top:4px;right:5px;background:#2f5bea;color:#fff;font-style:normal;font-size:10.5px;font-weight:900;border-radius:99px;min-width:18px;padding:1px 5px;line-height:1.4}
 .rmtc.shop{background:#fafbfd;border-style:dashed}.rmtc.shop span{opacity:.8}.rmtc.used{opacity:.55}
 .rmtc.on{border-color:#2f5bea;box-shadow:0 0 0 2px #c7d3ff}
+.rmtc .grd,.rmsh .grd{position:absolute;top:4px;right:5px;font-style:normal;font-size:9.5px;font-weight:900;border-radius:6px;padding:0 5px;line-height:1.5}
+.grd.g1{background:#e6f6ee;color:#12804a}.grd.g2{background:#e6efff;color:#2f5bea}.grd.g3{background:#f1ebff;color:#7a4cf0}.grd.g4{background:linear-gradient(90deg,#ffe27a,#ffbf3f);color:#6b4200}
+.rmtc.g2,.rmsh.g2{border-color:#c7d6ff}.rmtc.g3,.rmsh.g3{border-color:#d6c4ff;background:linear-gradient(180deg,#fbf9ff,#fff)}.rmtc.g4,.rmsh.g4{border-color:#f2c84b;background:linear-gradient(180deg,#fff9e3,#fff);box-shadow:0 0 0 1px #ffe9a8 inset}
+.rmtc .cnt{top:auto;bottom:40px}
 .rmtc .try{position:absolute;top:4px;left:5px;font-style:normal;font-size:10px;font-weight:900;color:#7a4cf0;background:#f1ebff;border-radius:6px;padding:0 5px}
 .rmit.tr svg{opacity:.78}.rmit.tr{outline:2px dashed #9b7bff;outline-offset:2px;border-radius:8px}
 .rmtrtag{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#7a4cf0;border-radius:99px;padding:1px 6px;white-space:nowrap;pointer-events:none;z-index:2}
@@ -3008,7 +3012,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.06 23:45';
+const APP_VER='12.07 00:15';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -21048,14 +21052,38 @@ const RM_ITEMS=[
   {k:'pc',n:'컴퓨터 책상',cat:'act',p:900,w:2,h:1,solid:1,act:'pc',d:c=>RBOX(2,10,76,26,RM_SHADE(c,.1))+RB(24,0,32,20,'#333',3)+RB(27,3,26,14,'#7fd3ff',2)+RT(40,13,'1+1',7,'#1f2433')+RB(30,22,20,4,'#555',2)},
   {k:'trophy',n:'트로피 장식장',cat:'act',p:2000,w:2,h:1,solid:1,act:'trophy',d:c=>RBOX(2,4,76,32,RM_SHADE(c,-.35),6)+[14,40,66].map((x,i)=>`<path d="M${x-6} 9 h12 v5 a6 6 0 0 1 -12 0 Z" fill="${['#ffd23f','#c0c7d4','#d99a5b'][i]}"/><rect x="${x-1.5}" y="18" width="3" height="4" fill="#8b6b1f"/><rect x="${x-5}" y="22" width="10" height="3" fill="#8b6b1f"/>`).join('')},
   {k:'portal',n:'보스 포털',cat:'act',p:2800,w:2,h:2,act:'portal',rug:1,d:c=>`<ellipse cx="40" cy="44" rx="34" ry="24" fill="#2a1b5c"/><ellipse cx="40" cy="44" rx="27" ry="18" fill="none" stroke="${c}" stroke-width="5"/><ellipse cx="40" cy="44" rx="16" ry="10" fill="#7a4cf0" opacity=".8"/>`+RT(40,48,'BOSS',9,'#fff',900)},
-  {k:'gb',n:'방명록 받침대',cat:'act',p:200,w:1,h:1,solid:1,act:'gb',d:c=>`<rect x="18" y="16" width="4" height="20" fill="#8b5a2b"/>`+RB(6,4,28,16,'#fff',3)+`<line x1="10" y1="9" x2="30" y2="9" stroke="${c}"/><line x1="10" y1="13" x2="26" y2="13" stroke="${c}"/>`}
+  {k:'gb',n:'방명록 받침대',cat:'act',p:200,w:1,h:1,solid:1,act:'gb',d:c=>`<rect x="18" y="16" width="4" height="20" fill="#8b5a2b"/>`+RB(6,4,28,16,'#fff',3)+`<line x1="10" y1="9" x2="30" y2="9" stroke="${c}"/><line x1="10" y1="13" x2="26" y2="13" stroke="${c}"/>`},
+  /* ── 12.06 비싼 물건 (희귀 · 영웅 · 전설) ── */
+  {k:'hammock',n:'해먹',cat:'fur',p:2200,act:'lie',w:2,h:1,d:c=>`<path d="M4 6 L4 36 M76 6 L76 36" stroke="#8b5a2b" stroke-width="3"/><ellipse cx="40" cy="38" rx="34" ry="2.5" fill="rgba(0,0,0,.12)"/><path d="M5 10 Q40 40 75 10 Q40 30 5 10 Z" fill="${c}"/><path d="M5 10 Q40 30 75 10" stroke="${RM_SHADE(c,-.3)}" stroke-width="1.4" fill="none"/>`+[16,28,40,52,64].map(x=>`<path d="M${x} ${14+Math.sin((x-5)/70*Math.PI)*14} l0 4" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"/>`).join('')},
+  {k:'canopy',n:'캐노피 침대',cat:'fur',p:4800,act:'lie',w:2,h:2,solid:1,d:c=>RBOX(4,10,72,66,RM_SHADE(c,.4),10)+RB(9,14,62,16,'#fff',8)+RB(6,34,68,38,c,8)+RB(6,34,68,6,RM_SHADE(c,.3),3)+`<rect x="2" y="0" width="5" height="78" rx="2" fill="#c9a227"/><rect x="73" y="0" width="5" height="78" rx="2" fill="#c9a227"/><path d="M2 2 H78 L74 10 Q40 20 6 10 Z" fill="${RM_SHADE(c,-.15)}"/><path d="M7 8 Q12 40 9 72 M73 8 Q68 40 71 72" stroke="#fff" stroke-opacity=".75" stroke-width="3" fill="none"/>`},
+  {k:'throne',n:'왕좌 의자',cat:'fur',p:6000,act:'sit',w:1,h:1,solid:1,d:c=>`<path d="M8 4 L12 0 L16 4 L20 0 L24 4 L28 0 L32 4 L32 20 L8 20 Z" fill="#e0b52c"/>`+RBOX(8,6,24,14,c,4)+RBOX(5,18,30,20,RM_SHADE(c,-.1),6)+RB(3,16,7,20,'#e0b52c',3)+RB(30,16,7,20,'#e0b52c',3)+`<circle cx="20" cy="11" r="2.2" fill="#ff5d8f"/>`},
+  {k:'fireplace',n:'벽난로',cat:'fur',p:5200,act:'fire',w:2,h:1,solid:1,d:c=>RBOX(4,0,72,38,RM_SHADE(c,.2),5)+RB(2,0,76,6,RM_SHADE(c,-.3),2)+RB(22,12,36,24,'#2b1d14',4)+`<path d="M30 36 Q28 26 35 22 Q34 29 40 26 Q38 18 46 14 Q44 24 50 28 Q52 32 50 36 Z" fill="#ff9f43"/><path d="M35 36 Q34 30 40 28 Q42 32 45 30 Q46 34 45 36 Z" fill="#ffd23f"/>`},
+  {k:'gpiano',n:'그랜드 피아노',cat:'fur',p:7500,act:'piano',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.15)"/><path d="M6 46 L6 18 Q6 4 22 4 Q40 4 50 18 Q60 30 74 34 Q76 48 70 56 L18 62 Q6 62 6 46 Z" fill="#1d1e26"/><path d="M10 22 Q12 10 24 10 Q38 10 46 22 Q54 32 68 38" stroke="#c9a227" stroke-width="1.4" fill="none"/>`+RB(8,56,58,10,'#fff',2)+[0,1,3,4,5,7,8,10,11].map(i=>`<rect x="${11+i*5.6}" y="56" width="2.8" height="6" fill="#222"/>`).join('')+RB(28,68,18,6,c,2)},
+  {k:'bigtank',n:'대형 수족관',cat:'deco',p:9000,act:'fish',w:2,h:1,solid:1,d:c=>RB(2,30,76,9,RM_SHADE(c,-.3),2)+RB(3,2,74,30,'#8fd6ff',4)+`<rect x="3" y="2" width="74" height="7" rx="3" fill="#cdeeff"/><path d="M14 20 q6 -6 12 0 q-6 6 -12 0 Z M26 20 l5 -4 v8 Z" fill="#ff9f43"/><path d="M46 14 q5 -4 10 0 q-5 4 -10 0 Z M56 14 l4 -3 v6 Z" fill="#ff5d8f"/><path d="M58 24 q4 -3 8 0 q-4 3 -8 0 Z" fill="#ffd23f"/><path d="M8 30 q3 -9 0 -14 M70 30 q-3 -8 1 -12 M38 30 q2 -5 -1 -8" stroke="#2f9a5a" stroke-width="2.4" fill="none"/>`+[[34,8],[36,12],[62,9]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="#fff"/>`).join('')},
+  {k:'goldcat',n:'황금 고양이 상',cat:'deco',p:3500,act:'cat',w:1,h:1,solid:1,d:c=>RB(8,30,24,7,RM_SHADE(c,-.25),2)+`<ellipse cx="20" cy="23" rx="10" ry="9" fill="#e9bb2f"/><circle cx="20" cy="12" r="8" fill="#f2c84b"/><path d="M13 7 L14 1 L18 5 Z M27 7 L26 1 L22 5 Z" fill="#f2c84b"/><path d="M28 16 q6 -2 5 -10" stroke="#f2c84b" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M16.5 12 h2 M21.5 12 h2" stroke="#7a5a00" stroke-width="1.2" stroke-linecap="round"/><circle cx="20" cy="22" r="2.4" fill="#e5484d"/><ellipse cx="16" cy="9" rx="2.4" ry="1.3" fill="#fff" opacity=".55"/>`},
+  {k:'crystal',n:'수정 구슬',cat:'deco',p:2600,act:'crystal',w:1,h:1,solid:1,d:c=>`<path d="M10 37 L13 28 H27 L30 37 Z" fill="#6b4a2b"/><circle cx="20" cy="17" r="12" fill="${RM_SHADE(c,.55)}" opacity=".9"/><circle cx="20" cy="17" r="12" fill="none" stroke="${c}" stroke-width="1.4"/><circle cx="16" cy="13" r="4" fill="#fff" opacity=".7"/><circle cx="23" cy="20" r="3" fill="${c}" opacity=".6"/>`},
+  {k:'sakura',n:'벚꽃 나무',cat:'deco',p:6500,act:'water',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="22" ry="5" fill="rgba(0,0,0,.14)"/><path d="M36 74 L37 44 Q30 36 24 34 M38 50 Q46 40 54 36" stroke="#7a4a2b" stroke-width="5" fill="none" stroke-linecap="round"/>`+[[24,26,14],[42,20,16],[58,28,13],[34,38,11],[52,40,11]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffc2d6"/><circle cx="${x-r/3}" cy="${y-r/3}" r="${r/2}" fill="#ffe0ea"/>`).join('')+[[18,60],[60,64],[48,68]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#ffb0c8"/>`).join('')},
+  {k:'chand',n:'크리스탈 샹들리에',cat:'wall',p:4000,w:2,h:1,wall:1,d:c=>`<path d="M40 0 V8" stroke="#c9a227" stroke-width="2"/><path d="M16 14 Q40 26 64 14" stroke="#c9a227" stroke-width="3" fill="none"/><path d="M24 12 Q40 20 56 12" stroke="#e0b52c" stroke-width="2.4" fill="none"/>`+[16,26,40,54,64].map((x,i)=>`<path d="M${x} ${i%4?20:14} l-3 7 l3 6 l3 -6 Z" fill="#dff4ff" stroke="#9fd2f2" stroke-width=".8"/><circle cx="${x}" cy="${i%4?17:11}" r="2.4" fill="#fff6c8"/>`).join('')+`<circle cx="40" cy="10" r="4" fill="${c}"/>`},
+  {k:'gpaint',n:'명화 액자',cat:'wall',p:3000,w:2,h:1,wall:1,d:c=>RB(4,1,72,36,'#c9a227',3)+RB(8,5,64,28,'#d8ecff',1)+`<path d="M8 33 L8 22 Q20 14 30 22 Q42 30 54 18 Q64 10 72 16 L72 33 Z" fill="#4a7fbd"/><path d="M8 33 Q24 26 40 30 Q56 34 72 28 L72 33 Z" fill="#2f5d8a"/><circle cx="58" cy="12" r="4" fill="#ffd23f"/><path d="M14 12 q3 -2 6 0 M22 10 q3 -2 6 0" stroke="#fff" stroke-width="1.2" fill="none"/><rect x="34" y="34" width="12" height="3" fill="${c}"/>`},
+  {k:'aurora',n:'오로라 창문',cat:'wall',p:8500,act:'window',w:2,h:1,wall:1,d:c=>RB(4,2,72,34,'#3a3550',4)+RB(8,6,64,26,'#0f1638',2)+`<path d="M8 22 Q24 8 36 18 Q50 28 72 10 L72 18 Q52 32 36 24 Q22 16 8 28 Z" fill="#5cf2b0" opacity=".75"/><path d="M8 16 Q30 4 46 14 Q60 22 72 6 L72 10 Q58 26 44 18 Q28 10 8 20 Z" fill="${c}" opacity=".6"/>`+[[14,10],[60,26],[30,8],[66,14]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1" fill="#fff"/>`).join('')+`<rect x="39" y="6" width="2" height="26" fill="#3a3550"/>`},
+  {k:'klein',n:'클라인 병',cat:'math',p:3800,act:'klein',w:1,h:1,solid:1,d:c=>RB(9,32,22,5,'#555',2)+`<path d="M14 32 Q8 22 14 14 Q20 6 26 12 Q32 18 26 24 Q22 28 24 32" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".85"/><path d="M26 12 Q30 4 22 2 Q16 2 18 8" fill="none" stroke="${RM_SHADE(c,.35)}" stroke-width="3.4" stroke-linecap="round"/><circle cx="15" cy="16" r="2" fill="#fff" opacity=".6"/>`},
+  {k:'spiral',n:'황금 나선 조각상',cat:'math',p:5500,act:'spiral',w:1,h:1,solid:1,d:c=>RBOX(6,30,28,8,'#e9ecf3',3)+`<path d="M20 28 a2 2 0 0 1 2 -2 a4 4 0 0 1 -4 -4 a6 6 0 0 1 6 -6 a10 10 0 0 1 10 10 M24 16 a16 16 0 0 0 -16 -14" fill="none" stroke="#e0b52c" stroke-width="3.4" stroke-linecap="round"/><circle cx="8" cy="3" r="2" fill="${c}"/>`},
+  {k:'planet',n:'천체 투영기',cat:'math',p:12000,act:'planet',w:1,h:1,solid:1,d:c=>`<ellipse cx="20" cy="35" rx="11" ry="3" fill="#333"/><rect x="17" y="22" width="6" height="13" fill="#555"/><circle cx="20" cy="16" r="11" fill="#1d1e3a"/>`+[[14,11],[24,9],[27,17],[17,20],[21,14],[12,17]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('')+`<ellipse cx="20" cy="16" rx="15" ry="4" fill="none" stroke="${c}" stroke-width="1.8" transform="rotate(-20 20 16)"/>`},
+  {k:'jukebox',n:'주크박스',cat:'act',p:3200,act:'music',w:1,h:1,solid:1,d:c=>`<path d="M6 38 V14 Q6 1 20 1 Q34 1 34 14 V38 Z" fill="${c}"/><path d="M10 34 V15 Q10 6 20 6 Q30 6 30 15 V34 Z" fill="#2b2d38"/><path d="M12 16 Q12 9 20 9 Q28 9 28 16 Z" fill="#ffd23f"/>`+[0,1,2].map(i=>`<rect x="12" y="${19+i*4.5}" width="16" height="2.4" rx="1" fill="${['#ff5d8f','#5cc99a','#7c9cf5'][i]}"/>`).join('')},
+  {k:'claw',n:'인형 뽑기 기계',cat:'act',p:4500,act:'claw',w:1,h:1,solid:1,d:c=>RBOX(4,0,32,38,c,6)+RB(7,3,26,20,'#dff4ff',2)+`<path d="M20 3 V9 M16 13 L20 9 L24 13" stroke="#555" stroke-width="1.6" fill="none"/><circle cx="12" cy="20" r="3" fill="#ff9f43"/><circle cx="19" cy="21" r="3" fill="#ff5d8f"/><circle cx="27" cy="20" r="3" fill="#5cc99a"/>`+RB(10,26,8,4,'#2b2d38',1.5)+`<circle cx="27" cy="28" r="2.6" fill="#e5484d"/>`},
+  {k:'rocket',n:'로켓 침대',cat:'act',p:15000,act:'lie',w:2,h:2,solid:1,d:c=>`<ellipse cx="40" cy="74" rx="34" ry="4" fill="rgba(0,0,0,.15)"/><path d="M8 68 Q4 40 40 8 Q76 40 72 68 Z" fill="#eef2f7"/><path d="M40 8 Q56 22 62 36 H18 Q24 22 40 8 Z" fill="${c}"/><circle cx="40" cy="44" r="8" fill="#7fd3ff" stroke="#9aa4b2" stroke-width="2.4"/>`+RB(18,54,44,12,RM_SHADE(c,.4),5)+`<path d="M8 68 L0 76 L14 70 Z M72 68 L80 76 L66 70 Z" fill="${c}"/><path d="M30 72 Q40 80 50 72" fill="#ff9f43"/>`},
 ];
 const RM_IT=k=>RM_ITEMS.find(x=>x.k===k);
+/* 12.06 물건 등급 — 값으로 나눠요: 일반 < 300 ≤ 고급 < 1000 ≤ 희귀 < 3000 ≤ 영웅 < 8000 ≤ 전설 */
+const RM_GR=['일반','고급','희귀','영웅','전설'], rmGr=p=>p>=8000?4:p>=3000?3:p>=1000?2:p>=300?1:0;
+const rmGrTag=p=>{ const g=rmGr(p); return g?`<em class="grd g${g}">${RM_GR[g]}</em>`:''; };
 /* 12.06 기본은 깔끔한 무늬 없는 바닥 — 모눈·좌표평면처럼 보이는 격자 무늬는 쓰지 않아요 (꾸미기 중에만 옅은 칸 선이 보여요) */
 const RM_FL=[{k:'plain',n:'기본 마루',p:0,a:'#efe3cf'},{k:'wood',n:'진한 나무 마루',p:180,a:'#d9b48a',plank:'#c39a6c'},{k:'cream',n:'크림 카펫',p:220,a:'#fbf3e4'},
-  {k:'mint',n:'민트 카펫',p:300,a:'#dff4ea'},{k:'sky',n:'하늘 카펫',p:300,a:'#e3edff'},{k:'tess',n:'테셀레이션',p:900,a:'#ffe7c2',b:'#ffd59a',tri:1},{k:'night',n:'별빛 바닥',p:2000,a:'#2a2f5c',star:1,ms:1}];
+  {k:'mint',n:'민트 카펫',p:300,a:'#dff4ea'},{k:'sky',n:'하늘 카펫',p:300,a:'#e3edff'},{k:'tess',n:'테셀레이션',p:900,a:'#ffe7c2',b:'#ffd59a',tri:1},{k:'night',n:'별빛 바닥',p:2000,a:'#2a2f5c',star:1,ms:1},
+  {k:'marble',n:'대리석 바닥',p:3000,a:'#f3f1ee',mar:1},{k:'goldt',n:'황금 타일',p:8000,a:'#f2d27a',gold:1}];
 const RM_WL=[{k:'plain',n:'기본 벽',p:0,a:'#f8f2e8'},{k:'stripe',n:'줄무늬 벽',p:160,a:'#eef3ff',s:'#dbe5ff'},{k:'peach',n:'살구 벽',p:160,a:'#ffe4d6'},
-  {k:'chalk',n:'칠판 벽',p:500,a:'#2f5d4a'},{k:'formula',n:'공식 벽지',p:900,a:'#fdf7e7',f:1,ms:1},{k:'galaxy',n:'은하수 벽',p:2200,a:'#241a5c',star:1,hs:1}];
+  {k:'chalk',n:'칠판 벽',p:500,a:'#2f5d4a'},{k:'formula',n:'공식 벽지',p:900,a:'#fdf7e7',f:1,ms:1},{k:'galaxy',n:'은하수 벽',p:2200,a:'#241a5c',star:1,hs:1},
+  {k:'royal',n:'왕실 벽지',p:4000,a:'#5a2340',roy:1},{k:'aurw',n:'오로라 벽',p:6000,a:'#0f1638',aur:1}];
 let ROOM=null;   /* 지금 들어가 있는 방 */
 const rmMine=()=>{ const r=ME.rm||(ME.rm={}); r.inv=r.inv||{}; r.fl=arr(r.fl); r.wl=arr(r.wl); if(!r.fl.includes('plain')) r.fl.unshift('plain'); if(!r.wl.includes('plain')) r.wl.unshift('plain'); r.lv=r.lv||0; return r; };
 /* 12.06 마이룸은 선생님이 '모드 열기' 탭에서 열어야 쓸 수 있어요 (처음에는 닫혀 있어요 · 시험용 계정은 늘 열림) */
@@ -21173,12 +21201,16 @@ function rmFloorCSS(f){ const T=(ROOM&&ROOM.T)||40;
   if(f.k==='plain') return `background:#efe3cf;background-image:radial-gradient(ellipse at 50% 0,rgba(255,255,255,.55),transparent 70%),repeating-linear-gradient(180deg,rgba(140,100,55,.10) 0 1px,transparent 1px ${T*.5}px)`;
   if(f.plank) return `background:${f.a};background-image:repeating-linear-gradient(0deg,${f.plank} 0 1.5px,transparent 1.5px ${T*.5}px)`;
   if(f.tri) return `background:${f.a};background-image:linear-gradient(135deg,${f.b} 25%,transparent 25%),linear-gradient(225deg,${f.b} 25%,transparent 25%);background-size:${T}px ${T}px`;
+  if(f.mar) return `background:${f.a};background-image:linear-gradient(115deg,transparent 40%,rgba(150,150,165,.22) 41%,transparent 43%),linear-gradient(35deg,transparent 60%,rgba(150,150,165,.18) 61%,transparent 62.5%),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px);background-size:${T*3}px ${T*2}px,${T*2.4}px ${T*3}px,${T*2}px ${T*2}px,${T*2}px ${T*2}px`;
+  if(f.gold) return `background:${f.a};background-image:linear-gradient(45deg,#e8bf4f 25%,transparent 25%,transparent 75%,#e8bf4f 75%),linear-gradient(45deg,#e8bf4f 25%,transparent 25%,transparent 75%,#e8bf4f 75%),radial-gradient(ellipse at 50% 0,rgba(255,255,255,.5),transparent 70%);background-size:${T}px ${T}px,${T}px ${T}px,100% 100%;background-position:0 0,${T/2}px ${T/2}px,0 0`;
   if(f.star) return `background:${f.a};background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ffd23f 1px,transparent 1.5px);background-size:${T*1.3}px ${T*1.3}px,${T*2.1}px ${T*2.1}px;background-position:0 0,${T*.6}px ${T*.4}px`;
   return `background:${f.a}`; }
 function rmWallCSS(w){ const T=(ROOM&&ROOM.T)||40;
   if(w.k==='plain') return `background:#f8f2e8;background-image:linear-gradient(180deg,transparent 0 70%,#d6c09c 70%,#d6c09c calc(70% + 3px),#efe3cf calc(70% + 3px)),linear-gradient(180deg,#fbf7f0,#f4ecdf)`;
   if(w.s) return `background:${w.a};background-image:repeating-linear-gradient(90deg,${w.s} 0 ${T/4}px,transparent ${T/4}px ${T/2}px)`;
   if(w.star) return `background:${w.a};background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:${T*.9}px ${T*.9}px`;
+  if(w.roy) return `background:${w.a};background-image:radial-gradient(circle at 50% 50%,#c9a227 0 2px,transparent 2.5px),radial-gradient(ellipse at 50% 50%,rgba(201,162,39,.35) 0 30%,transparent 32%);background-size:${T*.7}px ${T*.7}px,${T*.7}px ${T*.7}px;background-position:0 0,${T*.35}px ${T*.35}px`;
+  if(w.aur) return `background:linear-gradient(170deg,#0f1638 0 30%,#1f6f6a 50%,#5cf2b0 58%,#2a2470 72%,#0f1638)`;
   if(w.f) return `background:${w.a}`;
   return `background:${w.a}`; }
 /* 물건·바닥처럼 잘 안 바뀌는 것 */
@@ -21313,6 +21345,7 @@ function rmNear(){
     unit:'💡 단위원 켜기',fibo:'⛲ 분수대 보기',pc:'💻 연습·실전 하러 가기',trophy:'🏆 트로피 보기',portal:'🛡 보스전 들어가기',gb:'📒 방명록 쓰기',
     study:'✏️ 공부하기 (정리 노트)',sit:R.me.st?'🧍 일어나기':'🪑 앉기',lie:R.me.st?'🧍 일어나기':'😴 눕기',water:'💧 물 주기',lamp:best.it.on?'💡 불 끄기':'💡 불 켜기',window:'🪟 창밖 보기',clock:'🕐 시계 보기',
     piano:'🎹 피아노 치기',music:'🎵 음악 틀기',fish:'🐟 물고기 보기',cat:'🐱 쓰다듬기',dog:'🐶 같이 놀기',draw:'🎨 그림 그리기',ball:'⚽ 공 차기',cal:'📅 달력 보기',dart:'🎯 다트 던지기',
+    fire:'🔥 불 쬐기',crystal:'🔮 구슬 들여다보기',klein:'🫙 클라인 병 보기',spiral:'🌀 황금 나선 보기',planet:'🌌 별자리 켜기',claw:'🧸 인형 뽑기',
     abacus:'🧮 주판 놓기',tangram:'🧩 칠교 놀이',rubik:'🧊 큐브 돌리기',moebius:'➰ 뫼비우스 띠 보기',pascal:'🔺 포스터 보기',hour:'⏳ 모래시계 뒤집기'};
   b.textContent=LB[best.I.act]||'쓰기'; b.style.display='';
 }
@@ -21339,7 +21372,13 @@ const RM_FACT={
   rubik:()=>'🧊 큐브를 섞는 방법은 약 4.3 × 10¹⁹ 가지 — 그래도 20번 안에 맞출 수 있어요',
   moebius:()=>'➰ 뫼비우스 띠는 면도 하나, 테두리도 하나!',
   pascal:()=>'🔺 파스칼 삼각형: 위의 두 수를 더해요 · n번째 줄의 합은 2ⁿ',
-  hour:()=>'⏳ 1분 = 60초 · 1시간 = 3600초 · 하루 = 86400초'
+  hour:()=>'⏳ 1분 = 60초 · 1시간 = 3600초 · 하루 = 86400초',
+  fire:()=>rmPick(['🔥 따뜻해요~','🔥 물은 100 °C에서 끓어요','🔥 섭씨 0 °C = 화씨 32 °F']),
+  crystal:()=>`🔮 오늘의 행운의 수는 ${1+Math.floor(Math.random()*100)}! (1~100 중 하나가 나올 확률은 1/100)`,
+  klein:()=>'🫙 클라인 병은 안과 밖의 구별이 없는 곡면이에요 — 뫼비우스 띠 두 개를 붙인 모양',
+  spiral:()=>'🌀 황금비 φ = (1 + √5) ÷ 2 ≈ 1.618 · 해바라기 씨앗도 이 나선을 따라요',
+  planet:()=>rmPick(['🌌 북두칠성은 큰곰자리의 일부예요','🌌 지구에서 가장 가까운 별은 태양 — 약 1억 5천만 km','🌌 1광년 ≈ 9.46 × 10¹² km']),
+  claw:()=>{ const w=Math.random()<.25; return w?'🧸 인형을 뽑았어요! (확률 1/4)':'🧸 아깝다… 다시 해 볼까요?'; }
 };
 const rmPick=a=>a[Math.floor(Math.random()*a.length)];
 async function rmDoAct(){
@@ -21409,9 +21448,9 @@ function rmEditPaint(){
   const price=p=>`<small class="pr"><i></i>${p}</small>`, lock=t=>`<small class="lk">${LOCKI} ${t==='h'?'중등 우수':'초등 우수'}</small>`;
   let cards='';
   if(RM_TAB==='skin') cards=[['fl',RM_FL,'바닥'],['wl',RM_WL,'벽지']].map(([kd,L,lab])=>`<div class="rmtsub">${lab}</div>`+L.map(x=>{ const has=r[kd].includes(x.k), on=(ROOM.data[kd]||'plain')===x.k, t=rmTier(x);
-      return `<button class="rmtc sk${on?' on':''}${has?'':' shop'}" data-sk="${kd}" data-k="${x.k}"><span><i class="sw" style="${kd==='fl'?rmFloorCSS(x):rmWallCSS(x)}"></i></span><b>${esc(x.n)}</b>${on?(has?'<small class="ok">쓰는 중</small>':'<small class="ok">체험 중</small>'):has?'<small>눌러서 바꾸기</small>':t?lock(t):price(x.p)}${has?'':'<em class="try">체험</em>'}</button>`; }).join('')).join('');
-  else cards=RM_ITEMS.filter(I=>I.cat===RM_TAB&&(!I.hide||r.inv[I.k])).map((I,i)=>[I,i]).sort((a,b)=>(((r.inv[b[0].k]||0)>0)-((r.inv[a[0].k]||0)>0))||a[1]-b[1]).map(([I])=>{ const n=r.inv[I.k]||0, left=n-rmPlacedCount(I.k), t=rmTier(I);
-      return `<button class="rmtc${n&&left<=0?' used':''}${n?'':' shop'}" data-it="${I.k}"><span><svg viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}">${I.d(RM_COL[0])}</svg></span><b>${esc(I.n)}</b>${n?(left>0?`<em class="cnt">${left}</em><small>눌러서 놓기</small>`:'<small>더 놓으면 체험</small>'):t?lock(t):price(I.p)}${n?'':'<em class="try">체험</em>'}</button>`; }).join('');
+      return `<button class="rmtc sk g${rmGr(x.p)}${on?' on':''}${has?'':' shop'}" data-sk="${kd}" data-k="${x.k}">${rmGrTag(x.p)}<span><i class="sw" style="${kd==='fl'?rmFloorCSS(x):rmWallCSS(x)}"></i></span><b>${esc(x.n)}</b>${on?(has?'<small class="ok">쓰는 중</small>':'<small class="ok">체험 중</small>'):has?'<small>눌러서 바꾸기</small>':t?lock(t):price(x.p)}${has?'':'<em class="try">체험</em>'}</button>`; }).join('')).join('');
+  else cards=RM_ITEMS.filter(I=>I.cat===RM_TAB&&(!I.hide||r.inv[I.k])).map((I,i)=>[I,i]).sort((a,b)=>(((r.inv[b[0].k]||0)>0)-((r.inv[a[0].k]||0)>0))||a[0].p-b[0].p||a[1]-b[1]).map(([I])=>{ const n=r.inv[I.k]||0, left=n-rmPlacedCount(I.k), t=rmTier(I);
+      return `<button class="rmtc g${rmGr(I.p)}${n&&left<=0?' used':''}${n?'':' shop'}" data-it="${I.k}">${rmGrTag(I.p)}<span><svg viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}">${I.d(RM_COL[0])}</svg></span><b>${esc(I.n)}</b>${n?(left>0?`<em class="cnt">${left}</em><small>눌러서 놓기</small>`:'<small>더 놓으면 체험</small>'):t?lock(t):price(I.p)}${n?'':'<em class="try">체험</em>'}</button>`; }).join('');
   b.innerHTML=`<div class="rmtray"><div class="rmtabs">${RM_CATS.map(([k,n])=>`<button class="${k===RM_TAB?'on':''}" data-tab="${k}">${n}</button>`).join('')}</div>
     <div class="rmtgrid">${cards}</div>
     ${(()=>{ const T=rmTrials(); return T.n?`<div class="rmtrybar"><span>👀 체험 중 <b>${T.n}개</b> · 합계 <b>${T.p}</b>코인</span><button class="btn sm" id="rmTryDel">체험 빼기</button><button class="btn sm primary" id="rmTryBuy">모두 사기</button></div>`:''; })()}
@@ -21540,9 +21579,10 @@ function rmShop(){
   const cats=[['fur','🛋 가구'],['deco','🧸 소품'],['wall','🖼 벽 장식'],['math','📐 수학 기물'],['act','🎮 놀이'],['skin','🟫 바닥·벽지'],['size','📏 방 넓히기']];
   const card=(n,p,svg,state,k,kind,tier)=>`<button class="rmsh${state?' dis':''}" data-k="${k}" data-kind="${kind}"${tier?` data-t="${tier}"`:''}><span>${svg}</span><b>${esc(n)}</b>${state||`<small class="pr"><i></i>${p}</small>`}</button>`;
   let body='';
-  if(['fur','deco','wall','math','act'].includes(RM_SHOP_CAT)) body=RM_ITEMS.filter(I=>I.cat===RM_SHOP_CAT&&(!I.hide||r.inv[I.k])).map(I=>{ const t=rmTier(I), n=r.inv[I.k]||0;
+  if(['fur','deco','wall','math','act'].includes(RM_SHOP_CAT)) body=RM_ITEMS.filter(I=>I.cat===RM_SHOP_CAT&&(!I.hide||r.inv[I.k])).sort((a,b)=>a.p-b.p).map(I=>{ const t=rmTier(I), n=r.inv[I.k]||0;
       const h=card(I.n,I.p,`<svg viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}">${I.d(RM_COL[0])}</svg>`,t?`<small class="lk">${LOCKI} ${t==='h'?'중등 우수':'초등 우수'}</small>`:'',I.k,'it',t);
-      return n?h.replace(/<\/button>$/,`<em class="own">${n}개 있음</em></button>`):h; }).join('');
+      const h2=h.replace('<span>',rmGrTag(I.p)+'<span>').replace('class="rmsh','class="rmsh g'+rmGr(I.p));
+      return n?h2.replace(/<\/button>$/,`<em class="own">${n}개 있음</em></button>`):h2; }).join('');
   else if(RM_SHOP_CAT==='skin') body=[['fl',RM_FL],['wl',RM_WL]].map(([kd,L])=>L.map(x=>{ const t=rmTier(x), has=r[kd].includes(x.k);
       return card(x.n,x.p,`<i class="sw" style="${kd==='fl'?rmFloorCSS(x):rmWallCSS(x)}"></i>`,has?'<small class="ok">가짐</small>':t?`<small class="lk">${LOCKI} ${t==='h'?'중등 우수':'초등 우수'}</small>`:'',x.k,kd,t); }).join('')).join('');
   else body=RM_SZ.map((s,i)=>card(`${s[0]} × ${s[1]}칸`,RM_LV_P[i],`<i class="sw sz" style="width:${s[0]*3}px;height:${s[1]*3}px"></i>`,r.lv>=i?'<small class="ok">'+(r.lv===i?'지금 크기':'가짐')+'</small>':i>r.lv+1?'<small class="lk">앞 단계 먼저</small>':'',String(i),'lv','')).join('');
@@ -21675,7 +21715,7 @@ async function rmDuelGo(v){
 }
 /* ── 12.06 오늘의 퍼즐 — 마이룸에서만 하는 하루 한 판 (스도쿠 · 네모로직 · 하노이 탑이 날마다 돌아가요) ──
    모두 같은 날엔 같은 퍼즐 · 하루 첫 성공에 코인 조금 · 기록은 ME.rm.pz={d:날짜, s:연속 일수, t:푼 날 수} */
-const PZ_COIN=20, PZ_KIND=['sudoku','nono','hanoi'], PZ_NM={sudoku:'🔢 6×6 스도쿠',nono:'⬛ 5×5 네모로직',hanoi:'🗼 하노이 탑'};
+const PZ_COIN=1000, PZ_KIND=['sudoku','nono','hanoi'], PZ_NM={sudoku:'🔢 6×6 스도쿠',nono:'⬛ 5×5 네모로직',hanoi:'🗼 하노이 탑'};
 const pzDay=t=>{ const d=new Date(t==null?serverNow():t); return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); };
 function pzRng(seed){ let a=seed>>>0; return ()=>{ a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 const pzShuf=(a,r)=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
