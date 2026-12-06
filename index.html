@@ -1914,6 +1914,18 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rmtc .szl{font-style:normal;font-size:9.5px;color:#8a90a2;font-weight:700;line-height:1.1}
 .jkl{display:flex;flex-direction:column;gap:7px}.jkl button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:11px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;text-align:left}.jkl button.on{background:#1f2433;color:#fff;border-color:#1f2433}
 .claw{position:relative;height:220px;border-radius:14px;background:linear-gradient(180deg,#dff4ff,#bfe3ff);overflow:hidden;box-shadow:inset 0 0 0 4px #f08a7c}
+.clawm{max-width:440px}
+.claw3{width:min(100%,380px);margin:0 auto}.claw3 svg{width:100%;display:block;filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}
+.cll{animation:clBlink 1.2s infinite}.cll.l0{fill:#ffd23f}.cll.l1{fill:#5cf2b0;animation-delay:.4s}.cll.l2{fill:#ff7ae0;animation-delay:.8s}@keyframes clBlink{50%{opacity:.25}}
+.clawctl{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px}
+.clawpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,40px);gap:3px}
+.clawpad button{border:0;border-radius:10px;background:#2b2d38;color:#fff;font-size:17px;cursor:pointer;touch-action:none;box-shadow:0 3px 0 #111;user-select:none;-webkit-user-select:none}
+.clawpad button:active{transform:translateY(2px);box-shadow:0 1px 0 #111}
+.clawpad [data-m="zu"]{grid-column:2;grid-row:1}.clawpad [data-m="xl"]{grid-column:1;grid-row:2}.clawpad [data-m="xr"]{grid-column:3;grid-row:2}.clawpad [data-m="zd"]{grid-column:2;grid-row:3}
+.clawbtns{display:flex;flex-direction:column;align-items:center;gap:6px}
+.clawdrop{width:86px;height:86px;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#ff8a8f,#e5484d 60%,#b8303f);color:#fff;font-size:26px;font-weight:900;cursor:pointer;box-shadow:0 6px 0 #8f2433,0 8px 14px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.clawdrop small{font-size:12px}.clawdrop:active{transform:translateY(4px);box-shadow:0 2px 0 #8f2433}
+.clawmsg b.hurry{color:#e5484d}.clawbook span svg{width:40px;height:40px}
 .clawrope{position:absolute;top:0;left:50%;width:2px;height:40px;background:#555;transform:translateX(-50%);transition:height .65s ease-in-out}.clawrope.down{height:150px}
 .clawc{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%) rotate(180deg);font-style:normal;font-size:24px}
 .clawpile{position:absolute;left:0;right:0;bottom:8px;height:44px}.clawpile span{position:absolute;bottom:0;font-size:32px;transition:bottom .65s ease-in-out}.clawpile span.up{bottom:130px}
@@ -1953,12 +1965,13 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rgom button.s1,.rgom button.s2{z-index:1}.rgom button.s1::before,.rgom button.s2::before{content:'';position:absolute;inset:6%;height:auto;top:6%;left:6%;right:6%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#555,#111);box-shadow:0 1px 2px rgba(0,0,0,.5);z-index:2}
 .rgom button.s2::before{background:radial-gradient(circle at 35% 35%,#fff,#d8d8d8)}.rgom button.s1::after,.rgom button.s2::after{display:none}
 .rgom button.pv::before{opacity:.5}.rgom button.last::after{display:block;content:'';position:absolute;inset:38%;left:38%;top:38%;bottom:38%;width:auto;border-radius:50%;background:#e5484d;z-index:3}
+.rgom .fbx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;color:#e5484d;font-weight:900;font-size:clamp(13px,3.6vw,19px);line-height:1;z-index:3;pointer-events:none;opacity:.9}
 .rgom button.win::before{box-shadow:0 0 0 2px #ffd23f}
 .rghint{text-align:center;font-size:12px;color:var(--dim);margin:6px 0 0}
 .rgak.poly{background:none!important;box-shadow:none!important}.rgbd{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}
-.rgak{position:relative;width:min(100%,340px);aspect-ratio:1;margin:0 auto;background:radial-gradient(circle at 50% 50%,#3fae6a,#2a8a52);border-radius:10px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 0 0 6px #7a5230;touch-action:none;overflow:visible}
+.rgak{position:relative;width:min(100%,400px);aspect-ratio:1;margin:0 auto;background:radial-gradient(circle at 50% 50%,#3fae6a,#2a8a52);border-radius:10px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 0 0 6px #7a5230;touch-action:none;overflow:visible}
 .rgaim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
-.rgst{position:absolute;width:10.8%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--pc),0 3px 4px rgba(0,0,0,.35);overflow:hidden;z-index:2;transition:opacity .3s}
+.rgst{position:absolute;width:7.6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--pc),0 3px 4px rgba(0,0,0,.35);overflow:hidden;z-index:2;transition:opacity .3s}
 .rgst svg{width:100%;height:100%;display:block}.rgst.dead{opacity:0;transform:translate(-50%,-50%) scale(.4);transition:opacity .4s,transform .4s}.rgst.sel{box-shadow:0 0 0 3px var(--pc),0 0 0 7px #fff,0 0 14px 6px rgba(255,210,63,.9)!important;z-index:3}
 .rmsnap{width:100%;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15);display:block}
 .rgtm small{font-weight:600;color:var(--dim);font-size:11px}
@@ -3096,7 +3109,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.07 06:30';
+const APP_VER='12.07 08:00';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -16466,7 +16479,7 @@ function mergeFrom(u){
   ME.ownS=uniq(ownShapes(),u.ownS).filter(k=>CH_SHAPES.some(x=>x.k===k));
   ME.ownC=uniq(ownColors(),u.ownC).filter(k=>CH_COLORS.some(x=>x.k===k));
   if(u.rm&&typeof u.rm==='object'){ const a=ME.rm||(ME.rm={}), b=u.rm; a.lv=Math.max(a.lv||0,b.lv||0); if(b.st) a.st=1; if(b.pz&&(!a.pz||(b.pz.d||0)>(a.pz.d||0))) a.pz=b.pz;
-    if(b.rf) a.rf=Object.assign({},b.rf,a.rf||{}); if(b.ex) a.ex=Object.assign({},b.ex,a.ex||{}); if(a.rf&&a.rf.lv) a.lv=0;
+    if(b.rf) a.rf=Object.assign({},b.rf,a.rf||{}); if(b.dlm) a.dlm=1; if(b.ex) a.ex=Object.assign({},b.ex,a.ex||{}); if(a.rf&&a.rf.lv) a.lv=0;
     if(b.tm&&(!a.tm||b.tm.d>a.tm.d||(b.tm.d===a.tm.d&&(b.tm.s||0)>(a.tm.s||0)))) a.tm=b.tm;
     a.inv=Object.assign({},b.inv||{},a.inv||{}); Object.keys(b.inv||{}).forEach(k=>{ a.inv[k]=Math.max(+a.inv[k]||0,+b.inv[k]||0); });
     a.fl=uniq(arr(a.fl),arr(b.fl)); a.wl=uniq(arr(a.wl),arr(b.wl)); Object.keys(a.rf||{}).forEach(k=>{ if(!RM_IT(k)) delete a.inv[k]; }); }
@@ -21184,6 +21197,28 @@ const RM_ITEMS=[
   {k:'trophy',n:'트로피 장식장',cat:'act',p:2000,w:2,h:1,solid:1,act:'trophy',d:c=>RBOX(2,4,76,32,RM_SHADE(c,-.35),6)+[14,40,66].map((x,i)=>`<path d="M${x-6} 9 h12 v5 a6 6 0 0 1 -12 0 Z" fill="${['#ffd23f','#c0c7d4','#d99a5b'][i]}"/><rect x="${x-1.5}" y="18" width="3" height="4" fill="#8b6b1f"/><rect x="${x-5}" y="22" width="10" height="3" fill="#8b6b1f"/>`).join('')},
   {k:'portal',n:'보스 포털',cat:'act',p:2800,w:2,h:2,act:'portal',rug:1,d:c=>`<ellipse cx="40" cy="44" rx="34" ry="24" fill="#2a1b5c"/><ellipse cx="40" cy="44" rx="27" ry="18" fill="none" stroke="${c}" stroke-width="5"/><ellipse cx="40" cy="44" rx="16" ry="10" fill="#7a4cf0" opacity=".8"/>`+RT(40,48,'BOSS',9,'#fff',900)},
   {k:'gb',n:'방명록 받침대',cat:'act',p:200,w:1,h:1,solid:1,act:'gb',d:c=>`<rect x="18" y="16" width="4" height="20" fill="#8b5a2b"/>`+RB(6,4,28,16,'#fff',3)+`<line x1="10" y1="9" x2="30" y2="9" stroke="${c}"/><line x1="10" y1="13" x2="26" y2="13" stroke="${c}"/>`},
+  /* ── 12.07 인형 뽑기 전용 인형 — 상점에 없고 뽑기로만 받아요 (탁자 위에도 올려요) ── */
+  ...[['dlPi','π 곰',120,{b:'#b9824f',l:'#f1d5b0',ear:'round',sym:'π'}],['dlSig','시그마 토끼',150,{b:'#f6f0f2',l:'#ffd9e5',ear:'long',sym:'Σ'}],
+     ['dlRt','루트 고양이',150,{b:'#a4adbb',l:'#eef0f4',ear:'tri',sym:'√'}],['dlAng','각도 강아지',180,{b:'#e9cfa0',l:'#fff3dc',ear:'flop',e2:'#a87a4a',sym:'∠'}],
+     ['dlFr','분수 판다',300,{b:'#fafafa',l:'#ffffff',ear:'round',e2:'#2b2b2b',panda:1,sym:'½'}],['dlInf','무한 여우',600,{b:'#f08c3a',l:'#fff1e0',ear:'tri',sym:'∞'}],
+     ['dlPr','소수 개구리',900,{b:'#6cc46c',l:'#d9f5d0',ear:'frog',sym:'7'}],['dlGold','황금비 유니콘',3000,{b:'#fffaf2',l:'#ffe9a8',ear:'horn',sym:'φ'}]]
+   .map(([k,n,p,o])=>({k,n,cat:'deco',p,cl:1,act:'plush',w:1,h:1,d:c=>{ const B=o.b, L=o.l, E=o.e2||B; let back='', fr='';
+      if(o.ear==='round') back=`<circle cx="12.5" cy="8.5" r="4.4" fill="${E}"/><circle cx="27.5" cy="8.5" r="4.4" fill="${E}"/>`+(o.panda?'':`<circle cx="12.5" cy="8.5" r="2.1" fill="${L}"/><circle cx="27.5" cy="8.5" r="2.1" fill="${L}"/>`);
+      if(o.ear==='long') back=`<ellipse cx="15" cy="4.5" rx="2.9" ry="7.5" fill="${B}" stroke="#e7dbe0" stroke-width=".6"/><ellipse cx="25" cy="4.5" rx="2.9" ry="7.5" fill="${B}" stroke="#e7dbe0" stroke-width=".6"/><ellipse cx="15" cy="4.5" rx="1.3" ry="5.4" fill="#ffb3c7"/><ellipse cx="25" cy="4.5" rx="1.3" ry="5.4" fill="#ffb3c7"/>`;
+      if(o.ear==='tri') back=`<path d="M10.5 13 L12 1.5 L18.5 8 Z M29.5 13 L28 1.5 L21.5 8 Z" fill="${B}"/><path d="M12.4 10.5 L13 4.5 L16.4 8 Z M27.6 10.5 L27 4.5 L23.6 8 Z" fill="${L}"/>`;
+      if(o.ear==='flop') fr=`<ellipse cx="11" cy="15" rx="3.2" ry="6.2" fill="${E}" transform="rotate(22 11 15)"/><ellipse cx="29" cy="15" rx="3.2" ry="6.2" fill="${E}" transform="rotate(-22 29 15)"/>`;
+      if(o.ear==='frog') fr=`<circle cx="14" cy="7.5" r="4.2" fill="${B}"/><circle cx="26" cy="7.5" r="4.2" fill="${B}"/><circle cx="14" cy="7.3" r="2.4" fill="#fff"/><circle cx="26" cy="7.3" r="2.4" fill="#fff"/><circle cx="14.3" cy="7.7" r="1.2" fill="#222"/><circle cx="25.7" cy="7.7" r="1.2" fill="#222"/>`;
+      if(o.ear==='horn') { back=`<path d="M11.5 12 L12.5 4 L17 8.5 Z M28.5 12 L27.5 4 L23 8.5 Z" fill="${B}" stroke="#eadfcf" stroke-width=".6"/>`; fr=`<path d="M20 -1 L17.6 8 L22.4 8 Z" fill="#f2c84b" stroke="#d9a520" stroke-width=".5"/><path d="M18.4 5 L21.6 4 M18 2.5 L21 1.6" stroke="#d9a520" stroke-width=".5"/><path d="M11.5 9 Q7.5 15 10.5 22" stroke="#c9a2ff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12.5 8 Q10 12 11 16" stroke="#9fd8ff" stroke-width="2" fill="none" stroke-linecap="round"/>`; }
+      const eyes=o.ear==='frog'?'':o.panda?`<ellipse cx="16.2" cy="14.8" rx="2.7" ry="2.3" fill="#2b2b2b"/><ellipse cx="23.8" cy="14.8" rx="2.7" ry="2.3" fill="#2b2b2b"/><circle cx="16.7" cy="14.4" r=".9" fill="#fff"/><circle cx="24.3" cy="14.4" r=".9" fill="#fff"/>`:`<circle cx="16.5" cy="14.6" r="1.35" fill="#222"/><circle cx="23.5" cy="14.6" r="1.35" fill="#222"/><circle cx="16.9" cy="14.2" r=".45" fill="#fff"/><circle cx="23.9" cy="14.2" r=".45" fill="#fff"/>`;
+      return `<ellipse cx="20" cy="37.5" rx="11" ry="2.2" fill="rgba(0,0,0,.15)"/>${back}
+        <ellipse cx="13.5" cy="35" rx="4" ry="2.6" fill="${B}" stroke="rgba(0,0,0,.08)"/><ellipse cx="26.5" cy="35" rx="4" ry="2.6" fill="${B}" stroke="rgba(0,0,0,.08)"/>
+        <ellipse cx="20" cy="28" rx="11" ry="9" fill="${B}" stroke="rgba(0,0,0,.08)"/><ellipse cx="20" cy="29.5" rx="6.6" ry="5.6" fill="${L}"/>
+        <text x="20" y="32.4" text-anchor="middle" font-size="7.2" font-weight="900" fill="${RM_SHADE(o.ear==='horn'?'#c9a227':B,-.35)}" font-family="serif">${o.sym}</text>
+        <ellipse cx="9.8" cy="27" rx="2.8" ry="4.4" fill="${B}" transform="rotate(25 9.8 27)"/><ellipse cx="30.2" cy="27" rx="2.8" ry="4.4" fill="${B}" transform="rotate(-25 30.2 27)"/>
+        <circle cx="20" cy="15" r="9.2" fill="${B}" stroke="rgba(0,0,0,.08)"/><ellipse cx="20" cy="18" rx="3.8" ry="2.7" fill="${L}"/>${fr}${eyes}
+        <ellipse cx="20" cy="17" rx="1.3" ry=".9" fill="#3a2a2a"/><path d="M18.6 19 Q20 20.2 21.4 19" stroke="#3a2a2a" stroke-width=".6" fill="none"/>
+        <circle cx="14" cy="18.2" r="1.5" fill="#ff9fb3" opacity=".6"/><circle cx="26" cy="18.2" r="1.5" fill="#ff9fb3" opacity=".6"/>
+        <path d="M16 22.4 L20 24 L24 22.4 L23 25.5 L20 24.4 L17 25.5 Z" fill="${c}"/><circle cx="20" cy="24" r="1.1" fill="${RM_SHADE(c,-.25)}"/>`; }})),
   /* ── 12.07 성취 기념 가구 — 상점에 없어요. 기록을 세우면 저절로 받아요 ── */
   {k:'achSSS',n:'황금 트로피',cat:'deco',p:0,ach:1,w:1,h:1,solid:1,act:'trophy',d:c=>RB(10,31,20,6,'#6b4a2b',2)+RB(13,26,14,6,'#8b6b1f',2)+`<path d="M10 4 H30 V11 A10 10 0 0 1 10 11 Z" fill="#f2c84b"/><path d="M10 6 Q3 6 4 12 Q6 17 11 15 M30 6 Q37 6 36 12 Q34 17 29 15" stroke="#e0b52c" stroke-width="2.4" fill="none"/><rect x="18" y="20" width="4" height="7" fill="#e0b52c"/>`+RT(20,13,'SSS',6,'#8b5a00',900)},
   {k:'achGrad',n:'졸업 기념 액자',cat:'wall',p:0,ach:1,w:1,h:1,wall:1,d:c=>RB(4,3,32,30,'#8b5a2b',3)+RB(7,6,26,24,'#fffaf0',1)+`<path d="M12 16 L20 12 L28 16 L20 20 Z" fill="#1f2433"/><path d="M15 18 V22 Q20 25 25 22 V18" fill="#1f2433"/><path d="M28 16 V22" stroke="#f2c84b" stroke-width="1.4"/>`},
@@ -21216,6 +21251,7 @@ const RM_ITEMS=[
 /* 12.06 탭 재편 — 가구 · 소품(러그 모두) · 벽 장식 · 🧮 교구(만지고 생각하는 것) · 🎮 놀이(진짜 놀이만) */
 (()=>{ ['books','flowers','cactus','crystal','lamp','hourglass','rubik','abacus','globe','goldcat','achSSS','klein','plant','tangram','soma'].forEach(k=>{ const I=RM_ITEMS.find(x=>x.k===k); if(I) I.sm=1; });
   ['desk','table','ctable','stand','drawer'].forEach(k=>{ const I=RM_ITEMS.find(x=>x.k===k); if(I) I.top=1; });
+  RM_ITEMS.forEach(I=>{ if(I.cl) I.sm=1; });
   { const J=RM_ITEMS.find(x=>x.k==='jukebox'); if(J) J.act='juke'; const C=RM_ITEMS.find(x=>x.k==='claw'); if(C) C.act='clawg'; } })();
 (()=>{ const mv={rugPi:'deco',rugTri:'deco',rocket:'fur',pc:'fur',trophy:'fur',calendar:'math',dart:'math',clock:'math',pascal:'math',board:'math',shelf:'math'};
   RM_ITEMS.forEach(I=>{ if(mv[I.k]) I.cat=mv[I.k]; });
@@ -21281,7 +21317,7 @@ async function openRoom(owner){
   if(!roomOpen()&&!rmInvOk(owner)) return toast('마이룸은 아직 닫혀 있어요 · 선생님이 열면 들어갈 수 있어요');
   if(ROOM) await rmLeave(true);
   if(typeof BT!=='undefined') BT.home=null;
-  if(owner===ME.sid){ const a=rmStarter(), b=rmRefund(), c=rmAchGrant(); if(a||b||c) saveMe(); }
+  if(owner===ME.sid){ const a=rmStarter(), b=rmRefund(), c=rmAchGrant(), d=rmDlMove(); if(a||b||c||d) saveMe(); }
   stopTimer(); G=null;
   let data=await dbGet('rooms/'+owner,null);
   if(!data&&owner!==ME.sid){
@@ -21299,6 +21335,7 @@ async function openRoom(owner){
   if(ROOM.mine&&rmMigrate()) await rmSave(true);
   show('s-room'); rmBuild();
   ROOM.offs.push(await dbOn('roomLive/'+owner,v=>rmLive(v||{})));
+  if(ROOM.mine) ROOM.offs.push(await dbOn('roomClawLog/'+owner,v=>rmClawLogOn(v)));
   RG=null; RG_UI.shown=''; ROOM.offs.push(await dbOn('roomGame/'+owner,v=>{ if(ROOM&&ROOM.own===owner) rgOn(v); }));
   ROOM.offs.push(await dbOn('roomCheer/'+owner,v=>rgCheerOn(v)));
   ROOM.offs.push(await dbOn('roomDuel/'+owner,v=>{ if(ROOM&&ROOM.own===owner) rmDuelOn(v); }));
@@ -21578,7 +21615,7 @@ function rmNear(){
     unit:'💡 단위원 켜기',fibo:'⛲ 분수대 보기',pc:'💻 약점 연습하러 가기',trophy:'🏆 트로피 보기',portal:'🛡 보스전 들어가기',gb:'📒 방명록 쓰기',
     study:'✏️ 공부하기 (정리 노트)',sit:R.me.st?'🧍 일어나기':'🪑 앉기',lie:R.me.st?'🧍 일어나기':'😴 눕기',water:'💧 물 주기',lamp:best.it.on?'💡 불 끄기':'💡 불 켜기',window:'🪟 창밖 보기',clock:'🕐 시곗바늘 각도 문제',
     piano:'🎹 피아노 치기',music:'🎵 음악 틀기',fish:'🐟 물고기 보기',cat:'🐱 쓰다듬기',dog:'🐶 같이 놀기',draw:'🎨 그림 그리기',ball:'⚽ 공 차기',cal:'📅 달력 보기',dart:'🎯 다트 점수 더하기',
-    juke:'🎵 음악 고르기',clawg:'🧸 인형 뽑기',omok:'⚫ 오목 두기',alk:'🥌 알까기 하기',fire:'🔥 불 쬐기',crystal:'🔮 구슬 들여다보기',klein:'🫙 클라인 병 보기',spiral:'🌀 황금 나선 보기',planet:'🌌 별자리 켜기',claw:'🧸 인형 뽑기',
+    plush:'🧸 꼭 안아 주기',juke:'🎵 음악 고르기',clawg:'🧸 인형 뽑기',omok:'⚫ 오목 두기',alk:'🥌 알까기 하기',fire:'🔥 불 쬐기',crystal:'🔮 구슬 들여다보기',klein:'🫙 클라인 병 보기',spiral:'🌀 황금 나선 보기',planet:'🌌 별자리 켜기',claw:'🧸 인형 뽑기',
     abacus:'🧮 10초 암산',tangram:'🧩 칠교 놀이',rubik:'🧊 큐브 돌리기',moebius:'➰ 뫼비우스 띠 보기',pascal:'🔺 포스터 보기',hour:'⏳ 시간 단위 문제'};
   b.textContent=LB[best.I.act]||'쓰기'; b.style.display='';
 }
@@ -21619,6 +21656,7 @@ async function rmDoAct(){
   if(a==='omok'||a==='alk') return rgOpen(a);
   if(QZ[a]) return rmQuiz(a);
   if(a==='juke') return rmJuke();
+  if(a==='plush'){ rmSparkle(); return rmSay(rmPick(['🧸 폭신폭신~','🧸 꼭 안아 줬어요','🧸 '+N.I.n+'이(가) 웃어요']),true); }
   if(a==='clawg') return rmClaw();
   if(a==='hanoi') return rmHanoi();
   if(a==='note'||a==='study'){ const t=(CUR&&CUR.topic)||'addsub'; return openBookModal(t); }
@@ -21695,8 +21733,8 @@ function rmEditPaint(){
   if(RM_OWNF&&RM_TAB==='skin') cards='';
   if(RM_TAB==='skin') cards=[['fl',RM_FL,'바닥'],['wl',RM_WL,'벽지']].map(([kd,L,lab])=>`<div class="rmtsub">${lab}</div>`+L.filter(x=>!x.sp||r[kd].includes(x.k)).map(x=>{ const has=r[kd].includes(x.k), on=(ROOM.data[kd]||'plain')===x.k, t=rmTier(x);
       return `<button class="rmtc sk g${rmGr(x.p)}${on?' on':''}${has?'':' shop'}" data-sk="${kd}" data-k="${x.k}">${rmGrTag(x.p)}<span><i class="sw" style="${kd==='fl'?rmFloorCSS(x):rmWallCSS(x)}"></i></span><b>${esc(x.n)}</b>${on?(has?'<small class="ok">쓰는 중</small>':'<small class="ok">체험 중</small>'):has?'<small>눌러서 바꾸기</small>':t?lock(t):price(x.p)}${has?'':'<em class="try">체험</em>'}</button>`; }).join('')).join('');
-  else cards=RM_ITEMS.filter(I=>I.cat===RM_TAB&&(!I.hide||r.inv[I.k])&&(!I.ach||r.inv[I.k])&&(!RM_OWNF||r.inv[I.k])).map((I,i)=>[I,i]).sort((a,b)=>(((r.inv[b[0].k]||0)>0)-((r.inv[a[0].k]||0)>0))||a[0].p-b[0].p||a[1]-b[1]).map(([I])=>{ const n=r.inv[I.k]||0, left=n-rmPlacedCount(I.k), t=rmTier(I);
-      return `<button class="rmtc g${rmGr(I.p)}${n&&left<=0?' used':''}${n?'':' shop'}" data-it="${I.k}">${rmGrTag(I.p)}<span><svg viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}">${I.d(RM_COL[0])}</svg></span><i class="szl">${I.wall?'벽':I.rug?I.w+'×'+I.h+' 바닥':I.w+'×'+I.h}${I.sm?' · 탁자 위 ✓':''}</i><b>${esc(I.n)}</b>${n?(left>0?`<em class="cnt">${left}</em><small>눌러서 놓기</small>`:I.ach?'<small>🎖 놓여 있어요</small>':'<small>더 놓으면 체험</small>'):t?lock(t):price(I.p)}${n?'':'<em class="try">체험</em>'}</button>`; }).join('');
+  else cards=RM_ITEMS.filter(I=>I.cat===RM_TAB&&(!I.hide||r.inv[I.k])&&(!(I.ach||I.cl)||r.inv[I.k])&&(!RM_OWNF||r.inv[I.k])).map((I,i)=>[I,i]).sort((a,b)=>(((r.inv[b[0].k]||0)>0)-((r.inv[a[0].k]||0)>0))||a[0].p-b[0].p||a[1]-b[1]).map(([I])=>{ const n=r.inv[I.k]||0, left=n-rmPlacedCount(I.k), t=rmTier(I);
+      return `<button class="rmtc g${rmGr(I.p)}${n&&left<=0?' used':''}${n?'':' shop'}" data-it="${I.k}">${rmGrTag(I.p)}<span><svg viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}">${I.d(RM_COL[0])}</svg></span><i class="szl">${I.wall?'벽':I.rug?I.w+'×'+I.h+' 바닥':I.w+'×'+I.h}${I.sm?' · 탁자 위 ✓':''}</i><b>${esc(I.n)}</b>${n?(left>0?`<em class="cnt">${left}</em><small>눌러서 놓기</small>`:I.ach||I.cl?'<small>🎖 놓여 있어요</small>':'<small>더 놓으면 체험</small>'):t?lock(t):price(I.p)}${n?'':'<em class="try">체험</em>'}</button>`; }).join('');
   b.innerHTML=`<div class="rmtray"><div class="rmselbar" id="rmSelBar"></div><div class="rmtools2"><button class="btn sm" id="rmUndoB" ${(ROOM.undo||[]).length?'':'disabled'}>↶ 되돌리기</button><button class="btn sm" id="rmClrB">🧹 모두 비우기</button><label><input type="checkbox" id="rmOwnF" ${RM_OWNF?'checked':''}> 가진 것만 보기</label></div><div class="rmtabs">${RM_CATS.map(([k,n])=>`<button class="${k===RM_TAB?'on':''}" data-tab="${k}">${n}</button>`).join('')}</div>
     <div class="rmtgrid">${cards}</div>
     ${(()=>{ const T=rmTrials(); return T.n?`<div class="rmtrybar"><span>👀 체험 중 <b>${T.n}개</b> · 합계 <b>${T.p}</b>코인</span><button class="btn sm" id="rmTryDel">체험 빼기</button><button class="btn sm primary" id="rmTryBuy">모두 사기</button></div>`:''; })()}
@@ -21713,7 +21751,7 @@ function rmEditPaint(){
 }
 async function rmTrayItem(k){
   const I=RM_IT(k); if(!I||!ROOM||!ROOM.edit) return;
-  const tr=rmInvLeft(k)<=0; if(tr&&I.ach) return toast('🎖 기념 가구는 하나씩만 받아요 — 다른 방에 놓여 있으면 거기서 넣고 옮겨요');
+  const tr=rmInvLeft(k)<=0; if(tr&&I.cl) return toast('🧸 뽑기 인형은 인형 뽑기로만 받아요 — 다른 방에 놓여 있으면 거기서 넣고 옮겨요'); if(tr&&I.ach) return toast('🎖 기념 가구는 하나씩만 받아요 — 다른 방에 놓여 있으면 거기서 넣고 옮겨요');
   const p=rmFreeSpot(k); if(!p){ rmEditPaint(); return toast('방에 빈자리가 없어요 — 물건을 넣거나 상점에서 방을 넓혀요'); }
   rmUndoPush(); const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5); ROOM.data.it=ROOM.data.it||{}; ROOM.data.it[id]=Object.assign({k,x:p.x,y:p.y,c:0},tr?{tr:1}:{});
   if(tr&&!rmTrialAsk.tip){ rmTrialAsk.tip=1; toast('👀 체험으로 놓았어요 — 마음에 들면 아래 [모두 사기]나 물건의 [사기]를 눌러요'); }
@@ -21837,7 +21875,7 @@ function rmShop(cat){
   const cats=[['fur','🛋 가구'],['deco','🧸 소품'],['wall','🖼 벽 장식'],['math','🧮 상호작용 교구'],['act','🎮 놀이'],['skin','🟫 바닥·벽지'],['size','🚪 새 방 열기']];
   const card=(n,p,svg,state,k,kind,tier)=>`<button class="rmsh${state?' dis':''}" data-k="${k}" data-kind="${kind}"${tier?` data-t="${tier}"`:''}><span>${svg}</span><b>${esc(n)}</b>${state||`<small class="pr"><i></i>${p}</small>`}</button>`;
   let body='';
-  if(['fur','deco','wall','math','act'].includes(RM_SHOP_CAT)) body=RM_ITEMS.filter(I=>I.cat===RM_SHOP_CAT&&(!I.hide||r.inv[I.k])&&!I.ach).sort((a,b)=>a.p-b.p).map(I=>{ const t=rmTier(I), n=r.inv[I.k]||0;
+  if(['fur','deco','wall','math','act'].includes(RM_SHOP_CAT)) body=RM_ITEMS.filter(I=>I.cat===RM_SHOP_CAT&&(!I.hide||r.inv[I.k])&&!I.ach&&!I.cl).sort((a,b)=>a.p-b.p).map(I=>{ const t=rmTier(I), n=r.inv[I.k]||0;
       const h=card(I.n,I.p,`<svg viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}">${I.d(RM_COL[0])}</svg>`,t?`<small class="lk">${LOCKI} ${t==='h'?'중등 우수':'초등 우수'}</small>`:'',I.k,'it',t);
       const h2=h.replace('<span>',rmGrTag(I.p)+'<span>').replace('class="rmsh','class="rmsh g'+rmGr(I.p));
       return n?h2.replace(/<\/button>$/,`<em class="own">${n}개 있음</em></button>`):h2; }).join('');
@@ -21860,7 +21898,7 @@ function rmShop(cat){
 async function rmBuy(kind,k){
   await refreshMe(); const r=rmMine();
   let n='',p=0,x=null;
-  if(kind==='it'){ x=RM_IT(k); n=x.n; p=x.p; if(x.ach){ toast('🎖 기념 가구는 살 수 없어요'); return false; } }
+  if(kind==='it'){ x=RM_IT(k); n=x.n; p=x.p; if(x.ach){ toast('🎖 기념 가구는 살 수 없어요'); return false; } if(x.cl){ toast('🧸 인형 뽑기로만 받을 수 있어요'); return false; } }
   else if(kind==='fl'||kind==='wl'){ x=(kind==='fl'?RM_FL:RM_WL).find(y=>y.k===k); n=x.n; p=x.p; if(r[kind].includes(k)){ toast('이미 가지고 있어요'); return false; } }
   else if(kind==='ex'){ const E=RM_EX[k], ex=r.ex||{}; if(!E) return false; if(ex[k]){ toast('이미 열었어요'); return false; } if(E.need&&!ex[E.need]){ toast(`${RM_EX[E.need].n}을 먼저 열어요`); return false; } if(E.ach&&rmAchN()<E.ach){ toast(`🎖 성취 기념 가구를 ${E.ach}개 이상 받아야 열려요 (지금 ${rmAchN()}개)`); return false; } n=`새 방 열기 — ${E.n}`; p=E.p; }
   else return false;
@@ -22092,7 +22130,7 @@ function rmPzBtn(){ const b=el('rmPzB'); if(!b) return; const r=ME&&ME.rm, done=
      알까기 S:[{x,y,o,a}] 지금 알, P:쏘기 전 알, mv:{s,vx,vy,by} 마지막 한 번 — 모두 같은 계산으로 다시 굴려서 보여 줘요
      win: 학번 · 'T0'/'T1'(팀) · 'draw' }
    roomCheer/{주인} = {e,f,at} 관전 응원 */
-const RG_T={omok:20000,alk:15000}, RG_WIN_COIN=40, RG_WIN_MAX=3, OM_N=15, AK_W=100, AK_R=5.4, AK_F=.972, AK_VMAX=3.1;
+const RG_T={omok:20000,alk:15000}, RG_WIN_COIN=40, RG_WIN_MAX=3, OM_N=15, AK_W=100, AK_R=3.8, AK_F=.972, AK_VMAX=3.1;
 const RG_NM={omok:'⚫ 오목',alk:'🥌 알까기'}, RG_MAXP={omok:2,alk:5}, AK_COL=['#2f5bea','#e5484d','#12a05c','#f08c00','#9b59f0'];
 let RG=null, RG_UI={pv:-1, aim:null, anim:null, shown:'', seen:''};
 const rgMe=()=>RG&&Array.isArray(RG.o)?RG.o.indexOf(ME.sid):-1;
@@ -22113,7 +22151,7 @@ async function rgOpen(g){
   if(!ROOM) return; const own=ROOM.own;
   if(RG&&!rgStale(RG)&&RG.st!=='end'){ if(RG.g!==g) toast(`지금 ${RG_NM[RG.g]} 판이 있어요 — 끝나면 할 수 있어요`); return rgModal(); }
   const id=Date.now().toString(36)+ME.sid, me={[ME.sid]:ME.nk||''}, ch={[ME.sid]:cleanCh?cleanCh(ME.ch):ME.ch};
-  const r=await dbTx('roomGame/'+own,cur=>{ if(cur&&!rgStale(cur)&&cur.st!=='end') return; return {g,id,st:'wait',host:ME.sid,o:[ME.sid],nk:me,ch,tm:0,n:0,t:0,at:serverNow(),tt:serverNow()}; });
+  const r=await dbTx('roomGame/'+own,cur=>{ if(cur&&!rgStale(cur)&&cur.st!=='end') return; return {g,id,st:'wait',host:ME.sid,o:[ME.sid],nk:me,ch,tm:0,rj:g==='omok'?1:0,n:0,t:0,at:serverNow(),tt:serverNow()}; });
   if(r&&r.val) rgOn(r.val); rgModal();
 }
 async function rgJoin(){ const own=ROOM.own;
@@ -22132,22 +22170,42 @@ async function rgStart(){ const own=ROOM.own;
     Object.assign(cur,{st:'run',n:1,t:0,tt:serverNow(),win:null,line:null,last:-1,mv:null,P:null});
     if(cur.g==='omok') cur.b='0'.repeat(OM_N*OM_N); else { cur.S=rgAkSetup(n); cur.pk=akSides(n); } return cur; }); }
 /* ⚫ 오목 */
-function rgOmLine(b,i){ const x=i%OM_N, y=Math.floor(i/OM_N), c=b[i];
+function rgOmLine(b,i,exact){ const x=i%OM_N, y=Math.floor(i/OM_N), c=b[i];
   for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){ const L=[i];
     for(const s of [1,-1]){ let k=1; while(true){ const X=x+dx*k*s, Y=y+dy*k*s; if(X<0||Y<0||X>=OM_N||Y>=OM_N||b[Y*OM_N+X]!==c) break; L.push(Y*OM_N+X); k++; } }
-    if(L.length>=5) return L; } return null; }
-/* 12.07 3-3 금지 — 한 수로 열린 3이 두 줄 생기면 못 둬요 (다섯을 만드는 수는 괜찮아요) · 방장이 대기실에서 켜요 */
-function rgOm33(b,i){ const c=b[i], x=i%OM_N, y=Math.floor(i/OM_N); let n=0;
-  for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){ let s=''; for(let k=-5;k<=5;k++){ const X=x+dx*k, Y=y+dy*k; s+=(X<0||Y<0||X>=OM_N||Y>=OM_N)?'X':b[Y*OM_N+X]===c?'B':b[Y*OM_N+X]==='0'?'_':'X'; }
+    if(exact?L.length===5:L.length>=5) return L; } return null; }
+/* 12.07 렌주룰 — 흑(먼저 두는 사람)은 3-3 · 4-4 · 6목(장목)을 둘 수 없고 '정확히 다섯'으로만 이겨요 (그래서 흑은 4-3으로 이겨야 해요)
+   백은 제한이 없어요 (6목 이상도 승리) · 흑의 금수 자리는 판에 빨간 ×로 보여요 · 방장이 대기실에서 끌 수 있어요(자유 오목) */
+const OM_D=[[1,0],[0,1],[1,1],[1,-1]];
+function omLine(b,i,dx,dy){ const x=i%OM_N, y=Math.floor(i/OM_N), L=[]; for(let k=-6;k<=6;k++){ const X=x+dx*k, Y=y+dy*k; L.push((X<0||Y<0||X>=OM_N||Y>=OM_N)?'X':b[Y*OM_N+X]==='1'?'B':b[Y*OM_N+X]==='0'?'_':'X'); } return L; }
+function omRun(L,j){ let a=j, z=j; while(L[a-1]==='B') a--; while(L[z+1]==='B') z++; return [a,z]; }
+/* 한 칸을 더 두면 '정확히 다섯'(가운데 칸 포함)이 되는 자리들 */
+function omFivePts(L){ const P=[]; for(let j=1;j<12;j++){ if(L[j]!=='_') continue; L[j]='B'; const r=omRun(L,j); if(r[1]-r[0]===4&&r[0]<=6&&r[1]>=6) P.push(j); L[j]='_'; } return P; }
+const omOpenFour=L=>{ const P=omFivePts(L); return P.length===2&&Math.abs(P[0]-P[1])===5; };
+function omFours(L){ const P=omFivePts(L); return P.length===2&&Math.abs(P[0]-P[1])===5?1:Math.min(P.length,2); }
+/* 흑이 i에 둔 판 b — 금수면 '6' · '44' · '33', 아니면 null */
+function omForbid(b,i,depth){ depth=depth||0; let five=false, over=false;
+  for(const [dx,dy] of OM_D){ const L=omLine(b,i,dx,dy), r=omRun(L,6), n=r[1]-r[0]+1; if(n===5) five=true; if(n>=6) over=true; }
+  if(five) return null; if(over) return '6';
+  let f=0, t=0; const x=i%OM_N, y=Math.floor(i/OM_N);
+  for(const [dx,dy] of OM_D){ const L=omLine(b,i,dx,dy), fc=omFours(L); f+=fc; if(fc) continue;
     let three=false;
-    for(const p of ['_BBB_','_BB_B_','_B_BB_']) for(let o=0;o+p.length<=11&&!three;o++){ if(s.substr(o,p.length)!==p||5<o||5>=o+p.length||p[5-o]!=='B') continue;
-      if(p==='_BBB_'&&!(s[o-1]==='_'||s[o+5]==='_')) continue; if(s[o-1]==='B'||s[o+p.length]==='B') continue; three=true; }
-    if(three) n++; }
-  return n>=2; }
+    for(let j=2;j<=10&&!three;j++){ if(L[j]!=='_') continue; L[j]='B';
+      if(omOpenFour(L)){ if(depth>=2) three=true; else { const e=(y+dy*(j-6))*OM_N+(x+dx*(j-6)); if(!omForbid(b.slice(0,e)+'1'+b.slice(e+1),e,depth+1)) three=true; } }
+      L[j]='_'; }
+    if(three) t++; }
+  return f>=2?'44':t>=2?'33':null; }
+const OM_FBM={'6':'🚫 6목(장목)은 흑이 둘 수 없어요','44':'🚫 4-4는 흑이 둘 수 없어요','33':'🚫 3-3은 흑이 둘 수 없어요'};
+/* 흑 차례의 금수 자리 (판이 바뀔 때만 다시 계산) */
+function omForbidAll(v){ const key=v.id+':'+v.n+':'+v.b; if(RG_UI.fbN===key) return RG_UI.fb; const b=v.b, S=new Set();
+  for(let i=0;i<b.length;i++){ if(b[i]!=='0') continue; const x=i%OM_N, y=Math.floor(i/OM_N); let near=0;
+    for(let yy=Math.max(0,y-2);yy<=Math.min(OM_N-1,y+2)&&near<2;yy++) for(let xx=Math.max(0,x-2);xx<=Math.min(OM_N-1,x+2);xx++) if(b[yy*OM_N+xx]==='1') near++;
+    if(near<2) continue; if(omForbid(b.slice(0,i)+'1'+b.slice(i+1),i)) S.add(i); }
+  RG_UI.fbN=key; RG_UI.fb=S; return S; }
 async function rgOmPut(i){ const own=ROOM.own, n0=RG.n;
-  if(RG.nb&&RG.b){ const b0=RG.b.slice(0,i)+String(RG.t+1)+RG.b.slice(i+1); if(!rgOmLine(b0,i)&&rgOm33(b0,i)){ RG_UI.pv=-1; rgPaint(); return toast('🚫 3-3은 둘 수 없어요 (열린 3이 두 줄 생겨요)'); } }
+  if(RG.rj&&RG.t===0&&RG.b){ const f=omForbid(RG.b.slice(0,i)+'1'+RG.b.slice(i+1),i); if(f){ RG_UI.pv=-1; rgPaint(); return toast(OM_FBM[f]); } }
   const r=await dbTx('roomGame/'+own,cur=>{ if(!cur) return null; if(cur.st!=='run'||cur.g!=='omok'||cur.n!==n0||cur.o[cur.t]!==ME.sid||cur.b[i]!=='0') return;
-    const b=cur.b.slice(0,i)+String(cur.t+1)+cur.b.slice(i+1), L=rgOmLine(b,i); if(cur.nb&&!L&&rgOm33(b,i)) return;
+    const b=cur.b.slice(0,i)+String(cur.t+1)+cur.b.slice(i+1), rj=cur.rj&&cur.t===0; if(rj&&omForbid(b,i)) return; const L=rgOmLine(b,i,rj);
     Object.assign(cur,{b,last:i,n:cur.n+1,tt:serverNow(),skip:0});
     if(L){ cur.st='end'; cur.win=ME.sid; cur.line=L; } else if(!b.includes('0')){ cur.st='end'; cur.win='draw'; } else cur.t=1-cur.t; return cur; });
   RG_UI.pv=-1; if(!(r&&r.ok)) toast('지금은 둘 수 없어요'); }
@@ -22170,7 +22228,7 @@ function rgAkBoard(v){ const k=v.pk, V=akPoly(k), pts=V.map(p=>p.join(',')).join
     <polygon points="${pts}" fill="#7a5230" stroke="#7a5230" stroke-width="7" stroke-linejoin="round"/><polygon points="${pts}" fill="url(#akG)" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-linejoin="round"/>${edges}</svg>`; }
 function rgAkSetup(n){ const k=akSides(n), V=akPoly(k), C=[V.reduce((a,v)=>a+v[0],0)/k,V.reduce((a,v)=>a+v[1],0)/k], S=[];
   for(let i=0;i<n;i++){ const e=n===2?i*2:i, [a,b]=akEdge(k,e), L=Math.hypot(b[0]-a[0],b[1]-a[1]), mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
-    const ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, cx=mx+(C[0]-mx)*.27, cy=my+(C[1]-my)*.27, d=Math.min(15,L*.22);
+    const ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, cx=mx+(C[0]-mx)*.24, cy=my+(C[1]-my)*.24, d=Math.min(14,L*.2);
     [-d,0,d].forEach(o=>S.push({x:+(cx+ux*o).toFixed(2),y:+(cy+uy*o).toFixed(2),o:i,a:1})); } return S; }
 function rgAkSim(S0,s,vx,vy,pk){ const S=S0.map(q=>({x:q.x,y:q.y,o:q.o,a:q.a,vx:0,vy:0})); if(S[s]){ S[s].vx=vx; S[s].vy=vy; }
   return {S, step(){ let mov=false;
@@ -22178,7 +22236,7 @@ function rgAkSim(S0,s,vx,vy,pk){ const S=S0.map(q=>({x:q.x,y:q.y,o:q.o,a:q.a,vx:
       if(!akIn(pk,q.x,q.y)){ q.a=0; q.vx=0; q.vy=0; } }
     for(let i=0;i<S.length;i++) for(let j=i+1;j<S.length;j++){ const A=S[i], B=S[j]; if(!A.a||!B.a) continue;
       const dx=B.x-A.x, dy=B.y-A.y, d=Math.hypot(dx,dy); if(d>=2*AK_R||d===0) continue; const nx=dx/d, ny=dy/d, vn=(A.vx-B.vx)*nx+(A.vy-B.vy)*ny;
-      if(vn>0){ const k=vn*.94; A.vx-=k*nx; A.vy-=k*ny; B.vx+=k*nx; B.vy+=k*ny; mov=true; }
+      if(vn>0){ const k=vn*.8; A.vx-=k*nx; A.vy-=k*ny; B.vx+=k*nx; B.vy+=k*ny; mov=true; }
       const ov=(2*AK_R-d)/2; A.x-=nx*ov; A.y-=ny*ov; B.x+=nx*ov; B.y+=ny*ov; }
     return mov; },
     run(){ for(let k=0;k<1500&&this.step();k++); return this.S.map(q=>({x:+q.x.toFixed(2),y:+q.y.toFixed(2),o:q.o,a:q.a})); } }; }
@@ -22223,17 +22281,17 @@ function rgPaint(){
   let main='', foot='';
   if(v.st==='wait'){
     main=`<div class="rgwait"><p>${v.g==='omok'?'두 명이 모이면 시작해요 · 다섯 개를 먼저 잇는 사람이 이겨요':`2~5명 · 사람 수에 따라 판 모양이 바뀌어요 (3명 삼각형 · 4명 사각형 · 5명 오각형) · 친구 알을 판 밖으로 밀어내요 · 끝까지 남으면 우승${v.o.length>=2?` <b>· 지금 ${v.o.length}명 → ${({2:'사각형',3:'삼각형',4:'사각형',5:'오각형'})[v.o.length]} 판</b>`:''}`}</p>
-      ${v.g==='omok'?`<label class="rgtm"><input type="checkbox" id="rgNb" ${v.nb?'checked':''} ${v.host===ME.sid?'':'disabled'}> 🚫 3-3 금지 <small>(흑·백 모두 · 열린 3을 두 줄 한꺼번에 못 만들어요)</small></label>`:''}
+      ${v.g==='omok'?`<label class="rgtm"><input type="checkbox" id="rgRj" ${v.rj?'checked':''} ${v.host===ME.sid?'':'disabled'}> 📏 렌주룰 <small>먼저 두는 ⚫흑은 3-3 · 4-4 · 6목 금지, 정확히 다섯만 승리(4-3으로 이겨요) · ⚪백은 제한 없음 · 끄면 자유 오목</small></label>`:''}
       ${v.g==='alk'&&v.o.length===4?`<label class="rgtm"><input type="checkbox" id="rgTm" ${v.tm?'checked':''} ${v.host===ME.sid?'':'disabled'}> 2:2 팀전</label>`:''}</div>`;
     foot=!mine?(full?'<button class="btn" disabled>자리가 찼어요</button>':'<button class="btn primary" data-join>🙋 참가하기</button>')
       :`<button class="btn" data-quit>나가기</button>${v.host===ME.sid?`<button class="btn primary" data-start ${(v.g==='omok'?v.o.length===2:v.o.length>=2)?'':'disabled'}>▶ 시작하기</button>`:'<button class="btn" disabled>방장이 시작하기를 기다려요</button>'}`; }
   else {
     const turnS=v.o[v.t], my=v.st==='run'&&turnS===ME.sid;
     const head=v.st==='end'?`<div class="rgres">${v.win==='draw'?'🤝 비겼어요':rgWinners(v).includes(ME.sid)?'🏆 이겼어요!':mine?'다음엔 이길 수 있어요!':'🏆 '+rgWinners(v).map(s=>rgNm(v,s)).join(' · ')+' 승리!'}${v.why==='quit'?' <small>(상대가 나갔어요)</small>':''}</div>`
-      :`<div class="rgturn">${my?'👉 내 차례예요':`${rgNm(v,turnS)}의 차례`} · <b id="rgTime"></b>${v.g==='omok'&&v.nb?' <small>· 3-3 금지</small>':''}${v.skip?' <small>(시간이 지나 차례가 넘어갔어요)</small>':''}</div>`;
-    if(v.g==='omok'){ const b=v.b||'', L=new Set(v.line||[]);
-      main=head+`<div class="rgom">${[...b].map((c,i)=>`<button data-i="${i}" class="${c==='1'?'s1':c==='2'?'s2':''}${i===v.last?' last':''}${L.has(i)?' win':''}${RG_UI.pv===i&&c==='0'?' pv s'+(me+1):''}"></button>`).join('')}</div>
-        ${my?'<p class="rghint">한 번 누르면 미리 보기 · 같은 곳을 한 번 더 누르면 둬요</p>':''}`; }
+      :`<div class="rgturn">${my?'👉 내 차례예요':`${rgNm(v,turnS)}의 차례`} · <b id="rgTime"></b>${v.g==='omok'?(v.rj?' <small>· 📏 렌주룰</small>':' <small>· 자유 오목</small>'):''}${v.skip?' <small>(시간이 지나 차례가 넘어갔어요)</small>':''}</div>`;
+    if(v.g==='omok'){ const b=v.b||'', L=new Set(v.line||[]), FB=v.st==='run'&&v.rj&&v.t===0&&b?omForbidAll(v):new Set();
+      main=head+`<div class="rgom">${[...b].map((c,i)=>`<button data-i="${i}" class="${c==='1'?'s1':c==='2'?'s2':''}${FB.has(i)?' fb':''}${i===v.last?' last':''}${L.has(i)?' win':''}${RG_UI.pv===i&&c==='0'?' pv s'+(me+1):''}">${FB.has(i)?'<i class="fbx">×</i>':''}</button>`).join('')}</div>
+        ${my?`<p class="rghint">한 번 누르면 미리 보기 · 같은 곳을 한 번 더 누르면 둬요${FB.size?' · <b style="color:#e5484d">×</b> 는 흑이 둘 수 없는 자리(금수)':''}</p>`:''}`; }
     else { main=head+`<div class="rgak${v.pk?' poly':''}" id="rgAk">${v.pk?rgAkBoard(v):''}<svg class="rgaim" id="rgAim" viewBox="0 0 100 100"></svg></div><div class="rgakh">${my?`<p class="rghint">👉 내 알을 누르고 ${AK_MODE==='pull'?'<b>뒤로 당기면</b>':'<b>날릴 쪽으로 끌면</b>'} 화살표가 날아갈 방향을 보여 줘요 · 길게 끌수록 세게 나가요 · 손을 떼면 쏴요</p>`:''}<button class="btn sm" id="rgAkMode">조작: ${AK_MODE==='pull'?'🎯 뒤로 당겨 쏘기':'👉 앞으로 밀어 쏘기'} ⇄</button></div>`; }
     foot=v.st==='end'?`<button class="btn" data-x>닫기</button><button class="btn primary" data-again>🔁 새 판 열기</button>`
       :mine?`<button class="btn" data-quit>그만하기</button>`:`<span class="rgch">${['👏','😮','🔥','💪'].map(e=>`<button data-ch="${e}">${e}</button>`).join('')}</span>`; }
@@ -22242,9 +22300,9 @@ function rgPaint(){
   const on=(s,f)=>B.querySelectorAll(s).forEach(x=>x.onclick=()=>f(x));
   on('[data-join]',()=>rgJoin()); on('[data-quit]',async()=>{ if(v.st==='run'&&!(await uiAsk({t:'그만할까요?',h:v.g==='omok'?'지금 나가면 상대가 이겨요':'내 알은 모두 빠져요',yes:'그만하기'}))) return; rgQuit(); o.classList.remove('on'); });
   on('[data-start]',()=>rgStart()); on('[data-x]',()=>o.classList.remove('on')); on('[data-again]',()=>rgOpen(v.g)); on('[data-ch]',x=>rgCheer(x.dataset.ch));
-  if(el('rgNb')) el('rgNb').onchange=e=>dbTx('roomGame/'+ROOM.own,cur=>{ if(!cur) return null; if(cur.st!=='wait'||cur.host!==ME.sid) return; cur.nb=e.target.checked?1:0; return cur; });
+  if(el('rgRj')) el('rgRj').onchange=e=>dbTx('roomGame/'+ROOM.own,cur=>{ if(!cur) return null; if(cur.st!=='wait'||cur.host!==ME.sid) return; cur.rj=e.target.checked?1:0; return cur; });
   if(el('rgTm')) el('rgTm').onchange=e=>dbTx('roomGame/'+ROOM.own,cur=>{ if(!cur) return null; if(cur.st!=='wait'||cur.host!==ME.sid) return; cur.tm=e.target.checked&&cur.o.length===4?1:0; return cur; });
-  if(v.g==='omok'&&v.st==='run') on('.rgom [data-i]',x=>{ if(v.o[v.t]!==ME.sid) return; const i=+x.dataset.i; if(v.b[i]!=='0') return; if(RG_UI.pv===i) rgOmPut(i); else { RG_UI.pv=i; rgPaint(); } });
+  if(v.g==='omok'&&v.st==='run') on('.rgom [data-i]',x=>{ if(v.o[v.t]!==ME.sid) return; const i=+x.dataset.i; if(v.b[i]!=='0') return; if(x.classList.contains('fb')){ const f=omForbid(v.b.slice(0,i)+'1'+v.b.slice(i+1),i); return toast(OM_FBM[f]||'🚫 금수 자리예요'); } if(RG_UI.pv===i) rgOmPut(i); else { RG_UI.pv=i; rgPaint(); } });
   if(v.g==='alk'&&v.st!=='wait'){ if(!RG_UI.anim) rgAkDraw(v.S||[]); rgAkBind(); }
   rgTimer();
 }
@@ -22256,23 +22314,23 @@ function rgAkDraw(S){ const bd=el('rgAk'); if(!bd||!RG) return; const v=RG;
    조작 방식 두 가지(이 기기에 기억): 'pull' 뒤로 당겨 쏘기(새총처럼) · 'push' 앞으로 밀어 쏘기(끈 방향으로) */
 const AK_PULL=34;
 let AK_MODE=(()=>{ try{ return localStorage.getItem('calcMaster_akMode')||'pull'; }catch(e){ return 'pull'; } })();
-function rgAkArrow(q,a,pw){ const L=8+pw*42, ex=q.x+Math.cos(a)*L, ey=q.y+Math.sin(a)*L, col=pw>.8?'#e5484d':pw>.5?'#ff9f1a':'#ffd23f', w=1.6+pw*1.8, hx=Math.cos(a), hy=Math.sin(a), hs=3.2+pw*2.4;
+function rgAkArrow(q,a,pw){ const L=5+pw*19, ex=q.x+Math.cos(a)*L, ey=q.y+Math.sin(a)*L, col=pw>.8?'#e5484d':pw>.5?'#ff9f1a':'#ffd23f', w=1.6+pw*1.8, hx=Math.cos(a), hy=Math.sin(a), hs=3.2+pw*2.4;
   const tip=`${ex+hx*hs},${ey+hy*hs} ${ex-hy*hs*.8},${ey+hx*hs*.8} ${ex+hy*hs*.8},${ey-hx*hs*.8}`;
-  let dots=''; for(let d=L+hs+4;d<L+hs+4+pw*38;d+=4.2) dots+=`<circle cx="${q.x+hx*d}" cy="${q.y+hy*d}" r=".7" fill="#fff" opacity="${.7-(d-L)/90}"/>`;
-  return `<line x1="${q.x+hx*6.4}" y1="${q.y+hy*6.4}" x2="${ex}" y2="${ey}" stroke="rgba(0,0,0,.35)" stroke-width="${w+1.4}" stroke-linecap="round"/><line x1="${q.x+hx*6.4}" y1="${q.y+hy*6.4}" x2="${ex}" y2="${ey}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>
+  const dots='';
+  return `<line x1="${q.x+hx*4.6}" y1="${q.y+hy*4.6}" x2="${ex}" y2="${ey}" stroke="rgba(0,0,0,.35)" stroke-width="${w+1.4}" stroke-linecap="round"/><line x1="${q.x+hx*4.6}" y1="${q.y+hy*4.6}" x2="${ex}" y2="${ey}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>
     <polygon points="${tip}" fill="${col}" stroke="rgba(0,0,0,.35)" stroke-width=".5"/>${dots}
-    <g transform="translate(${Math.min(86,Math.max(14,q.x-hx*21))} ${Math.min(95,Math.max(10,q.y-hy*21+2))})"><rect x="-11" y="-4.2" width="22" height="6.4" rx="3.2" fill="rgba(20,22,40,.8)"/><rect x="-9.6" y="-2.8" width="${19.2*pw}" height="3.6" rx="1.8" fill="${col}"/><text x="0" y="-5.6" text-anchor="middle" font-size="4.2" font-weight="900" fill="#fff" stroke="rgba(0,0,0,.65)" stroke-width="1" paint-order="stroke" stroke-linejoin="round">힘 ${Math.round(pw*100)}%</text></g>`; }
+    <g transform="translate(${Math.min(86,Math.max(14,q.x-hx*15))} ${Math.min(95,Math.max(10,q.y-hy*15+2))})"><rect x="-11" y="-4.2" width="22" height="6.4" rx="3.2" fill="rgba(20,22,40,.8)"/><rect x="-9.6" y="-2.8" width="${19.2*pw}" height="3.6" rx="1.8" fill="${col}"/><text x="0" y="-5.6" text-anchor="middle" font-size="4.2" font-weight="900" fill="#fff" stroke="rgba(0,0,0,.65)" stroke-width="1" paint-order="stroke" stroke-linejoin="round">힘 ${Math.round(pw*100)}%</text></g>`; }
 function rgAkBind(){ const bd=el('rgAk'); if(!bd) return; const v=RG, svg=el('rgAim'), me=rgMe();
   const modeB=el('rgAkMode'); if(modeB) modeB.onclick=()=>{ AK_MODE=AK_MODE==='pull'?'push':'pull'; try{ localStorage.setItem('calcMaster_akMode',AK_MODE); }catch(e){} rgPaint(); };
   bd.onpointerdown=e=>{ if(!(v.st==='run'&&v.t===me)||RG_UI.anim) return; const r=bd.getBoundingClientRect(), k=AK_W/r.width, pt=ev=>({x:(ev.clientX-r.left)*k, y:(ev.clientY-r.top)*k}), P=pt(e);
     const near=v.S.map((q,i)=>({q,i,d:Math.hypot(q.x-P.x,q.y-P.y)})).filter(o=>o.q.a&&o.q.o===me).sort((a,b)=>a.d-b.d)[0];
-    let s=near&&near.d<9.5?near.i:RG_UI.selS; const q=v.S[s];
+    let s=near&&near.d<7.5?near.i:RG_UI.selS; const q=v.S[s];
     if(s==null||!q||!q.a||q.o!==me){ toast('먼저 내 알을 눌러 골라요'); return; }
     e.preventDefault(); RG_UI.selS=s; rgAkDraw(v.S); try{ bd.setPointerCapture(e.pointerId); }catch(x){} RG_UI.aim={s,pw:0};
     const mv=ev=>{ const p=pt(ev); let dx=P.x-p.x, dy=P.y-p.y; if(AK_MODE==='push'){ dx=-dx; dy=-dy; }
       const L=Math.min(AK_PULL,Math.hypot(dx,dy)), a=Math.atan2(dy,dx), pw=L/AK_PULL;
       RG_UI.aim={s,vx:Math.cos(a)*pw*AK_VMAX,vy:Math.sin(a)*pw*AK_VMAX,pw};
-      svg.innerHTML=pw<.1?`<circle cx="${q.x}" cy="${q.y}" r="8" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="2 2"/>`:rgAkArrow(q,a,pw)+`<circle cx="${p.x}" cy="${p.y}" r="2.2" fill="rgba(255,255,255,.55)"/>`; };
+      svg.innerHTML=pw<.1?`<circle cx="${q.x}" cy="${q.y}" r="6" fill="none" stroke="#fff" stroke-width=".8" stroke-dasharray="2 2"/>`:rgAkArrow(q,a,pw)+`<circle cx="${p.x}" cy="${p.y}" r="2.2" fill="rgba(255,255,255,.55)"/>`; };
     const up=()=>{ bd.onpointermove=null; bd.onpointerup=bd.onpointercancel=null; svg.innerHTML=''; const A=RG_UI.aim; RG_UI.aim=null;
       if(A&&A.pw>=.1) rgAkShot(A.s,A.vx,A.vy); else rgAkDraw(v.S); };
     bd.onpointermove=mv; bd.onpointerup=bd.onpointercancel=up; mv(e); }; }
@@ -22353,6 +22411,10 @@ const RM_ACH=[
   {k:'achHonor',why:'우수 졸업을 하면',ok:()=>GRAD_KEYS.some(k=>(ME.grd||{})[k+'A'])},
   {k:'achCal',why:'7일 연속 출석하면',ok:()=>((ME.att||{}).s||0)>=7},
   {k:'achFlag',why:'보스전에서 이기면',ok:()=>(ME.bossW||0)>=1}];
+/* 예전 '인형 도감'에 모은 인형 → 진짜 인형 소품으로 가방에 넣어 줘요 (한 번만) */
+function rmDlMove(){ const r=rmMine(); if(r.dlm) return false; r.dlm=1; const M={pi:'dlPi',sig:'dlSig',rt:'dlRt',ang:'dlAng',fr:'dlFr',inf:'dlInf',pr:'dlPr',gold:'dlGold'}, old=r.dl||{}, nd={}; let n=0;
+  Object.entries(old).forEach(([k,v])=>{ const nk=M[k]||k; nd[nk]=(nd[nk]||0)+(+v||0); if(M[k]&&+v>0){ r.inv[nk]=(r.inv[nk]||0)+(+v); n+=+v; } }); r.dl=nd;
+  if(n) setTimeout(()=>toast(`🧸 예전에 뽑은 인형 ${n}개가 진짜 인형이 되어 가방에 들어왔어요!`),2000); return true; }
 function rmAchGrant(){ const r=rmMine(); r.ach=r.ach||{}; const got=[];
   RM_ACH.forEach(A=>{ let ok=false; try{ ok=A.ok(); }catch(e){} if(ok&&!r.ach[A.k]){ r.ach[A.k]=1; r.inv[A.k]=(r.inv[A.k]||0)+1; got.push(RM_IT(A.k).n); } });
   if(got.length) setTimeout(()=>toast(`🎖 기념 가구를 받았어요: ${got.join(', ')} — 꾸미기에서 놓아 보세요`),1400);
@@ -22363,36 +22425,126 @@ function rmJuke(){ const o=rmOv('rmOvJk','🎵 주크박스'), L=[['calm','🌙 
   o.querySelector('.rmovb').innerHTML=`<div class="jkl">${L.map(([k,n])=>`<button data-b="${k}" class="${window.RM_BGM===k?'on':''}">${n}${window.RM_BGM===k?' ▶':''}</button>`).join('')}</div>
     <p class="frnote">마이룸에 있는 동안 이 기기에서 흘러나와요${typeof SND!=='undefined'&&SND.cfg&&!SND.cfg().bgm?' · 지금은 배경음이 꺼져 있어요 (🔊 단추로 켜요)':''}</p>`;
   o.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ window.RM_BGM=b.dataset.b; try{ localStorage.setItem('calcMaster_rmBgm',window.RM_BGM); }catch(e){} try{ SND.sync(); }catch(e){} rmJuke(); }); }
-/* ── 12.07 인형 뽑기 — 집게를 멈춰 인형을 집어요 · 인형 도감 (하루 10번) ── */
-const CLAW_DOLLS=[{k:'pi',n:'π 곰',e:'🐻',w:22},{k:'sig',n:'시그마 토끼',e:'🐰',w:18},{k:'rt',n:'루트 고양이',e:'🐱',w:18},{k:'ang',n:'각도 강아지',e:'🐶',w:16},{k:'fr',n:'분수 판다',e:'🐼',w:12},{k:'inf',n:'무한 여우',e:'🦊',w:8},{k:'pr',n:'소수 개구리',e:'🐸',w:5},{k:'gold',n:'황금비 유니콘',e:'🦄',w:1}];
-const CLAW_MAX=10; let CLAW=null;
-function clawPickDoll(){ const T=CLAW_DOLLS.reduce((a,d)=>a+d.w,0); let x=Math.random()*T; for(const d of CLAW_DOLLS){ x-=d.w; if(x<0) return d; } return CLAW_DOLLS[0]; }
-function rmClaw(){ const o=rmOv('rmOvClaw','🧸 인형 뽑기'); o.querySelector('.modal>.row').style.display='none';
-  const r=rmMine(), cw=r.cw&&r.cw.d===todayKey()?r.cw:{d:todayKey(),n:0}, left=CLAW_MAX-cw.n;
-  CLAW={x:50,dir:1,busy:false,pile:Array.from({length:7},(_,i)=>({d:clawPickDoll(),x:5+i*11.5+Math.random()*3}))};
-  o.querySelector('.rmovb').innerHTML=`<div class="claw" id="clawBox"><div class="clawrope" id="clawRope"><i class="clawc">🪝</i></div>
-      <div class="clawpile">${CLAW.pile.map((p,i)=>`<span data-i="${i}" style="left:${p.x}%">${p.d.e}</span>`).join('')}</div><div class="clawhole">⬇ 출구</div></div>
-    <div class="clawmsg" id="clawMsg">${left>0?'집게가 인형 위에 왔을 때 [내리기]를 눌러요':'오늘은 다 했어요 — 내일 또 해요'}</div>
-    <div class="rgfoot"><small class="qzn">오늘 남은 횟수 ${left}/${CLAW_MAX}</small><button class="btn" data-book>📖 인형 도감</button><button class="btn" data-x>닫기</button><button class="btn primary" data-go ${left>0?'':'disabled'}>⬇ 내리기</button></div>`;
-  const C=CLAW, rope=el('clawRope'); const mv=()=>{ if(CLAW!==C||!o.classList.contains('on')) return; if(!C.busy){ C.x+=C.dir*.9; if(C.x>92||C.x<8) C.dir*=-1; rope.style.left=C.x+'%'; } C.raf=requestAnimationFrame(mv); }; mv();
-  o.querySelector('[data-x]').onclick=()=>{ o.classList.remove('on'); CLAW=null; };
+/* ── 12.07 인형 뽑기 (3D) — 코인을 넣고 집게를 앞뒤·좌우로 옮긴 뒤 내려서 잡아요 ──
+   뽑은 인형·소품은 가방으로 들어가 마이룸에 놓을 수 있어요 · 손님이 넣은 코인은 이 기계 주인(방 주인)에게 가요
+   주인은 자기 기계를 하루 5번 무료로 · 손님은 한 번에 60코인, 하루 20번까지 */
+const CLAW_COST=60, CLAW_OWN_MAX=5, CLAW_VIS_MAX=20, CLAW_AIM_T=20000;
+const CLAW_POOL=[['dlPi',14],['dlSig',11],['dlRt',11],['dlAng',10],['dlFr',6],['dlInf',4],['dlPr',2.5],['dlGold',.6],['books',7],['flowers',6],['cactus',6],['cushion',7],['ball',6],['rubik',3.5],['hourglass',3.5],['crystal',.8]];
+const CLAW_DOLL_KEYS=CLAW_POOL.map(x=>x[0]).filter(k=>/^dl/.test(k));
+let CLAW=null;
+function clawPick(){ const T=CLAW_POOL.reduce((a,x)=>a+x[1],0); let r=Math.random()*T; for(const [k,w] of CLAW_POOL){ r-=w; if(r<0) return k; } return 'dlPi'; }
+function clawPile(L){ L=L||[]; let n=0; while(L.length<11&&n<400){ n++; const x=8+Math.random()*84, z=8+Math.random()*84; if(x<26&&z<26) continue; if(L.some(p=>Math.hypot(p.x-x,p.z-z)<11)) continue;
+    L.push({k:clawPick(),x,z,c:Math.floor(Math.random()*RM_COL.length),r:(Math.random()-.5)*24}); } return L; }
+/* 3D 처럼 보이게 — 바닥(x 0~100, z 0 앞~100 뒤)을 사다리꼴로 비춰요 */
+const CLP=(x,z,y)=>{ const t=z/100, yf=304-112*t, xl=34+40*t, xr=286-40*t, s=1-.34*t; return [xl+(xr-xl)*x/100, yf-(y||0)*s, s]; };
+const CLTOP=z=>76+26*z/100;
+function clawCount(){ const r=rmMine(), cw=r.cw&&r.cw.d===todayKey()?r.cw:{d:todayKey(),n:0,o:0}; return cw; }
+function rmClaw(){ if(!ROOM) return; const own=ROOM.own, mine=ROOM.mine, o=rmOv('rmOvClaw','🧸 인형 뽑기'); o.querySelector('.modal>.row').style.display='none'; o.querySelector('.modal').classList.add('clawm');
+  cancelAnimationFrame(CLAW&&CLAW.raf);
+  CLAW={own,mine,x:50,z:50,d:0,oa:.15,ph:'idle',vx:0,vz:0,pile:clawPile(CLAW&&CLAW.own===own?CLAW.pile:null),car:null,fall:null,t0:0,lt:0,msg:''};
+  o.querySelector('.rmovb').innerHTML=`<div class="claw3"><svg id="clawSvg" viewBox="0 0 320 380"></svg></div>
+    <div class="clawmsg" id="clawMsg"></div>
+    <div class="clawctl"><div class="clawpad"><button data-m="zu" aria-label="안쪽으로">▲</button><button data-m="xl" aria-label="왼쪽">◀</button><button data-m="xr" aria-label="오른쪽">▶</button><button data-m="zd" aria-label="앞쪽으로">▼</button></div>
+      <div class="clawbtns"><button class="btn primary" id="clawGo"></button><button class="clawdrop" id="clawDrop">⬇<small>내리기</small></button></div></div>
+    <div class="rgfoot"><small class="qzn" id="clawCnt"></small><button class="btn" data-book>📖 뽑기 도감</button><button class="btn" data-x>닫기</button></div>`;
+  const C=CLAW, hold=(m,on)=>{ if(C.ph!=='aim') return; if(m==='xl') C.vx=on?-1:0; if(m==='xr') C.vx=on?1:0; if(m==='zu') C.vz=on?1:0; if(m==='zd') C.vz=on?-1:0; };
+  o.querySelectorAll('.clawpad [data-m]').forEach(b=>{ b.onpointerdown=e=>{ e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(x){} hold(b.dataset.m,1); }; b.onpointerup=b.onpointercancel=()=>hold(b.dataset.m,0); });
+  C.key=e=>{ if(!o.classList.contains('on')||C.ph!=='aim') return; const m={ArrowLeft:'xl',ArrowRight:'xr',ArrowUp:'zu',ArrowDown:'zd'}[e.key]; if(m){ hold(m,e.type==='keydown'); e.preventDefault(); } if(e.key===' '&&e.type==='keydown'){ e.preventDefault(); clawDrop(); } };
+  document.addEventListener('keydown',C.key,true); document.addEventListener('keyup',C.key,true);
+  el('clawGo').onclick=()=>clawStart(); el('clawDrop').onclick=()=>clawDrop();
+  o.querySelector('[data-x]').onclick=()=>{ if(C.ph!=='idle'&&C.ph!=='done'&&C.ph!=='aim') return toast('집게가 움직이는 중이에요'); clawClose(); };
+  o.onclick=e=>{ if(e.target===o&&(C.ph==='idle'||C.ph==='done')) clawClose(); };
   o.querySelector('[data-book]').onclick=()=>rmClawBook();
-  o.querySelector('[data-go]').onclick=async e=>{ if(C.busy) return; const r=rmMine(); if(!r.cw||r.cw.d!==todayKey()) r.cw={d:todayKey(),n:0}; if(r.cw.n>=CLAW_MAX) return;
-    C.busy=true; e.target.disabled=true; r.cw.n++;
-    const near=C.pile.map((p,i)=>({i,p,d:Math.abs(p.x+3-C.x)})).sort((a,b)=>a.d-b.d)[0], hit=near&&near.d<5.5&&Math.random()<(near.d<2.5?.75:.45);
-    rope.classList.add('down'); await new Promise(z=>setTimeout(z,700));
-    const sp=hit?o.querySelector(`.clawpile [data-i="${near.i}"]`):null; if(sp){ sp.classList.add('up'); }
-    rope.classList.remove('down'); await new Promise(z=>setTimeout(z,700));
-    const m=el('clawMsg');
-    if(hit){ const d=near.p.d, dl=r.dl||(r.dl={}), first=!dl[d.k]; dl[d.k]=(dl[d.k]||0)+1; m.innerHTML=`🎉 <b>${d.e} ${d.n}</b>을(를) 뽑았어요!${first?' <em class="new">도감 새로 등록!</em>':''}`; rmSparkle(); try{ SND.clear(); }catch(e){}
-      if(first&&ROOM) rmSay(`🧸 인형 뽑기로 ${d.e} ${d.n}을(를) 뽑았어요!`,true); }
-    else m.textContent='아깝다… 집게가 미끄러졌어요';
-    saveMe(); o.querySelector('.qzn').textContent=`오늘 남은 횟수 ${CLAW_MAX-r.cw.n}/${CLAW_MAX}`;
-    setTimeout(()=>{ if(CLAW===C){ C.busy=false; if(sp) sp.remove(); const b=o.querySelector('[data-go]'); if(b) b.disabled=r.cw.n>=CLAW_MAX; } },500); };
+  clawUI(); const tick=ts=>{ if(CLAW!==C) return; const dt=Math.min(.05,((ts-(C.lt||ts))/1000)||0); C.lt=ts; clawStep(C,dt); clawDraw(C); C.raf=requestAnimationFrame(tick); }; C.raf=requestAnimationFrame(tick);
 }
-function rmClawBook(){ const o=rmOv('rmOvClawB','📖 인형 도감'), dl=rmMine().dl||{}, n=CLAW_DOLLS.filter(d=>dl[d.k]).length;
-  o.querySelector('.rmovb').innerHTML=`<div class="clawbook">${CLAW_DOLLS.map(d=>`<div class="${dl[d.k]?'':'no'}"><span>${dl[d.k]?d.e:'❔'}</span><b>${dl[d.k]?d.n:'???'}</b><small>${dl[d.k]?dl[d.k]+'마리':d.w<=5?'아주 드물어요':''}</small></div>`).join('')}</div>
-    <p class="frnote">${n}/${CLAW_DOLLS.length} 모았어요${n===CLAW_DOLLS.length?' — 🎉 도감 완성!':''}</p>`; }
+function clawClose(){ const o=el('rmOvClaw'); if(o) o.classList.remove('on'); if(CLAW){ cancelAnimationFrame(CLAW.raf); document.removeEventListener('keydown',CLAW.key,true); document.removeEventListener('keyup',CLAW.key,true); CLAW.ph='closed'; } }
+function clawUI(){ const C=CLAW; if(!C) return; const cw=clawCount(), left=C.mine?CLAW_OWN_MAX-(cw.o||0):CLAW_VIS_MAX-(cw.n||0), g=el('clawGo'), d=el('clawDrop'), m=el('clawMsg');
+  g.style.display=C.ph==='idle'||C.ph==='done'?'':'none'; d.style.display=C.ph==='aim'?'':'none';
+  g.disabled=left<=0||(!C.mine&&ME.coin<CLAW_COST);
+  g.innerHTML=left<=0?'오늘은 다 했어요':C.mine?`▶ 시작 (내 기계 · 무료)`:`🪙 ${CLAW_COST}코인 넣고 시작`;
+  el('clawCnt').textContent=C.mine?`내 기계 · 오늘 무료 ${Math.max(0,left)}/${CLAW_OWN_MAX}번`:`넣은 코인은 방 주인에게 가요 · 오늘 ${Math.max(0,left)}/${CLAW_VIS_MAX}번 · 내 코인 ${ME.coin}`;
+  if(C.ph==='idle') m.innerHTML=C.msg||'코인을 넣고 ◀▶▲▼로 집게를 옮긴 뒤 <b>⬇ 내리기</b>를 눌러요'; else if(C.msg) m.innerHTML=C.msg; }
+async function clawStart(){ const C=CLAW; if(!C||!(C.ph==='idle'||C.ph==='done')||C.busy) return; const r=rmMine(), cw=clawCount(); r.cw=cw; C.busy=1;
+  if(C.mine){ if((cw.o||0)>=CLAW_OWN_MAX){ C.busy=0; return toast('오늘 무료 횟수를 다 썼어요'); } cw.o=(cw.o||0)+1; }
+  else { if((cw.n||0)>=CLAW_VIS_MAX){ C.busy=0; return toast('오늘은 다 했어요 — 내일 또 해요'); } await refreshMe(); if(ME.coin<CLAW_COST){ C.busy=0; clawUI(); return toast(`코인이 ${CLAW_COST-ME.coin}개 모자라요`); }
+    cw.n=(cw.n||0)+1; ME.coin-=CLAW_COST; if(typeof spendLog==='function') spendLog('r',CLAW_COST); paintMe();
+    C.pay=Date.now().toString(36)+ME.sid; dbTx(`users/${C.own}/coin`,cur=>(+cur||0)+CLAW_COST);
+    dbSet(`roomClawLog/${C.own}/${C.pay}`,{f:ME.sid,nk:ME.nk||'',v:CLAW_COST,at:serverNow()}); }
+  saveMe(); try{ SND.coin(); }catch(e){}
+  C.busy=0; C.ph='aim'; C.t0=performance.now(); C.msg=''; C.car=null; C.x=50; C.z=50; C.d=0; C.oa=.15; if(C.pile.length<7) clawPile(C.pile); clawUI(); }
+function clawDrop(){ const C=CLAW; if(!C||C.ph!=='aim') return; C.vx=C.vz=0; C.ph='open'; C.pt=0; clawUI(); }
+function clawStep(C,dt){
+  const sp=dt*(C.ph==='carry'?40:34);
+  if(C.ph==='aim'){ C.x=Math.max(4,Math.min(96,C.x+C.vx*sp)); C.z=Math.max(4,Math.min(96,C.z+C.vz*sp)); const left=CLAW_AIM_T-(performance.now()-C.t0);
+    const m=el('clawMsg'); if(m) m.innerHTML=`◀▶ 좌우 · ▲▼ 앞뒤로 옮기고 <b>⬇ 내리기</b> · <b class="${left<5000?'hurry':''}">${Math.ceil(left/1000)}초</b>`; if(left<=0) clawDrop(); return; }
+  C.pt=(C.pt||0)+dt;
+  if(C.ph==='open'){ C.oa=Math.min(1,C.oa+dt*3); if(C.oa>=1){ C.ph='down'; C.pt=0; } }
+  else if(C.ph==='down'){ C.d=Math.min(1,C.d+dt*.95); if(C.d>=1){ C.ph='grab'; C.pt=0; } }
+  else if(C.ph==='grab'){ C.oa=Math.max(0,C.oa-dt*2.4); if(C.oa<=0){ clawGrab(C); C.ph='up'; C.pt=0; } }
+  else if(C.ph==='up'){ C.d=Math.max(0,C.d-dt*.9); if(C.car&&C.car.slip&&C.d<C.car.slip) clawSlip(C); if(C.d<=0){ C.ph='carry'; C.pt=0; } }
+  else if(C.ph==='carry'){ const tx=10, tz=10, dx=tx-C.x, dz=tz-C.z, L=Math.hypot(dx,dz); if(L<1){ C.ph='rel'; C.pt=0; } else { C.x+=dx/L*Math.min(L,sp); C.z+=dz/L*Math.min(L,sp); }
+    if(C.car&&C.car.slip2&&L<C.car.slip2) clawSlip(C); }
+  else if(C.ph==='rel'){ C.oa=Math.min(1,C.oa+dt*3); if(C.oa>=.8){ if(C.car){ C.fall={k:C.car.k,c:C.car.c,y:0,v:0}; C.car=null; } C.ph='fall'; C.pt=0; } }
+  else if(C.ph==='fall'){ if(C.fall){ C.fall.v+=dt*600; C.fall.y+=C.fall.v*dt; } if(C.pt>.7){ const f=C.fall; C.fall=null; C.oa=.15; C.ph='done'; clawWin(C,f); } }
+  if(C.drop){ C.drop.v+=dt*500; C.drop.h=Math.max(0,C.drop.h-C.drop.v*dt); if(C.drop.h<=0){ C.pile.push(C.drop.p); C.drop=null; } }
+}
+function clawGrab(C){ const P=C.pile.map((p,i)=>({p,i,d:Math.hypot(p.x-C.x,(p.z-C.z)*.9)})).sort((a,b)=>a.d-b.d)[0];
+  if(!P){ return; } const I=RM_IT(P.p.k)||{p:100}, grip=I.p>=2500?.55:I.p>=800?.7:I.p>=300?.85:1;
+  const ch=(P.d<4?.85:P.d<7?.55:P.d<10?.22:0)*grip; if(Math.random()>=ch) { C.miss=P.d<10?'near':'far'; return; }
+  C.pile.splice(P.i,1); const slipP=I.p>=2500?.35:I.p>=800?.22:.1, sl=Math.random()<slipP;
+  C.car=Object.assign({},P.p,{slip:sl&&Math.random()<.5?.25+Math.random()*.5:0, slip2:0}); if(sl&&!C.car.slip) C.car.slip2=10+Math.random()*30; C.miss=''; }
+function clawSlip(C){ const p=C.car; if(!p) return; C.car=null; const x=C.x, z=C.z; C.drop={p:Object.assign({},p,{x:Math.max(6,Math.min(94,x)),z:Math.max(6,Math.min(94,z)),slip:0,slip2:0}),h:60*(1-C.d)+20,v:0};
+  C.msg='😱 앗, 미끄러졌어요!'; const m=el('clawMsg'); if(m) m.innerHTML=C.msg; }
+async function clawWin(C,f){ if(!f){ C.msg=C.miss==='near'?'아깝다… 집게가 살짝 빗나갔어요':C.miss==='far'?'집게 아래에 아무것도 없었어요 — 그림자를 보고 맞춰요':'😱 미끄러져서 놓쳤어요'; clawUI(); clawLog(C,''); return; }
+  const r=rmMine(), I=RM_IT(f.k); r.inv[f.k]=(r.inv[f.k]||0)+1; const dl=r.dl||(r.dl={}), first=!dl[f.k]; dl[f.k]=(dl[f.k]||0)+1; saveMe();
+  C.msg=`🎉 <b>${esc(I.n)}</b> 획득! 가방에 넣었어요${first?' <em class="new">도감 새로 등록!</em>':''}<br><small>꾸미기 → 🧸 소품에서 방에 놓아 보세요</small>`; clawUI(); rmSparkle(); try{ SND.clear(); }catch(e){}
+  if((first||I.p>=600)&&ROOM) rmSay(`🧸 인형 뽑기로 ${I.n}을(를) 뽑았어요!`,true); clawLog(C,f.k); }
+function clawLog(C,k){ if(C.pay&&!C.mine){ dbUpdate(`roomClawLog/${C.own}/${C.pay}`,{k:k||'-'}); C.pay=null; } }
+/* 그리기 */
+function clawItem(k,c,x,y,sz,rot){ const I=RM_IT(k); if(!I) return ''; return `<g transform="translate(${x} ${y}) rotate(${rot||0})"><svg x="${-sz/2}" y="${-sz}" width="${sz}" height="${sz}" viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}" overflow="visible">${I.d(RM_COL[c||0])}</svg></g>`; }
+function clawShape(sx,sy,s,oa){ const a=8+oa*30, k=s*1.5, pr=(dir)=>`<path d="M0 0 C${dir*3} 8 ${dir*5} 14 ${dir*3} 22 Q${dir*1} 27 ${-dir*3} 26" fill="none" stroke="#c9cfdb" stroke-width="3.2" stroke-linecap="round"/><path d="M0 0 C${dir*3} 8 ${dir*5} 14 ${dir*3} 22 Q${dir*1} 27 ${-dir*3} 26" fill="none" stroke="#8a93a6" stroke-width="1.2" stroke-linecap="round"/>`;
+  return `<g transform="translate(${sx} ${sy}) scale(${k})"><g transform="rotate(${a*.5})" opacity=".8">${pr(0)}</g><g transform="rotate(${a})">${pr(1)}</g><g transform="rotate(${-a})">${pr(-1)}</g>
+    <rect x="-8" y="-11" width="16" height="9" rx="3" fill="#e5484d"/><rect x="-8" y="-11" width="16" height="3" rx="1.5" fill="#ff8a8f"/><circle cx="0" cy="-1" r="3.6" fill="#8a93a6"/></g>`; }
+function clawDraw(C){ const svg=el('clawSvg'); if(!svg) return;
+  const [fx,fy,fs]=CLP(C.x,C.z,0), ty=CLTOP(C.z), [cx]=CLP(C.x,C.z,0), cy=ty+C.d*((fy-40*fs)-ty);
+  const pile=C.pile.map(p=>({p,P:CLP(p.x,p.z,0)})), back=pile.filter(o=>o.p.z>C.z).sort((a,b)=>b.p.z-a.p.z), front=pile.filter(o=>o.p.z<=C.z).sort((a,b)=>b.p.z-a.p.z);
+  const it=o=>clawItem(o.p.k,o.p.c,o.P[0],o.P[1]+2*o.P[2],58*o.P[2],o.p.r);
+  const chute=[CLP(0,0),CLP(22,0),CLP(22,22),CLP(0,22)].map(q=>q[0]+','+q[1]).join(' ');
+  const lights=[...Array(9).keys()].map(i=>`<circle cx="${40+i*30}" cy="20" r="4" class="cll l${i%3}"/>`).join('');
+  let carried=''; if(C.car) carried=clawItem(C.car.k,C.car.c,cx,cy+44*fs,54*fs,C.car.r*.3);
+  let falling=''; if(C.fall){ const [ux,uy,us]=CLP(10,10,0); falling=`<g clip-path="url(#clChute)">${clawItem(C.fall.k,C.fall.c,ux,cy+44*fs+C.fall.y,54*us,0)}</g>`; }
+  let dropping=''; if(C.drop){ const [dx,dy,ds]=CLP(C.drop.p.x,C.drop.p.z,0); dropping=clawItem(C.drop.p.k,C.drop.p.c,dx,dy-C.drop.h*ds,58*ds,C.drop.p.r); }
+  svg.innerHTML=`<defs><linearGradient id="clBody" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff8f8f"/><stop offset="1" stop-color="#d9475a"/></linearGradient>
+      <linearGradient id="clBack" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#cdeeff"/><stop offset="1" stop-color="#9fd3f5"/></linearGradient>
+      <linearGradient id="clFloor" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f7d9e6"/><stop offset="1" stop-color="#f3c1d4"/></linearGradient>
+      <clipPath id="clChute"><polygon points="${chute}"/><rect x="0" y="${CLP(0,0)[1]}" width="120" height="60"/></clipPath></defs>
+    <rect x="6" y="4" width="308" height="372" rx="22" fill="url(#clBody)"/><rect x="18" y="34" width="284" height="296" rx="10" fill="#3a2a3e"/>
+    <rect x="70" y="8" width="180" height="24" rx="12" fill="#2b1d2e"/><text x="160" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="#ffd23f" font-family="sans-serif">✨ MATH CLAW ✨</text>${lights}
+    <polygon points="24,40 296,40 ${CLP(100,100)[0]},${CLTOP(100)-14} ${CLP(0,100)[0]},${CLTOP(100)-14}" fill="#2a2140"/>
+    <polygon points="${CLP(0,100)[0]},${CLTOP(100)-14} ${CLP(100,100)[0]},${CLTOP(100)-14} ${CLP(100,100)[0]},${CLP(100,100)[1]} ${CLP(0,100)[0]},${CLP(0,100)[1]}" fill="url(#clBack)"/>
+    <polygon points="24,40 ${CLP(0,100)[0]},${CLTOP(100)-14} ${CLP(0,100)[0]},${CLP(0,100)[1]} ${CLP(0,0)[0]-10},${CLP(0,0)[1]+18} 24,322" fill="#b8e2fb" opacity=".85"/>
+    <polygon points="296,40 ${CLP(100,100)[0]},${CLTOP(100)-14} ${CLP(100,100)[0]},${CLP(100,100)[1]} ${CLP(100,0)[0]+10},${CLP(100,0)[1]+18} 296,322" fill="#a8d8f6" opacity=".85"/>
+    <polygon points="${CLP(0,0)[0]-10},${CLP(0,0)[1]+18} ${CLP(100,0)[0]+10},${CLP(100,0)[1]+18} ${CLP(100,100).slice(0,2).join(',')} ${CLP(0,100).slice(0,2).join(',')}" fill="url(#clFloor)"/>
+    ${[20,40,60,80].map(z=>{ const a=CLP(0,z), b=CLP(100,z); return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#e9a9c0" stroke-width=".6" opacity=".6"/>`; }).join('')}
+    <polygon points="${chute}" fill="#1f1424"/><polygon points="${chute}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><text x="${CLP(11,11)[0]}" y="${CLP(11,11)[1]+4}" text-anchor="middle" font-size="9" font-weight="900" fill="#ffd23f" font-family="sans-serif">출구</text>
+    <rect x="${CLP(0,C.z)[0]}" y="${ty-4}" width="${CLP(100,C.z)[0]-CLP(0,C.z)[0]}" height="4" rx="2" fill="#8a93a6"/>
+    <line x1="${CLP(0,0)[0]}" y1="${CLTOP(0)-6}" x2="${CLP(0,100)[0]}" y2="${CLTOP(100)-6}" stroke="#6b7388" stroke-width="3"/><line x1="${CLP(100,0)[0]}" y1="${CLTOP(0)-6}" x2="${CLP(100,100)[0]}" y2="${CLTOP(100)-6}" stroke="#6b7388" stroke-width="3"/>
+    ${back.map(it).join('')}${C.drop&&C.drop.p.z>C.z?dropping:''}
+    <ellipse cx="${fx}" cy="${fy}" rx="${15*fs}" ry="${4.5*fs}" fill="#3a2a3e" opacity="${C.ph==='aim'?.35:.18}"/>${C.ph==='aim'?`<ellipse cx="${fx}" cy="${fy}" rx="${15*fs}" ry="${4.5*fs}" fill="none" stroke="#ffd23f" stroke-width="1.2" stroke-dasharray="3 2"/>`:''}
+    <rect x="${cx-9}" y="${ty-9}" width="18" height="10" rx="3" fill="#5b6275"/><line x1="${cx}" y1="${ty}" x2="${cx}" y2="${cy-10*fs}" stroke="#444" stroke-width="1.4"/>
+    ${carried}${clawShape(cx,cy,fs,C.oa)}
+    ${front.map(it).join('')}${C.drop&&C.drop.p.z<=C.z?dropping:''}${falling}
+    <path d="M40 60 L80 60 L40 160 Z M250 70 L270 70 L210 250 L196 250 Z" fill="#fff" opacity=".1"/>
+    <rect x="18" y="322" width="284" height="44" rx="8" fill="#2b1d2e"/><rect x="34" y="330" width="70" height="28" rx="6" fill="#120c14"/><text x="69" y="349" text-anchor="middle" font-size="10" font-weight="900" fill="#ffd23f" font-family="sans-serif">⬇ 출구</text>
+    <circle cx="250" cy="344" r="12" fill="#e5484d"/><circle cx="250" cy="341" r="12" fill="#ff6b6b"/><rect x="146" y="332" width="60" height="22" rx="4" fill="#120c14"/><text x="176" y="347" text-anchor="middle" font-size="10" font-weight="900" fill="#5cf2b0" font-family="monospace">${CLAW.mine?'FREE':CLAW_COST+'C'}</text>`;
+}
+function rmClawBook(){ const o=rmOv('rmOvClawB','📖 뽑기 도감'), dl=rmMine().dl||{}, L=CLAW_POOL.map(x=>x[0]), n=L.filter(k=>dl[k]).length, nd=CLAW_DOLL_KEYS.filter(k=>dl[k]).length;
+  o.querySelector('.rmovb').innerHTML=`<div class="clawbook">${L.map(k=>{ const I=RM_IT(k); return `<div class="${dl[k]?'':'no'}"><span><svg viewBox="0 0 40 40">${dl[k]?I.d(RM_COL[0]):'<text x="20" y="28" text-anchor="middle" font-size="22">❔</text>'}</svg></span><b>${dl[k]?esc(I.n):'???'}</b><small>${dl[k]?dl[k]+'번 뽑음':I.p>=800?'아주 드물어요':''}</small></div>`; }).join('')}</div>
+    <p class="frnote">인형 ${nd}/${CLAW_DOLL_KEYS.length} · 전체 ${n}/${L.length} 모았어요${nd===CLAW_DOLL_KEYS.length?' — 🎉 인형 도감 완성!':''} · 뽑은 것은 가방에 들어가요 (꾸미기 → 🧸 소품)</p>`; }
+/* 손님이 넣은 코인 알림 (방 주인) */
+function rmClawLogOn(v){ if(!ROOM||!ROOM.mine||!v) return; const seen=ROOM.clawSeen||(ROOM.clawSeen={}); let sum=0; const who=[];
+  Object.entries(v).forEach(([id,m])=>{ if(!m||seen[id]) return; if(!m.k&&serverNow()-(m.at||0)<10*60000) return; seen[id]=1; sum+=+m.v||0; who.push(m.nk||m.f); dbSet(`roomClawLog/${ME.sid}/${id}`,null); });
+  if(sum){ toast(`🧸 ${[...new Set(who)].join(', ')} 친구가 내 인형 뽑기 기계를 해서 +${sum}코인!`); refreshMe().then(()=>{ paintMe(); rmHead(); }); } }
 /* ── 12.07 📸 방 사진 — 지금 보는 방을 그림(PNG)으로 만들어 저장해요 ── */
 function rmSvgImg(svg,w,h){ return new Promise(res=>{ let s=svg.replace(/^<svg(?![^>]*xmlns=)/,'<svg xmlns="http://www.w3.org/2000/svg"'); s=s.replace(/^<svg /,`<svg width="${Math.max(1,Math.round(w))}" height="${Math.max(1,Math.round(h))}" `);
   const im=new Image(); im.onload=()=>res(im); im.onerror=()=>res(null); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s); }); }
