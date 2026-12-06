@@ -3109,7 +3109,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.07 08:00';
+const APP_VER='12.07 08:30';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -13086,12 +13086,25 @@ function rvFig(o){
   (o.marks||[]).forEach(m=>{ if(!m.ext) return; const d=inc(m.v), E=T([V[m.v][0]+eL*cosd(d),V[m.v][1]+eL*sind(d)]);
     g+=`<line x1="${f1(S[m.v][0])}" y1="${f1(S[m.v][1])}" x2="${f1(E[0])}" y2="${f1(E[1])}" stroke="#2f3640" stroke-width="2.2" stroke-linecap="round"/>`; });
   /* 각 표시 */
-  (o.marks||[]).forEach(m=>{ const a1=m.ext?inc(m.v):ph[m.v], sw=m.ext?180-dI[m.v]:dI[m.v], q=m.lab==='?';
-    const r=m.r||(sw<45?30:24), c=S[m.v], P1=[c[0]+r*cosd(a1),c[1]-r*sind(a1)], P2=[c[0]+r*cosd(a1+sw),c[1]-r*sind(a1+sw)];
+  const MK=(o.marks||[]).map(m=>{ const a1=m.ext?inc(m.v):ph[m.v], sw=m.ext?180-dI[m.v]:dI[m.v]; return {m,a1,sw,r:m.r||(sw<45?30:24),c:S[m.v]}; });
+  MK.forEach(({m,a1,sw,r,c})=>{ const q=m.lab==='?', P1=[c[0]+r*cosd(a1),c[1]-r*sind(a1)], P2=[c[0]+r*cosd(a1+sw),c[1]-r*sind(a1+sw)];
     const col=q?'#e5484d':m.ext?'#2f5bea':'#e8590c', bg=q?'#ffe3e3':m.ext?'#dbe4ff':'#ffe8cc';
-    g+=`<path d="M${f1(c[0])},${f1(c[1])} L${f1(P1[0])},${f1(P1[1])} A${r},${r} 0 ${sw>180?1:0} 0 ${f1(P2[0])},${f1(P2[1])} Z" fill="${bg}" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>`;
-    if(m.lab){ const b=a1+sw/2, dd=Math.min(64,Math.max(r+17, 19/Math.sin(Math.max(sw,12)*Math.PI/360)));
-      g+=`<text x="${f1(c[0]+dd*cosd(b))}" y="${f1(c[1]-dd*sind(b)+6)}" text-anchor="middle" font-size="${q?20:17}" font-weight="800" fill="${q?'#e5484d':'#1f2433'}" font-family="${FONT}">${m.lab}</text>`; } });
+    g+=`<path d="M${f1(c[0])},${f1(c[1])} L${f1(P1[0])},${f1(P1[1])} A${r},${r} 0 ${sw>180?1:0} 0 ${f1(P2[0])},${f1(P2[1])} Z" fill="${bg}" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/>`; });
+  /* 12.07 글자 자리 — 다른 글자·변·각 표시와 겹치지 않는 첫 자리를 골라요 (안쪽 → 더 안쪽 → 바깥쪽) */
+  const SEG=edges.map(i=>[S[i],S[(i+1)%n]]);
+  MK.forEach(({m,a1})=>{ if(!m.ext) return; const d=inc(m.v); SEG.push([S[m.v],T([V[m.v][0]+eL*cosd(d),V[m.v][1]+eL*sind(d)])]); });
+  let LBL=''; const PL=[], hit=(B,pad)=>{ const [x0,y0,x1,y1]=[B[0]-pad,B[1]-pad,B[2]+pad,B[3]+pad];
+    if(x0<2||y0<2||x1>W-2||y1>H-2) return 1;
+    if(PL.some(P=>!(P[2]<x0||P[0]>x1||P[3]<y0||P[1]>y1))) return 1;
+    if(SEG.some(([a,b])=>{ for(let k=0;k<=16;k++){ const x=a[0]+(b[0]-a[0])*k/16, y=a[1]+(b[1]-a[1])*k/16; if(x>x0&&x<x1&&y>y0&&y<y1) return 1; } return 0; })) return 1;
+    return MK.some(K=>{ const cx=Math.max(x0,Math.min(K.c[0],x1)), cy=Math.max(y0,Math.min(K.c[1],y1)); return Math.hypot(cx-K.c[0],cy-K.c[1])<K.r-1; }); };
+  MK.slice().sort((A,B)=>(A.m.lab==='?')-(B.m.lab==='?')||A.sw-B.sw).forEach(({m,a1,sw,r,c})=>{ if(!m.lab) return;
+    const q=m.lab==='?', fs=q?20:17, w=q?14:String(m.lab).length*9.6, h=17, b=a1+sw/2;
+    const base=Math.min(64,Math.max(r+15, 17/Math.sin(Math.max(sw,12)*Math.PI/360)));
+    const C=[base,base+9,base+18,base+28,r+12].map(dd=>[b,dd]).concat([r*.3+20,r*.3+30].map(dd=>[b+180,dd]),[[a1-14,r+14],[a1+sw+14,r+14]]);
+    const box=([bb,dd])=>{ const x=c[0]+dd*cosd(bb), y=c[1]-dd*sind(bb); return [x-w/2,y-h/2,x+w/2,y+h/2]; };
+    let B=null; for(const p of [7,3,1]){ B=C.map(box).find(bx=>!hit(bx,p)); if(B) break; } B=B||box(C[0]); PL.push(B);
+    LBL+=`<text x="${f1((B[0]+B[2])/2)}" y="${f1((B[1]+B[3])/2+6)}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${q?'#e5484d':'#1f2433'}" font-family="${FONT}">${m.lab}</text>`; });
   /* 변 */
   edges.forEach(i=>{ const a=S[i], b=S[(i+1)%n];
     g+=`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="#2f3640" stroke-width="2.4" stroke-linecap="round"/>`;
@@ -13100,7 +13113,7 @@ function rvFig(o){
   if(o.dots) S.forEach((p,i)=>{ g+=`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${i===o.hl?7:4.2}" fill="${i===o.hl?'#e5484d':'#2f3640'}"/>`; });
   if(o.center){ const cx=S.reduce((s,p)=>s+p[0],0)/n, cy=S.reduce((s,p)=>s+p[1],0)/n;
     g+=`<text x="${f1(cx)}" y="${f1(cy+6)}" text-anchor="middle" font-size="17" font-weight="800" fill="#868e96" font-family="${FONT}">${o.center}</text>`; }
-  return `<svg viewBox="0 0 ${W} ${H}" class="vis ang big" data-keep="1" role="img" aria-label="도형 그림">${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="vis ang big" data-keep="1" role="img" aria-label="도형 그림">${g}${LBL}</svg>`;
 }
 const DG=v=>v+'°';
 /* 1단계 — 삼각형 : i 두 내각 → 나머지 내각 · e 두 내각 → 외각 · x 외각과 한 내각 → 다른 내각 */
@@ -13112,9 +13125,9 @@ function genAGt(){ for(let g=0;g<80;g++){ const r=Math.random(), five=Math.rando
   else if(r<.75){ const c=five?ri(6,19)*5:ri(3,9)*10; if(a+c>=60&&a+c<=150) return agT('e',a,c); }
   else { const E=ri(8,15)*10, b=five?ri(6,19)*5:ri(3,10)*10; if(E-b>=30) return agT('x',E,b); } } return agT('i',50,60); }
 function agTSVG(f){
-  if(f.w==='i') return rvFig({I:[f.p,f.q,180-f.p-f.q],draw:[32,130],marks:[{v:0,lab:DG(f.p)},{v:1,lab:DG(f.q)},{v:2,lab:'?'}]});
-  if(f.w==='e') return rvFig({I:[f.p,180-f.p-f.q,f.q],draw:[32,130],marks:[{v:0,lab:DG(f.p)},{v:2,lab:DG(f.q)},{v:1,ext:1,lab:'?'}]});
-  return rvFig({I:[f.q,180-f.p,f.p-f.q],draw:[32,130],marks:[{v:0,lab:DG(f.q)},{v:1,ext:1,lab:DG(f.p)},{v:2,lab:'?'}]});
+  if(f.w==='i') return rvFig({I:[f.p,f.q,180-f.p-f.q],draw:[52,104],marks:[{v:0,lab:DG(f.p)},{v:1,lab:DG(f.q)},{v:2,lab:'?'}]});
+  if(f.w==='e') return rvFig({I:[f.p,180-f.p-f.q,f.q],draw:[52,104],marks:[{v:0,lab:DG(f.p)},{v:2,lab:DG(f.q)},{v:1,ext:1,lab:'?'}]});
+  return rvFig({I:[f.q,180-f.p,f.p-f.q],draw:[52,104],marks:[{v:0,lab:DG(f.q)},{v:1,ext:1,lab:DG(f.p)},{v:2,lab:'?'}]});
 }
 /* 2단계 — 대각선 : d 대각선의 총 개수 · v 한 꼭짓점에서 그은 대각선 · t 그때 생기는 삼각형 */
 const agD=(w,n)=>F({key:'AGd'+w+'_'+n, sk:'AG2', t:'angle', k:'agD', w, n, fig:true,
@@ -13144,7 +13157,7 @@ const agE=(w,n,A,q)=>F({key:'AGe'+w+'_'+n+(A?'_'+A.join('_')+'_'+q:''), sk:'AG4'
 const AG_NR=[5,6,8,9,10,12,15,18,20];
 function genAGe(){ const r=Math.random();
   if(r<.35) return agE('x',pickOne([3,4,5,6,8,9,10,12]));
-  if(r<.6){ const n=Math.random()<.7?4:5; for(let g=0;g<300;g++){ const A=[]; let s=0; for(let i=0;i<n-1;i++){ const v=ri(4,13)*10; A.push(v); s+=v; }
+  if(r<.6){ const n=Math.random()<.8?4:5; for(let g=0;g<300;g++){ const A=[]; let s=0; for(let i=0;i<n-1;i++){ const v=ri(4,13)*10; A.push(v); s+=v; }
       const l=360-s; if(l>=30&&l<=130){ A.push(l); return agE('u',n,shuffle(A),ri(0,n-1)); } } return agE('u',4,[80,100,90,90],0); }
   return r<.85?agE('n',pickOne(AG_NR)):agE('k',pickOne([4,5,6,8,10,12])); }
 function agESVG(f){
@@ -13182,9 +13195,9 @@ function srFig(f){
     const A=P(62,r), D=P(182,1);
     const poly=(p,fl,st)=>`<polygon points="${p.map(v=>v.join(',')).join(' ')}" fill="${fl}" stroke="${st}" stroke-width="2.4" stroke-linejoin="round"/>`;
     g+=poly(A,'#fff4e6','#e8590c')+poly(D,'#eef2fe','#2f5bea');
-    const lab=['A','B','C'], lab2=['D','E','F'], off=[[-10,16],[10,16],[0,-8]];
+    const lab=['A','B','C'], lab2=['D','E','F'], off=[[-10,16],[5,16],[0,-8]], off2=[[-5,16],[10,16],[0,-8]];
     A.forEach((p,i)=>g+=tx(p[0]+off[i][0],p[1]+off[i][1],lab[i],'#868e96',13));
-    D.forEach((p,i)=>g+=tx(p[0]+off[i][0],p[1]+off[i][1],lab2[i],'#868e96',13));
+    D.forEach((p,i)=>g+=tx(p[0]+off2[i][0],p[1]+off2[i][1],lab2[i],'#868e96',13));
     const m=f.m, n=f.n, q=f.q, k=f.kk;
     const bS=`${m*q}`, bB=`${n*q}`;
     g+=tx((A[0][0]+A[1][0])/2,184,bS+' cm','#d9480f')+tx((D[0][0]+D[1][0])/2,184,bB+' cm','#2f5bea');
@@ -13192,16 +13205,15 @@ function srFig(f){
       const mid=(p,q2)=>[(p[0]+q2[0])/2,(p[1]+q2[1])/2];
       const a=mid(A[0],A[2]), d=mid(D[0],D[2]);
       g+=tx(a[0]-8,a[1]+4,sS,col(sS,'#d9480f'),17,'end')+tx(d[0]-8,d[1]+4,sB,col(sB,'#2f5bea'),17,'end'); }
-    if(f.w==='p'){ g+=tx(A[0][0]+B*r*.42,150,`둘레 ${m*k}`,'#d9480f',14)+tx(D[0][0]+B*.42,146,'둘레 ?','#e5484d',16); }
+    if(f.w==='p'){ g+=tx((A[0][0]+A[2][0])/2-8,(A[0][1]+A[2][1])/2+4,`둘레 ${m*k}`,'#d9480f',15,'end')+tx(D[0][0]+B*.42,146,'둘레 ?','#e5484d',16); }
     g+=tx(160,22,'△ABC ∽ △DEF','#495057',15);
   } else if(!vol){ const w2=120, h2=84, w1=w2*r, h1=h2*r, y=150;
     g+=`<rect x="${(80-w1/2).toFixed(1)}" y="${(y-h1).toFixed(1)}" width="${w1.toFixed(1)}" height="${h1.toFixed(1)}" rx="3" fill="#fff4e6" stroke="#e8590c" stroke-width="2.4"/>`;
     g+=`<rect x="${(230-w2/2).toFixed(1)}" y="${(y-h2).toFixed(1)}" width="${w2}" height="${h2}" rx="3" fill="#eef2fe" stroke="#2f5bea" stroke-width="2.4"/>`;
     const m=f.m, n=f.n;
     if(f.k==='srA'){ g+=tx(80,174,`${m*f.q} cm`,'#d9480f')+tx(230,174,`${n*f.q} cm`,'#2f5bea');
-      if(f.kk){ g+=tx(80,y-h1/2+6,`${m*m*f.kk}`,'#d9480f',16)+tx(80,y-h1/2+22,'cm²','#d9480f',11)+tx(230,y-h2/2+7,'?','#e5484d',22); } }
-    else { const K=f.kk?f.kk*f.kk:1; g+=tx(80,y-h1/2+6,`${m*m*K}`,'#d9480f',16)+tx(230,y-h2/2+6,`${n*n*K}`,'#2f5bea',18);
-      g+=tx(80,y-h1/2+21,'cm²','#d9480f',11)+tx(230,y-h2/2+22,'cm²','#2f5bea',11);
+      if(f.kk){ g+=tx(80,y-h1/2+8,`${m*m*f.kk}<tspan font-size="11" dx="1">cm²</tspan>`,'#d9480f',16)+tx(230,y-h2/2+7,'?','#e5484d',22); } }
+    else { const K=f.kk?f.kk*f.kk:1; g+=tx(80,y-h1/2+8,`${m*m*K}<tspan font-size="11" dx="1">cm²</tspan>`,'#d9480f',16)+tx(230,y-h2/2+8,`${n*n*K}<tspan font-size="11" dx="1">cm²</tspan>`,'#2f5bea',18);
       if(f.kk) g+=tx(80,174,'? cm','#e5484d')+tx(230,174,`${n*f.kk} cm`,'#2f5bea'); }
     g+=tx(160,24,'닮은 두 직사각형','#495057',15);
   } else { const cube=(cx,by,s,col,str)=>{ const dx=s*.36, dy=s*.26, h=s*.8;
@@ -13212,9 +13224,8 @@ function srFig(f){
     g+=cube(76,y,s1,'#fff4e6','#e8590c')+cube(222,y,s2,'#eef2fe','#2f5bea');
     const m=f.m, n=f.n;
     if(f.k==='srA'){ g+=tx(76,180,`${m*f.q} cm`,'#d9480f')+tx(222,180,`${n*f.q} cm`,'#2f5bea');
-      if(f.kk){ g+=tx(76,y-s1*.4+6,`${m*m*m*f.kk}`,'#d9480f',15)+tx(76,y-s1*.4+20,'cm³','#d9480f',10)+tx(222,y-s2*.4+8,'?','#e5484d',24); } }
-    else { const K=f.kk?f.kk*f.kk*f.kk:1; g+=tx(76,y-s1*.4+6,`${m*m*m*K}`,'#d9480f',15)+tx(222,y-s2*.4+6,`${n*n*n*K}`,'#2f5bea',18);
-      g+=tx(76,y-s1*.4+20,'cm³','#d9480f',10)+tx(222,y-s2*.4+22,'cm³','#2f5bea',11);
+      if(f.kk){ g+=tx(76,y-s1*.4+8,`${m*m*m*f.kk}<tspan font-size="10" dx="1">cm³</tspan>`,'#d9480f',15)+tx(222,y-s2*.4+8,'?','#e5484d',24); } }
+    else { const K=f.kk?f.kk*f.kk*f.kk:1; g+=tx(76,y-s1*.4+8,`${m*m*m*K}<tspan font-size="10" dx="1">cm³</tspan>`,'#d9480f',15)+tx(222,y-s2*.4+8,`${n*n*n*K}<tspan font-size="11" dx="1">cm³</tspan>`,'#2f5bea',18);
       if(f.kk) g+=tx(76,180,'? cm','#e5484d')+tx(222,180,`${n*f.kk} cm`,'#2f5bea'); }
     g+=tx(160,24,'닮은 두 직육면체','#495057',15);
   }
