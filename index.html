@@ -1895,6 +1895,26 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .pzlock{text-align:center;display:flex;flex-direction:column;gap:9px;align-items:center;padding:6px 0}.pzlk{font-size:40px}.pzlock small{color:var(--dim);font-size:12.5px;line-height:1.5}
 .pzbar{width:100%;max-width:240px;height:10px;border-radius:99px;background:#eef0f5;overflow:hidden}.pzbar i{display:block;height:100%;background:#12a05c;border-radius:99px}
 .btn.rmpzb small{font-size:11px;color:#8a6d00}
+.rmrooms{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:0 0 6px}
+.rmrooms button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;color:#3b4256}
+.rmrooms button.on{background:#1f2433;color:#fff;border-color:#1f2433}.rmrooms button.lk{border-style:dashed;color:#8a90a2}.rmrooms small{font-size:10.5px;opacity:.8}
+.rmdoor{position:absolute;z-index:5;cursor:pointer;display:flex;align-items:center}
+.rmdoor i{position:absolute;inset:0;background:linear-gradient(90deg,#3a2c22,#7a5a3e);border-radius:6px}
+.rmdoor.r i{background:linear-gradient(270deg,#3a2c22,#7a5a3e)}
+.rmdoor.lk i{background:repeating-linear-gradient(45deg,#c9cfdb 0 4px,#e6e9f0 4px 8px);opacity:.9}
+.rmdoor span{position:absolute;top:-22px;white-space:nowrap;font-size:10.5px;font-weight:900;background:#fff;color:#3b4256;border-radius:99px;padding:1px 7px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.rmdoor.l span{left:2px}.rmdoor.r span{right:2px}
+.rmworld.slR{animation:rmSlR .35s ease-out}.rmworld.slL{animation:rmSlL .35s ease-out}
+@keyframes rmSlR{from{transform:translateX(40px);opacity:.3}}@keyframes rmSlL{from{transform:translateX(-40px);opacity:.3}}
+.rmplan{display:flex;gap:3px}.rmplan i{width:20px;height:16px;border-radius:3px;border:1.5px dashed #c5cbd8}.rmplan i.has{border-style:solid;border-color:#9aa3b5;background:#f1ece2}.rmplan i.hi{border-color:#2f5bea;background:#dfe7ff;border-style:solid}.rmplan.sp{font-size:26px}
+.rmpick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:linear-gradient(90deg,#fff6d1,#fff);border:1.5px solid #f2d27a;border-radius:12px;padding:8px 10px;margin-bottom:10px}
+.rmpick span{font-weight:800}.rmpick small{color:var(--dim);font-size:11.5px;flex:1}.rmpick em{font-style:normal;font-weight:900;color:#b7791f}
+.rmvt,.rmvs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;align-items:center}.rmvt button,.rmvs button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.rmvt button.on,.rmvs button.on{background:#1f2433;color:#fff;border-color:#1f2433}.rmvs label{font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:3px;margin-left:auto}
+.rmvl{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+.rmvi{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px;font:inherit;cursor:pointer}
+.rmvi b{font-size:14px}.rmvi small{grid-column:1;color:var(--dim);font-size:11.5px}.rmvi span{grid-row:1/3;grid-column:2;align-self:center;font-weight:900}
+.mpchip.rmpkc{border:0;cursor:pointer;background:#fff6d1;font:inherit;font-weight:800;font-size:12.5px}
 .btn.rmpzb{background:#f1fbf5;border-color:#bfe8cf;color:#12804a}.pzdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e5484d;margin-left:3px;vertical-align:2px}
 .pzhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.pzhead .ok{color:#12a05c;font-weight:800;font-size:13px}.pzhead .cn{font-size:12.5px;font-weight:800;color:#8a6d00;background:#fff6d1;border-radius:99px;padding:2px 8px}
 .pzrule{font-size:12.5px;color:var(--dim);margin:6px 0 10px;line-height:1.5;word-break:keep-all}
@@ -3025,7 +3045,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.07 01:00';
+const APP_VER='12.07 02:00';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -16395,7 +16415,8 @@ function mergeFrom(u){
   ME.ownS=uniq(ownShapes(),u.ownS).filter(k=>CH_SHAPES.some(x=>x.k===k));
   ME.ownC=uniq(ownColors(),u.ownC).filter(k=>CH_COLORS.some(x=>x.k===k));
   if(u.rm&&typeof u.rm==='object'){ const a=ME.rm||(ME.rm={}), b=u.rm; a.lv=Math.max(a.lv||0,b.lv||0); if(b.st) a.st=1; if(b.pz&&(!a.pz||(b.pz.d||0)>(a.pz.d||0))) a.pz=b.pz;
-    if(b.rf) a.rf=Object.assign({},b.rf,a.rf||{});
+    if(b.rf) a.rf=Object.assign({},b.rf,a.rf||{}); if(b.ex) a.ex=Object.assign({},b.ex,a.ex||{}); if(a.rf&&a.rf.lv) a.lv=0;
+    if(b.tm&&(!a.tm||b.tm.d>a.tm.d||(b.tm.d===a.tm.d&&(b.tm.s||0)>(a.tm.s||0)))) a.tm=b.tm;
     a.inv=Object.assign({},b.inv||{},a.inv||{}); Object.keys(b.inv||{}).forEach(k=>{ a.inv[k]=Math.max(+a.inv[k]||0,+b.inv[k]||0); });
     a.fl=uniq(arr(a.fl),arr(b.fl)); a.wl=uniq(arr(a.wl),arr(b.wl)); Object.keys(a.rf||{}).forEach(k=>{ if(!RM_IT(k)) delete a.inv[k]; }); }
   if(u.grd&&typeof u.grd==='object'){ const G0=ME.grd||(ME.grd={}); Object.keys(u.grd).forEach(k=>{ const v=+u.grd[k]||0; if(v&&(!G0[k]||v<G0[k])) G0[k]=v; }); }
@@ -17493,7 +17514,7 @@ function paintTLive(){
     ${T_RO?'':`    <div class="btlab" style="margin-top:16px">👥 학생끼리 대화 <button class="btn sm" id="tDmTog">${TDM.off?'꺼져 있어요 · 켜기':'켜져 있어요 · 끄기'}</button></div>
     <div class="btkhelp">학생들은 '👥 친구'에서 접속한 친구에게 말을 걸고 대전을 신청할 수 있어요. 험한 말은 ○○ 로 가려지고, 아래에서 최근 대화를 볼 수 있어요.</div>
     <div id="tDmLog" class="dmlogs"></div>
-    <div class="btlab" style="margin-top:16px">🏠 마이룸 <button class="btn sm" id="tRmLogB">💬 말풍선 기록 보기</button> <button class="btn sm" id="tRmGbB">📒 방명록 모아보기</button></div>
+    <div class="btlab" style="margin-top:16px">🏠 마이룸 <button class="btn sm" id="tRmLogB">💬 말풍선 기록 보기</button> <button class="btn sm" id="tRmGbB">📒 방명록 모아보기</button> <button class="btn sm" id="tRmStB">🏠 지금 마이룸 · 머문 시간</button> <button class="btn sm" id="tRmPkB">🏆 이번 주의 방 고르기</button></div>
     <div class="btkhelp">마이룸 열기·닫기는 '모드 열기' 탭에 있어요. 말풍선은 '학생끼리 대화'를 끄면 함께 꺼져요.</div>
     <div id="tRmLog" class="dmlogs"></div>
 `}
@@ -17501,6 +17522,8 @@ function paintTLive(){
   if(!T_RO){ tDmWatch(); paintTDmLog(); }
   if(el('tDmTog')) el('tDmTog').onclick=async()=>{ await dbSet('config/dmOff',TDM.off?null:true); toast(TDM.off?'학생끼리 대화를 켰어요':'학생끼리 대화를 껐어요'); };
   if(el('tRmGbB')) el('tRmGbB').onclick=()=>tRmGb();
+  if(el('tRmStB')) el('tRmStB').onclick=()=>tRmStay();
+  if(el('tRmPkB')) el('tRmPkB').onclick=()=>tRmPick();
   if(el('tRmLogB')) el('tRmLogB').onclick=async()=>{ const v=await dbGet('roomChat',{})||{}, L=[];
     Object.entries(v).forEach(([own,o])=>Object.values(o||{}).forEach(m=>m&&L.push(Object.assign({own},m))));
     L.sort((a,b)=>(b.at||0)-(a.at||0));
@@ -17516,6 +17539,24 @@ async function tRmGb(){
   const box=el('tRmLog'); if(!box) return;
   box.innerHTML=`<div class="btkhelp">방명록 ${L.length}개 · 🚩 신고 ${L.filter(m=>m.rpn).length}개</div>`+(L.slice(0,150).map(m=>`<div class="dmlog${m.rpn?' rp':''}">${m.rpn?`<em class="rpn">🚩 ${m.rpn}</em> `:''}<b>${esc(m.f)}</b> → <small>${esc(m.own)} 방</small> ${esc(m.x)} <small>${new Date(m.at||0).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small> <button class="btn sm" data-gbdel="${esc(m.own)}/${esc(m.id)}">지우기</button></div>`).join('')||'<div class="cempty">방명록이 없어요</div>');
   box.querySelectorAll('[data-gbdel]').forEach(b=>b.onclick=async()=>{ await dbSet('roomGb/'+b.dataset.gbdel,null); toast('지웠어요'); tRmGb(); });
+}
+/* 12.07 선생님 — 지금 누가 어느 방에 있는지 · 오늘 마이룸에 머문 시간 */
+async function tRmStay(){
+  const box=el('tRmLog'); if(!box) return; const lv=await dbGet('roomLive',{})||{}, now=serverNow(), here=[];
+  Object.entries(lv).forEach(([own,o])=>Object.entries(o||{}).forEach(([sid,p])=>{ if(p&&now-(p.at||0)<20000) here.push({own,sid,rm:p.rm||'c'}); }));
+  const d=todayKey(), T=Object.entries(tUsers||{}).map(([sid,u])=>({sid,s:(u&&u.rm&&u.rm.tm&&u.rm.tm.d===d)?u.rm.tm.s||0:0})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  const mm=x=>x>=60?Math.round(x/60)+'분':x+'초';
+  box.innerHTML=`<div class="btkhelp">🟢 지금 마이룸에 ${here.length}명</div>`+(here.map(x=>`<div class="dmlog"><b>${esc(x.sid)}</b> → ${esc(x.own)} 학생의 ${RM_SUBN[x.rm]||'방'}</div>`).join('')||'<div class="cempty">지금 마이룸에 있는 학생이 없어요</div>')
+    +`<div class="btkhelp" style="margin-top:10px">⏱ 오늘 마이룸에 머문 시간 (3분마다 · 나갈 때 기록)</div>`+(T.slice(0,60).map(x=>`<div class="dmlog"><b>${esc(x.sid)}</b> ${mm(x.s)}</div>`).join('')||'<div class="cempty">오늘 기록이 없어요</div>');
+}
+/* 12.07 선생님 — 이번 주의 방 고르기 (학생 놀러 가기 · 마이페이지에 보여요) */
+async function tRmPick(){
+  const box=el('tRmLog'); if(!box) return; const [rooms,likes,pick]=await Promise.all([dbGet('rooms',{}),dbGet('roomLike',{}),dbGet('config/roomPick',null)]);
+  const L=Object.entries(rooms||{}).filter(([s,d])=>d&&/^\d{5}$/.test(s)&&!isTestSid(s)&&rmItN(d)>0).map(([s,d])=>({s,d,lk:Object.keys((likes||{})[s]||{}).length,n:rmItN(d)})).sort((a,b)=>b.lk-a.lk||b.n-a.n);
+  box.innerHTML=`<div class="btkhelp">🏆 지금 이번 주의 방: <b>${pick&&pick.sid?esc(pick.sid+' · '+(pick.nm||'')):'없음'}</b> ${pick&&pick.sid?'<button class="btn sm" data-unpick>내리기</button>':''}</div>`
+    +(L.slice(0,80).map(x=>`<div class="dmlog"><b>${esc(x.s)}</b> ${esc(x.d.nm||'')} <small>❤️ ${x.lk} · 물건 ${x.n}개</small> <button class="btn sm${pick&&pick.sid===x.s?' primary':''}" data-pick="${esc(x.s)}">${pick&&pick.sid===x.s?'선정됨':'이 방 고르기'}</button></div>`).join('')||'<div class="cempty">꾸민 방이 없어요</div>');
+  box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=async()=>{ const sid=b.dataset.pick, d=(rooms||{})[sid]||{}; await dbSet('config/roomPick',{sid,nm:d.nm||'',at:serverNow()}); toast(`${sid} 방을 이번 주의 방으로 골랐어요`); tRmPick(); });
+  const u=box.querySelector('[data-unpick]'); if(u) u.onclick=async()=>{ await dbSet('config/roomPick',null); toast('내렸어요'); tRmPick(); };
 }
 async function tOpenChat(sid){
   const o=chatBox('ovTChat'); o.querySelector('.ctit').textContent=`💬 ${sid} 학생과 대화`;
@@ -18274,6 +18315,9 @@ function openMine(){
 }
 function openMineRepaint(){
   if(typeof paintRoomBtn==='function') paintRoomBtn();
+  if(ME&&!ME.guest) Promise.all([dbGet('roomLike/'+ME.sid,{}),dbGet('config/roomPick',null)]).then(([lk,pk])=>{ const c=el('mpChips'); if(!c) return; c.querySelectorAll('.rmlkc').forEach(x=>x.remove());
+    const n=Object.keys(lk||{}).length; c.insertAdjacentHTML('beforeend',`<span class="mpchip rmlkc">🏠 마이룸 ❤️ ${n}</span>`+(pk&&pk.sid?`<button class="mpchip rmlkc rmpkc" data-pk="${esc(pk.sid)}">🏆 이번 주의 방: ${esc(pk.nm||pk.sid)}</button>`:''));
+    const b=c.querySelector('.rmpkc'); if(b) b.onclick=()=>openRoom(b.dataset.pk); });
   el('mpAv').innerHTML=avatarSVG(ME.ch);
   const myTtl=typeof achTitle==='function'?achTitle(ME.ttl):'';
   el('mpSid').innerHTML=(myTtl?`<span class="ttltag">${esc(myTtl)}</span>`:'')+esc(ME.nk||ME.sid)+(ME.nk?`<small class="nsid">${esc(ME.sid)}</small>`:'');
@@ -21108,7 +21152,9 @@ const RM_GONE={arcade:[1500,'게임기'],portal:[2800,'보스 포털'],gb:[200,'
 function rmRefund(){ const r=rmMine(); r.rf=r.rf||{}; let c=0; const nm=[];
   Object.keys(r.inv).forEach(k=>{ if(RM_IT(k)) return; const n=+r.inv[k]||0, g=RM_GONE[k];
     if(!r.rf[k]&&n>0&&g){ c+=g[0]*n; nm.push(g[1]); } r.rf[k]=1; delete r.inv[k]; });
-  if(c){ ME.coin+=c; setTimeout(()=>toast(`🔁 ${nm.join(', ')}이(가) 목록에서 빠져서 ${c}코인을 돌려드렸어요`),900); }
+  if((r.lv||0)>0&&!r.rf.lv){ const v=r.lv>=2?RM_LV_P[1]+RM_LV_P[2]:RM_LV_P[1]; c+=v; nm.push('방 넓히기'); }
+  if(r.rf.lv||r.lv) r.lv=0; if(nm.includes('방 넓히기')) r.rf.lv=1;
+  if(c){ ME.coin+=c; setTimeout(()=>toast(`🔁 ${nm.join(', ')} — 마이룸이 바뀌어서 ${c}코인을 돌려드렸어요${nm.includes('방 넓히기')?' — 이제 🚪 새 방 열기로 옆방을 이어 붙여요':''}`),900); }
   return c>0; }
 /* 12.06 게임 안 확인 창 — 브라우저 기본 창(confirm·prompt) 대신 */
 function uiAsk(o){ return new Promise(res=>{ let d=el('ovAsk'); if(!d){ d=document.createElement('div'); d.className='overlay'; d.id='ovAsk'; d.style.zIndex=10050; document.body.appendChild(d); }
@@ -21133,6 +21179,13 @@ const RM_WL=[{k:'plain',n:'기본 벽',p:0,a:'#f8f2e8'},{k:'stripe',n:'줄무늬
   {k:'chalk',n:'칠판 벽',p:500,a:'#2f5d4a'},{k:'formula',n:'공식 벽지',p:900,a:'#fdf7e7',f:1,ms:1},{k:'galaxy',n:'은하수 벽',p:2200,a:'#241a5c',star:1,hs:1},
   {k:'royal',n:'왕실 벽지',p:4000,a:'#5a2340',roy:1},{k:'aurw',n:'오로라 벽',p:6000,a:'#0f1638',aur:1}];
 let ROOM=null;   /* 지금 들어가 있는 방 */
+/* 12.07 멀티룸 — 10×8 방을 옆으로 이어 붙여요. rooms/{주인} 바로 아래가 메인 방, sub.r · sub.l 이 오른쪽·왼쪽 방
+   ROOM.all = 집 전체, ROOM.cur = 'c'|'r'|'l', ROOM.data = 지금 보고 있는 방 */
+const RM_EX={r:{n:'오른쪽 방',p:7000,need:null,ic:'🔬'},l:{n:'왼쪽 방',p:18000,need:'r',ic:'🎮'}}, RM_SUBN={c:'메인 방',r:'오른쪽 방',l:'왼쪽 방'}, RM_ORD=['l','c','r'];
+function rmSub(all,k){ if(!k||k==='c') return all; all.sub=all.sub||{}; return all.sub[k]||(all.sub[k]={it:{},fl:'plain',wl:'plain'}); }
+function rmHas(k){ if(k==='c') return true; const A=ROOM&&ROOM.all; if(ROOM&&ROOM.mine) return !!(rmMine().ex||{})[k]; return !!(A&&A.ex&&A.ex[k]); }
+const rmNb=d=>RM_ORD[RM_ORD.indexOf(ROOM.cur)+d]||null;
+function rmAllIt(){ const A=ROOM&&ROOM.all; if(!A) return []; return [A.it||{},...Object.values(A.sub||{}).map(x=>(x&&x.it)||{})].flatMap(o=>Object.values(o)); }
 const rmMine=()=>{ const r=ME.rm||(ME.rm={}); r.inv=r.inv||{}; r.fl=arr(r.fl); r.wl=arr(r.wl); if(!r.fl.includes('plain')) r.fl.unshift('plain'); if(!r.wl.includes('plain')) r.wl.unshift('plain'); r.lv=r.lv||0; return r; };
 /* 12.06 마이룸은 선생님이 '모드 열기' 탭에서 열어야 쓸 수 있어요 (처음에는 닫혀 있어요 · 시험용 계정은 늘 열림) */
 const roomOpen=()=>testAll()||!!(CFG.room&&CFG.room.open===true);
@@ -21140,8 +21193,8 @@ const roomOpen=()=>testAll()||!!(CFG.room&&CFG.room.open===true);
 const RM_INV={};
 const rmInvOk=o=>isTestSid(o)&&!!RM_INV[o]&&Date.now()-RM_INV[o]<6*3600e3;
 const rmTier=x=>x.hs&&!hsItemOpen()?'h':x.ms&&!msOpen()?'m':'';
-function rmPlacedCount(k){ return ROOM&&ROOM.data?Object.values(ROOM.data.it||{}).filter(i=>i&&i.k===k&&!i.tr).length:0; }
-function rmName(u,sid){ return (u&&u.nm)||((whoPlain(sid)||sid)+'의 방'); }
+function rmPlacedCount(k){ return ROOM&&ROOM.data?rmAllIt().filter(i=>i&&i.k===k&&!i.tr).length:0; }
+function rmName(u,sid){ if(u&&u.nm) return u.nm; const c=ROOM&&ROOM.data===u&&ROOM.cur!=='c'?ROOM.cur:'c'; return (whoPlain(sid)||sid)+'의 '+(c==='c'?'방':RM_SUBN[c]); }
 
 async function openRoom(owner){
   if(!ME) return;
@@ -21162,22 +21215,30 @@ async function openRoom(owner){
   if(data.ban&&data.ban[ME.sid]&&serverNow()-data.ban[ME.sid]<10*60000) return toast('지금은 이 방에 들어갈 수 없어요');
   if(owner!==ME.sid){ const lv=await dbGet('roomLive/'+owner,{})||{}, n=Object.entries(lv).filter(([s,p])=>s!==ME.sid&&p&&serverNow()-(p.at||0)<20000).length;
     if(n>=RM_MAX) return toast(`방이 꽉 찼어요 (최대 ${RM_MAX}명)`); }
-  const sz=RM_SZ[Math.min(2,data.lv||0)];
-  ROOM={own:owner, mine:owner===ME.sid, data, W:sz[0], H:sz[1], me:{x:sz[0]/2, y:sz[1]-1.2, d:1, mv:0}, others:{}, keys:{}, joy:{x:0,y:0}, tgt:null,
+  const sz=owner===ME.sid||!data.lv||data.mg?RM_SZ[0]:RM_SZ[Math.min(2,data.lv||0)];   /* 예전 넓힌 방은 주인이 한 번 들어오면 10×8 로 옮겨요 */
+  ROOM={own:owner, mine:owner===ME.sid, all:data, cur:'c', data, W:sz[0], H:sz[1], stay:0, me:{x:sz[0]/2, y:sz[1]-1.2, d:1, mv:0}, others:{}, keys:{}, joy:{x:0,y:0}, tgt:null,
     edit:false, sel:null, place:null, lastSend:0, lastBeat:0, raf:0, offs:[], say:{}, ownerU:null};
+  if(ROOM.mine&&rmMigrate()) await rmSave(true);
   show('s-room'); rmBuild();
   ROOM.offs.push(await dbOn('roomLive/'+owner,v=>rmLive(v||{})));
   ROOM.offs.push(await dbOn('roomDuel/'+owner,v=>{ if(ROOM&&ROOM.own===owner) rmDuelOn(v); }));
   ROOM.offs.push(await dbOn('roomLike/'+owner,v=>{ if(!ROOM||ROOM.own!==owner) return; v=v||{}; ROOM.likes=Object.keys(v).length; ROOM.liked=!!v[ME.sid]; rmHead(); }));
-  ROOM.offs.push(await dbOn('rooms/'+owner,v=>{ if(!ROOM||ROOM.own!==owner||!v) return; if(ROOM.mine&&(ROOM.edit||ROOM.saving)) return;
+  ROOM.offs.push(await dbOn('rooms/'+owner,v=>{ if(!ROOM||ROOM.own!==owner||!v) return; if(ROOM.mine) return;   /* 내 방은 내가 바꾼 것이 언제나 최신 */
     if(v.ban&&v.ban[ME.sid]&&serverNow()-v.ban[ME.sid]<10*60000&&!ROOM.mine){ toast('방 주인이 방에서 내보냈어요'); return rmLeave(); }
-    const lv=v.lv||0; ROOM.data=v; if(RM_SZ[lv][0]!==ROOM.W){ ROOM.W=RM_SZ[lv][0]; ROOM.H=RM_SZ[lv][1]; } rmPaintStatic(); }));
+    ROOM.all=v; if(ROOM.cur!=='c'&&!(v.ex||{})[ROOM.cur]&&!ROOM.mine) ROOM.cur='c'; ROOM.data=rmSub(v,ROOM.cur);
+    const sz=ROOM.mine||!v.lv||v.mg?RM_SZ[0]:RM_SZ[Math.min(2,v.lv)]; if(sz[0]!==ROOM.W){ ROOM.W=sz[0]; ROOM.H=sz[1]; rmLayout(); } rmPaintStatic(); rmRoomsPaint(); }));
   try{ const db=await fbInit(); if(db) db.ref(ROOT+'/roomLive/'+owner+'/'+ME.sid).onDisconnect().remove(); }catch(e){}
   rmSend(true);
   if(!ROOM.mine) dbGet('users/'+owner,null).then(u=>{ if(ROOM&&ROOM.own===owner){ ROOM.ownerU=u; rmHead(); } });
   ROOM.raf=requestAnimationFrame(rmTick);
   LIVE.last=''; if(typeof livePing==='function') livePing(true);
 }
+/* 예전에 넓힌 방(13×10 · 16×12)의 물건 — 10×8 밖에 있으면 빈자리로 옮기고, 자리가 없으면 넣어 둬요 */
+function rmMigrate(){ const R=ROOM; let ch=false; const keep=R.data;
+  ['c','r','l'].forEach(k=>{ if(k!=='c'&&!(R.all.sub||{})[k]) return; const D=rmSub(R.all,k); R.data=D;
+    Object.entries(D.it||{}).forEach(([id,it])=>{ const I=RM_IT(it&&it.k); if(!I){ delete D.it[id]; ch=true; return; }
+      if(it.x+I.w<=R.W&&(I.wall||it.y+I.h<=R.H)) return; delete D.it[id]; ch=true; const q=rmFreeSpot(it.k); if(q) D.it[id]=Object.assign(it,{x:q.x,y:q.y}); }); });
+  R.data=keep; if(!R.all.mg){ R.all.mg=1; ch=true; } return ch; }
 /* 12.06 처음 쓰는 방 — 기본 가구 세트를 한 번 받고, 빈 방이면 알맞게 놓아 줘요 */
 const RM_STARTER=[['bed',0,0],['lamp',2,0],['desk',6,0],['chair',6,1],['plant',9,0],['rugR',3,3],['window',1,-1],['clock',5,-1]];
 function rmStarter(){ const r=rmMine(); if(r.st) return false; r.st=1; RM_STARTER.forEach(([k])=>{ r.inv[k]=(r.inv[k]||0)+1; }); return true; }
@@ -21187,8 +21248,32 @@ function rmStarterPlace(d){
   RM_STARTER.forEach(([k,x,y],i)=>{ if(((r.inv[k]||0)-(used[k]||0))<=0) return; used[k]=(used[k]||0)+1; d.it['s'+i]={k,x,y,c:{bed:1,rugR:5,lamp:4,plant:2,clock:1}[k]||0}; });
   d.fl=d.fl||'plain'; d.wl=d.wl||'plain'; setTimeout(()=>{ if(ROOM&&ROOM.mine) rmSave(true); },400);
 }
+/* 마이룸에 머문 시간 (오늘) — 선생님 '지금 마이룸'에서 봐요 */
+function rmStayFlush(){ const R=ROOM; if(!R||!(R.stay>5)) return; const r=rmMine(), d=todayKey(); if(!r.tm||r.tm.d!==d) r.tm={d,s:0}; r.tm.s=Math.round((r.tm.s||0)+R.stay); R.stay=0; saveMe(); }
+/* 옆방으로 — 문으로 걸어가거나 위쪽 방 단추로 */
+function rmGo(k,tab){
+  const R=ROOM; if(!R||k===R.cur) return;
+  if(!rmHas(k)){ if(R.mine) return rmShop('size'); return toast('아직 열지 않은 방이에요'); }
+  if(R.edit&&rmTrials().n) return toast('체험 중인 물건을 먼저 사거나 빼 주세요');
+  if(R.me.st) rmStand(); R.sel=null; R.tgt=null; R.going=1; setTimeout(()=>{ if(ROOM) ROOM.going=0; },500);
+  const fromI=RM_ORD.indexOf(R.cur), toI=RM_ORD.indexOf(k);
+  R.cur=k; R.data=rmSub(R.all,k); R.skin0={fl:R.data.fl||'plain',wl:R.data.wl||'plain'};
+  if(tab){ R.me.x=R.W/2; R.me.y=R.H-1.2; } else { R.me.x=toI>fromI?.75:R.W-.75; R.me.y=R.H/2; }
+  if(rmSolidAt(R.me.x,R.me.y)){ for(let r=.5;r<6;r+=.5){ let ok=0; for(let a=0;a<12&&!ok;a++){ const x=R.me.x+Math.cos(a*Math.PI/6)*r, y=R.me.y+Math.sin(a*Math.PI/6)*r; if(!rmSolidAt(x,y)){ R.me.x=x; R.me.y=y; ok=1; } } if(ok) break; } }
+  const w=el('rmWorld'); if(w){ w.classList.remove('slL','slR'); void w.offsetWidth; w.classList.add(toI>fromI?'slR':'slL'); }
+  rmPaintStatic(); rmHead(); rmRoomsPaint(); if(R.edit) rmEditPaint(); rmSend(true);
+}
+/* 방 위쪽 — [왼쪽 방] [메인 방] [오른쪽 방] */
+function rmRoomsPaint(){
+  const b=el('rmRooms'); if(!b||!ROOM) return; const R=ROOM, cnt=k=>(k===R.cur?1:0)+Object.values(R.others).filter(o=>(o.rm||'c')===k).length;
+  const L=RM_ORD.filter(k=>rmHas(k)||R.mine);
+  if(L.length<2){ b.innerHTML=''; b.style.display='none'; return; } b.style.display='';
+  b.innerHTML=L.map(k=>{ const has=rmHas(k), n=cnt(k), E=RM_EX[k];
+    return `<button data-go="${k}" class="${k===R.cur?'on':''}${has?'':' lk'}">${has?(k==='c'?'🏠':E.ic):'🔒'} ${esc((k==='c'?R.all.nm:((R.all.sub||{})[k]||{}).nm)||RM_SUBN[k])}${!has?` <small>${E.p}</small>`:n?` <small>👥${n}</small>`:''}</button>`; }).join('');
+  b.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>rmGo(x.dataset.go,1));
+}
 async function rmLeave(silent){
-  const R=ROOM; if(!R) return; ROOM=null; clearTimeout(R.duelTm); if(el('rmOvDuel')) el('rmOvDuel').classList.remove('on');
+  const R=ROOM; if(!R) return; if(R.mine||R.stay>5){ ROOM=R; rmStayFlush(); } ROOM=null; clearTimeout(R.duelTm); if(el('rmOvDuel')) el('rmOvDuel').classList.remove('on');
   cancelAnimationFrame(R.raf); R.offs.forEach(f=>{ try{ f(); }catch(e){} });
   try{ const db=await fbInit(); if(db) db.ref(ROOT+'/roomLive/'+R.own+'/'+ME.sid).onDisconnect().cancel(); }catch(e){}
   dbSet('roomLive/'+R.own+'/'+ME.sid,null);
@@ -21199,6 +21284,7 @@ async function rmLeave(silent){
 function rmBuild(){
   const b=el('rmBody');
   b.innerHTML=`<div class="rmhead" id="rmHead"></div>
+    <div class="rmrooms" id="rmRooms"></div>
     <div class="rmstage" id="rmStage"><div class="rmworld" id="rmWorld"><div class="rmwall" id="rmWall"></div><div class="rmfloor" id="rmFloor"></div><div class="rmlayer" id="rmLayer"></div></div></div>
     <div class="rmctl" id="rmCtl">
       <div class="rmjoy" id="rmJoy"><i></i></div>
@@ -21208,7 +21294,7 @@ function rmBuild(){
         <form class="crow rmtalk" id="rmTalk"><input class="cin" id="rmIn" maxlength="40" placeholder="메시지를 써요" autocomplete="off"><button class="btn primary" type="submit">보내기</button></form></div>
     </div>
     <div class="rmedit" id="rmEdit"></div>`;
-  rmHead(); rmPaintStatic(); rmJoyBind();
+  rmHead(); rmPaintStatic(); rmRoomsPaint(); rmJoyBind();
   el('rmTalk').onsubmit=e=>{ e.preventDefault(); rmSay(el('rmIn').value); el('rmIn').value=''; el('rmIn').blur(); };
   el('rmAct').onclick=()=>rmDoAct();
   el('rmDuelB').onclick=()=>rmDuelAsk();
@@ -21222,18 +21308,18 @@ function rmHead(){
   if(!ROOM||!el('rmHead')) return;
   const n=1+Object.keys(ROOM.others).length, nm=ROOM.mine?rmName(ROOM.data,ME.sid):rmName(ROOM.data,ROOM.own);
   const ownerIn=ROOM.mine||!!ROOM.others[ROOM.own];
-  const btns=ROOM.edit?`<button class="btn sm" id="rmNmB">✏️ 방 이름</button><button class="btn sm" id="rmShopB">📏 방 넓히기</button><button class="btn sm primary" id="rmEditB">✔ 다 꾸몄어요</button>`
+  const btns=ROOM.edit?`<button class="btn sm" id="rmNmB">✏️ 방 이름</button><button class="btn sm" id="rmShopB">🚪 새 방 열기</button><button class="btn sm primary" id="rmEditB">✔ 다 꾸몄어요</button>`
     :(ROOM.mine?`<button class="btn sm primary" id="rmEditB">🎨 꾸미기</button><button class="btn sm" id="rmShopB">🛒 상점</button>`
       :`<button class="btn sm${ROOM.liked?' primary':''}" id="rmLikeB">${ROOM.liked?'❤️ 좋아요 했어요':'🤍 좋아요'}</button><button class="btn sm" id="rmHomeB">🏠 내 방</button>`)
      +(ME.guest||DM.off?'':'<button class="btn sm frbtn rmfr" onclick="openFriends()">👥 친구</button>')+`<button class="btn sm" id="rmVisitB">🚪 놀러 가기</button><button class="btn sm" id="rmInvB">📨 초대</button><button class="btn sm" id="rmGbB">📒 방명록</button><button class="btn sm" id="rmOutB">나가기</button>`;
   el('rmHead').innerHTML=`<div class="rmtt"><b>🏠 ${esc(nm)} <span class="rmcoinc" title="내 코인"><i></i>${ME.coin}</span></b><small>${ROOM.edit?'🎨 꾸미는 중 — 다 하면 오른쪽 위 단추를 눌러요':`${ROOM.mine?'내 방':`${esc(ROOM.own)}${ownerIn?' · 주인이 있어요':' · 주인은 지금 없어요'}`} · 👥 ${n}명 · ❤️ ${ROOM.likes||0}`}</small></div>
     <div class="rmbtns">${btns}</div>`;
   const on=(id,f)=>{ if(el(id)) el(id).onclick=f; };
-  on('rmEditB',()=>rmEditToggle()); on('rmShopB',()=>{ if(ROOM.edit) RM_SHOP_CAT='size'; rmShop(); }); on('rmHomeB',()=>openRoom(ME.sid));
+  on('rmEditB',()=>rmEditToggle()); on('rmShopB',()=>rmShop(ROOM.edit?'size':'fur')); on('rmHomeB',()=>openRoom(ME.sid));
   on('rmNmB',async()=>{ const v=await uiAsk({t:'✏️ 방 이름',inp:ROOM.data.nm||'',max:12,ph:'12글자까지 · 비우면 기본 이름',yes:'바꾸기'}); if(v==null||!ROOM) return; const n=dmClean(v).trim().slice(0,12); ROOM.data.nm=n||null; rmHead(); rmSave(true); });
   on('rmLikeB',()=>{ const on=!ROOM.liked; ROOM.liked=on; ROOM.likes=(ROOM.likes||0)+(on?1:-1); rmHead(); dbSet(`roomLike/${ROOM.own}/${ME.sid}`,on?serverNow():null); if(on) rmEmo('heart'); });
   on('rmVisitB',()=>rmVisitList()); on('rmInvB',()=>rmInvite()); on('rmGbB',()=>rmGuestbook()); on('rmOutB',()=>rmLeave());
-  rmDuelBtnPaint(); if(typeof DM!=='undefined'&&DM.lastN!=null) paintFriendBtn(DM.lastN);
+  rmDuelBtnPaint(); rmRoomsPaint(); if(typeof DM!=='undefined'&&DM.lastN!=null) paintFriendBtn(DM.lastN);
 }
 function rmLayout(){
   if(!ROOM||!el('rmStage')) return;
@@ -21276,6 +21362,11 @@ function rmPaintStatic(){
     e.style.cssText=`left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;z-index:${I.rug?2:I.wall?3:10+Math.round((it.y+I.h)*10)};${it.f?'transform:scaleX(-1);':''}`;
     e.innerHTML=`<svg viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}" preserveAspectRatio="none">${I.d(RM_COL[it.c||0])}</svg>`+(it.tr?`<i class="rmtrtag">체험 ${I.p}</i>`:'');
     L.appendChild(e); });
+  L.querySelectorAll('.rmdoor').forEach(x=>x.remove());
+  [-1,1].forEach(dv=>{ const k=rmNb(dv); if(!k) return; const has=rmHas(k); if(!has&&!(ROOM.mine&&!ROOM.edit)) return;
+    const e=document.createElement('div'); e.className='rmdoor '+(dv<0?'l':'r')+(has?'':' lk'); const nm=((k==='c'?ROOM.all.nm:((ROOM.all.sub||{})[k]||{}).nm))||RM_SUBN[k];
+    e.style.cssText=`top:${ROOM.wh+(ROOM.H/2-1)*T}px;height:${2*T}px;width:${Math.round(T*.42)}px;${dv<0?'left:0':'right:0'}`;
+    e.innerHTML=`<i></i><span>${dv<0?'←':''} ${has?esc(nm):'🔒 '+RM_EX[k].p} ${dv>0?'→':''}</span>`; e.onclick=ev=>{ ev.stopPropagation(); rmGo(k,1); }; L.appendChild(e); });
   rmPaintPeople(true);
   if(ROOM.edit&&!ROOM.drag) rmToolPaint();
 }
@@ -21288,7 +21379,7 @@ function rmChHTML(sid,p){
 }
 function rmPaintPeople(force){
   if(!ROOM||!el('rmLayer')) return;
-  const L=el('rmLayer'), T=ROOM.T||40, all=Object.assign({},ROOM.others,{[ME.sid]:Object.assign({},ROOM.me,{nk:ME.nk||whoPlain(ME.sid),ch:ME.ch})});
+  const L=el('rmLayer'), T=ROOM.T||40, here=Object.fromEntries(Object.entries(ROOM.others).filter(([s,o])=>(o.rm||'c')===ROOM.cur)), all=Object.assign({},here,{[ME.sid]:Object.assign({},ROOM.me,{nk:ME.nk||whoPlain(ME.sid),ch:ME.ch})});
   all[ME.sid].em=ROOM.em&&ROOM.em.e; all[ME.sid].ea=ROOM.em&&ROOM.em.at;
   Object.keys(all).forEach(sid=>{ const p=all[sid]; let e=L.querySelector(`.rmch[data-s="${sid}"]`);
     if(!e){ e=document.createElement('div'); e.className='rmch'+(sid===ME.sid?' me':''); e.dataset.s=sid; e.innerHTML=rmChHTML(sid,p); L.appendChild(e); e._ch=JSON.stringify(p.ch||{}); }
@@ -21308,9 +21399,9 @@ function rmLive(v){
     const o=ROOM.others[sid];
     if(p.say&&p.sa&&(!o||o.sa!==p.sa)&&now-p.sa<8000) rmLogAdd(sid,p.nk,p.say,p.sa);
     if(!o) ROOM.others[sid]=Object.assign({},p,{x:p.x,y:p.y,tx:p.x,ty:p.y});
-    else Object.assign(o,{tx:p.x,ty:p.y,d:p.d,nk:p.nk,ch:p.ch,say:p.say,sa:p.sa,at:p.at,st:p.st,em:p.em,ea:p.ea}); });
+    else { if((o.rm||'c')!==(p.rm||'c')){ o.x=p.x; o.y=p.y; } Object.assign(o,{tx:p.x,ty:p.y,d:p.d,nk:p.nk,ch:p.ch,say:p.say,sa:p.sa,at:p.at,st:p.st,em:p.em,ea:p.ea,rm:p.rm}); } });
   Object.keys(ROOM.others).forEach(s=>{ if(!seen[s]) delete ROOM.others[s]; });
-  rmHead();
+  rmHead(); rmRoomsPaint();
 }
 function rmSend(force){
   if(!ROOM) return; const now=Date.now();
@@ -21319,7 +21410,7 @@ function rmSend(force){
   ROOM.lastSend=now; if(!ROOM.me.mv||force) ROOM.lastBeat=now;
   const m=ROOM.me, o={x:+m.x.toFixed(2),y:+m.y.toFixed(2),d:m.d,nk:ME.nk||'',ch:ME.ch,at:serverNow()};
   if(ROOM.say.me&&serverNow()-ROOM.say.at<6000){ o.say=ROOM.say.me; o.sa=ROOM.say.at; }
-  if(m.st) o.st=m.st;
+  if(m.st) o.st=m.st; if(ROOM.cur!=='c') o.rm=ROOM.cur;
   if(ROOM.em&&serverNow()-ROOM.em.at<2500){ o.em=ROOM.em.e; o.ea=ROOM.em.at; }
   dbSet('roomLive/'+ROOM.own+'/'+ME.sid,o);
 }
@@ -21345,6 +21436,8 @@ function rmTick(ts){
   else rmSend(false);
   Object.values(R.others).forEach(o=>{ o.mv=Math.hypot(o.tx-o.x,o.ty-o.y)>.03; o.x+=(o.tx-o.x)*Math.min(1,dt*9); o.y+=(o.ty-o.y)*Math.min(1,dt*9); });
   rmPaintPeople(false); rmNear();
+  if(!R.edit&&L>.3&&Math.abs(R.me.y-R.H/2)<1.05&&!R.going){ const k=R.me.x<.6&&vx<-.3?rmNb(-1):R.me.x>R.W-.6&&vx>.3?rmNb(1):null; if(k&&rmHas(k)) rmGo(k); }
+  if(!document.hidden){ R.stay+=dt; if(R.stay>180) rmStayFlush(); }
   if(ts-(R.fitT||0)>110){ R.fitT=ts; rmFitAll(); }
   R.raf=requestAnimationFrame(rmTick);
 }
@@ -21581,8 +21674,9 @@ function rmToolPaint(){
 let RM_SAVE_T=null;
 /* 12.06 체험 — 안 산 물건·바닥·벽지도 꾸미기에서 놓아 볼 수 있어요. 저장·친구 화면에는 산 것만 나가요 */
 function rmClean(src){ const d=JSON.parse(JSON.stringify(src)), r=rmMine();
-  Object.keys(d.it||{}).forEach(id=>{ if(d.it[id]&&d.it[id].tr) delete d.it[id]; });
-  ['fl','wl'].forEach(kd=>{ if(d[kd]&&!r[kd].includes(d[kd])) d[kd]=(ROOM&&ROOM.skin0&&ROOM.skin0[kd])||'plain'; });
+  [['c',d],...Object.entries(d.sub||{})].forEach(([k,D])=>{ if(!D) return;
+    Object.keys(D.it||{}).forEach(id=>{ if(D.it[id]&&D.it[id].tr) delete D.it[id]; });
+    ['fl','wl'].forEach(kd=>{ if(D[kd]&&!r[kd].includes(D[kd])) D[kd]=(ROOM&&ROOM.cur===k&&ROOM.skin0&&ROOM.skin0[kd])||'plain'; }); });
   return d; }
 function rmTrials(){ const L=[], R=ROOM; if(!R||!R.data) return {L,n:0,p:0}; const r=rmMine();
   Object.entries(R.data.it||{}).forEach(([id,it])=>{ const I=it&&it.tr&&RM_IT(it.k); if(I) L.push({kind:'it',k:it.k,id,n:I.n,p:I.p,x:I}); });
@@ -21610,9 +21704,9 @@ function rmTrialAsk(){
 }
 function rmSave(now){
   if(!ROOM||!ROOM.mine) return; clearTimeout(RM_SAVE_T);
-  const go=async()=>{ if(!ROOM||!ROOM.mine) return; ROOM.saving=1; const d=rmClean(ROOM.data); d.lv=rmMine().lv; d.at=Date.now();
+  const go=async()=>{ if(!ROOM||!ROOM.mine) return; ROOM.saving=1; const d=rmClean(ROOM.all); d.lv=0; d.mg=1; d.ex=Object.assign({},rmMine().ex||{}); d.at=Date.now();
     const ok=await dbSet('rooms/'+ME.sid,d); ROOM&&(ROOM.saving=0); if(!ok&&FB_READY) toast('방을 저장하지 못했어요 — 인터넷 연결을 확인해 주세요'); };
-  if(now) go(); else RM_SAVE_T=setTimeout(go,700);
+  if(now) return go(); RM_SAVE_T=setTimeout(go,700);
 }
 function rmOv(id,title){
   let o=el(id); if(!o){ o=document.createElement('div'); o.className='overlay'; o.id=id; o.onclick=e=>{ if(e.target===o) o.classList.remove('on'); };
@@ -21624,7 +21718,7 @@ function rmOv(id,title){
 let RM_SHOP_CAT='fur';
 function rmShop(cat){
   if(cat) RM_SHOP_CAT=cat; const o=rmOv('rmOvShop','🛒 마이룸 상점'); const r=rmMine();
-  const cats=[['fur','🛋 가구'],['deco','🧸 소품'],['wall','🖼 벽 장식'],['math','🧮 상호작용 교구'],['act','🎮 놀이'],['skin','🟫 바닥·벽지'],['size','📏 방 넓히기']];
+  const cats=[['fur','🛋 가구'],['deco','🧸 소품'],['wall','🖼 벽 장식'],['math','🧮 상호작용 교구'],['act','🎮 놀이'],['skin','🟫 바닥·벽지'],['size','🚪 새 방 열기']];
   const card=(n,p,svg,state,k,kind,tier)=>`<button class="rmsh${state?' dis':''}" data-k="${k}" data-kind="${kind}"${tier?` data-t="${tier}"`:''}><span>${svg}</span><b>${esc(n)}</b>${state||`<small class="pr"><i></i>${p}</small>`}</button>`;
   let body='';
   if(['fur','deco','wall','math','act'].includes(RM_SHOP_CAT)) body=RM_ITEMS.filter(I=>I.cat===RM_SHOP_CAT&&(!I.hide||r.inv[I.k])).sort((a,b)=>a.p-b.p).map(I=>{ const t=rmTier(I), n=r.inv[I.k]||0;
@@ -21633,12 +21727,16 @@ function rmShop(cat){
       return n?h2.replace(/<\/button>$/,`<em class="own">${n}개 있음</em></button>`):h2; }).join('');
   else if(RM_SHOP_CAT==='skin') body=[['fl',RM_FL],['wl',RM_WL]].map(([kd,L])=>L.map(x=>{ const t=rmTier(x), has=r[kd].includes(x.k);
       return card(x.n,x.p,`<i class="sw" style="${kd==='fl'?rmFloorCSS(x):rmWallCSS(x)}"></i>`,has?'<small class="ok">가짐</small>':t?`<small class="lk">${LOCKI} ${t==='h'?'중등 우수':'초등 우수'}</small>`:'',x.k,kd,t); }).join('')).join('');
-  else body=RM_SZ.map((s,i)=>card(`${s[0]} × ${s[1]}칸`,RM_LV_P[i],`<i class="sw sz" style="width:${s[0]*3}px;height:${s[1]*3}px"></i>`,r.lv>=i?'<small class="ok">'+(r.lv===i?'지금 크기':'가짐')+'</small>':i>r.lv+1?'<small class="lk">앞 단계 먼저</small>':'',String(i),'lv','')).join('');
+  else { const ex=r.ex||{}, plan=hi=>`<span class="rmplan">${RM_ORD.map(k=>`<i class="${k===hi?'hi':''}${k==='c'||ex[k]?' has':''}"></i>`).join('')}</span>`;
+    body=card('메인 방 (10×8)',0,plan('c'),'<small class="ok">기본 방</small>','c','ex','')
+      +['r','l'].map(k=>{ const E=RM_EX[k]; return card(`${E.ic} ${E.n}`,E.p,plan(k),ex[k]?'<small class="ok">열었어요</small>':E.need&&!ex[E.need]?`<small class="lk">${RM_EX[E.need].n} 먼저</small>`:'',k,'ex',''); }).join('')
+      +card('🌿 스페셜 방',30000,`<span class="rmplan sp">✨</span>`,'<small class="lk">곧 열려요</small>','sp','ex','');
+    body+=`</div><p class="frnote">옆방은 10×8 방이 하나 더 이어 붙어요. 방마다 이름·바닥·벽지·가구를 따로 꾸며요. 문으로 걸어가거나 방 위쪽 단추로 옮겨 가요.</p><div>`; }
   o.querySelector('.rmovb').innerHTML=`<div class="rmcoin">내 코인 <b>${ME.coin}</b></div><div class="rmcats">${cats.map(([k,n])=>`<button class="${k===RM_SHOP_CAT?'on':''}" data-c="${k}">${n}</button>`).join('')}</div><div class="rmshop">${body}</div>
-    <p class="frnote">물건을 누르면 내 방에 <b>체험으로 놓아 봐요</b> — 마음에 들면 꾸미기 아래 [모두 사기]로 사요. 방 넓히기는 바로 사요.</p>`;
+    <p class="frnote">물건을 누르면 내 방에 <b>체험으로 놓아 봐요</b> — 마음에 들면 꾸미기 아래 [모두 사기]로 사요. 새 방 열기는 바로 사요.</p>`;
   o.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>rmShop(b.dataset.c));
   o.querySelectorAll('.rmsh').forEach(b=>b.onclick=()=>{ const kd=b.dataset.kind, k=b.dataset.k;
-    if(kd==='lv') return rmBuy(kd,k);
+    if(kd==='lv'||kd==='ex') return rmBuy(kd,k);
     if(!ROOM||!ROOM.mine) return rmBuy(kd,k);
     o.classList.remove('on'); if(!ROOM.edit) rmEditToggle();
     if(kd==='it'){ RM_TAB=RM_IT(k).cat; rmTrayItem(k); } else { RM_TAB='skin'; rmTraySkin(kd,k); } });
@@ -21648,28 +21746,47 @@ async function rmBuy(kind,k){
   let n='',p=0,x=null;
   if(kind==='it'){ x=RM_IT(k); n=x.n; p=x.p; }
   else if(kind==='fl'||kind==='wl'){ x=(kind==='fl'?RM_FL:RM_WL).find(y=>y.k===k); n=x.n; p=x.p; if(r[kind].includes(k)){ toast('이미 가지고 있어요'); return false; } }
-  else { const i=+k; if(r.lv>=i) return false; if(i>r.lv+1){ toast('앞 단계를 먼저 넓혀요'); return false; } n=`방 넓히기 (${RM_SZ[i][0]} × ${RM_SZ[i][1]})`; p=RM_LV_P[i]; }
+  else if(kind==='ex'){ const E=RM_EX[k], ex=r.ex||{}; if(!E) return false; if(ex[k]){ toast('이미 열었어요'); return false; } if(E.need&&!ex[E.need]){ toast(`${RM_EX[E.need].n}을 먼저 열어요`); return false; } n=`새 방 열기 — ${E.n}`; p=E.p; }
+  else return false;
   if(x){ const t=rmTier(x); if(t){ toast(TIER_MSG[t]); return false; } }
   if(ME.coin<p){ toast(`코인이 ${p-ME.coin}개 모자라요`); return false; }
   if(!(await uiAsk({t:'🛒 살까요?',h:`<b>${esc(n)}</b> · <span class="askc"><i></i>${p}코인</span><br><small>내 코인 ${ME.coin} → ${ME.coin-p}</small>`,yes:'사기'}))) return false;
   ME.coin-=p; if(typeof spendLog==='function') spendLog('r',p);
-  if(kind==='it') r.inv[k]=(r.inv[k]||0)+1; else if(kind==='lv'){ r.lv=+k; } else r[kind].push(k);
+  if(kind==='it') r.inv[k]=(r.inv[k]||0)+1; else if(kind==='ex'){ r.ex=Object.assign({},r.ex||{},{[k]:1}); } else r[kind].push(k);
   await saveMe(); paintMe(); toast(`${n} — 샀어요!${kind==='it'&&!(ROOM&&ROOM.edit)?' 🎨 꾸미기에서 놓아 보세요':''}`);
-  if(kind==='lv'&&ROOM&&ROOM.mine){ ROOM.data.lv=r.lv; ROOM.W=RM_SZ[r.lv][0]; ROOM.H=RM_SZ[r.lv][1]; rmSave(true); rmLayout(); }
+  if(kind==='ex'&&ROOM&&ROOM.mine){ rmSub(ROOM.all,k); ROOM.all.ex=Object.assign({},r.ex); rmSave(true); rmPaintStatic(); rmRoomsPaint(); toast(`🚪 ${RM_EX[k].n}이 열렸어요! 문으로 걸어가 보세요`); }
   if((kind==='fl'||kind==='wl')&&ROOM&&ROOM.mine){ ROOM.data[kind]=k; rmPaintStatic(); rmSave(true); }
   if(el('rmOvShop')&&el('rmOvShop').classList.contains('on')) rmShop();
   if(ROOM&&ROOM.edit) rmEditPaint();
   return true;
 }
 /* ── 놀러 가기 · 초대 · 방명록 · 트로피 ── */
-async function rmVisitList(){
-  const o=rmOv('rmOvVisit','🚪 놀러 가기');
-  const live=DM.live||{}, L=Object.entries(live).filter(([s,x])=>s!==ME.sid&&s!==TEACHER_ID&&/^\d{5}$/.test(s)&&liveOn(x)&&!x.h);
-  o.querySelector('.rmovb').innerHTML=`<form class="rmgo"><input id="rmGoIn" inputmode="numeric" maxlength="5" placeholder="친구 학번 5자리"><button class="btn primary">놀러 가기</button></form>
-    <div class="btlab" style="margin-top:12px">🟢 지금 접속한 친구</div>
-    ${L.map(([s,x])=>`<div class="lvrow on"><span class="lvdot"></span><b>${esc(s)}</b>${x.nk?`<small class="nsid">${esc(x.nk)}</small>`:''}<span class="lvs">${esc(x.s||'')}</span><button class="btn sm" data-go="${esc(s)}">🏠 놀러 가기</button></div>`).join('')||'<div class="cempty">지금 접속한 친구가 없어요 — 학번으로도 놀러 갈 수 있어요</div>'}`;
-  o.querySelector('.rmgo').onsubmit=e=>{ e.preventDefault(); const v=el('rmGoIn').value.trim(); if(!/^\d{5}$/.test(v)) return toast('학번 5자리를 넣어요'); o.classList.remove('on'); openRoom(v); };
-  o.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ o.classList.remove('on'); openRoom(b.dataset.go); });
+/* 12.07 놀러 가기 — 🟢 지금 접속한 친구 / 🏫 우리 반 방 둘러보기(접속 안 해도) · 🏆 이번 주의 방 */
+let RM_VT='on', RM_VS='lk', RM_VALL=false;
+const rmItN=d=>[d&&d.it,...Object.values((d&&d.sub)||{}).map(x=>x&&x.it)].reduce((a,o)=>a+Object.keys(o||{}).length,0);
+async function rmVisitList(tab){
+  if(tab) RM_VT=tab; const o=rmOv('rmOvVisit','🚪 놀러 가기'), B=o.querySelector('.rmovb');
+  const pick=await dbGet('config/roomPick',null);
+  const pickHTML=pick&&pick.sid?`<div class="rmpick"><b>🏆 이번 주의 방</b><span>${esc(pick.nm||rmName(null,pick.sid))}</span><small>선생님이 골랐어요</small>${pick.sid!==ME.sid?`<button class="btn sm primary" data-go="${esc(pick.sid)}">놀러 가기</button>`:'<em>내 방!</em>'}</div>`:'';
+  const tabs=`<div class="rmvt"><button data-vt="on" class="${RM_VT==='on'?'on':''}">🟢 지금 접속한 친구</button><button data-vt="cls" class="${RM_VT==='cls'?'on':''}">🏫 우리 반 방 둘러보기</button></div>`;
+  let body='';
+  if(RM_VT==='on'){ const live=DM.live||{}, L=Object.entries(live).filter(([s,x])=>s!==ME.sid&&s!==TEACHER_ID&&/^\d{5}$/.test(s)&&liveOn(x)&&!x.h);
+    body=`<form class="rmgo"><input id="rmGoIn" inputmode="numeric" maxlength="5" placeholder="친구 학번 5자리"><button class="btn primary">놀러 가기</button></form>
+      ${L.map(([s,x])=>`<div class="lvrow on"><span class="lvdot"></span><b>${esc(s)}</b>${x.nk?`<small class="nsid">${esc(x.nk)}</small>`:''}<span class="lvs">${esc(x.s||'')}</span><button class="btn sm" data-go="${esc(s)}">🏠 놀러 가기</button></div>`).join('')||'<div class="cempty">지금 접속한 친구가 없어요 — 🏫 우리 반 방 둘러보기에서 구경해 보세요</div>'}`; }
+  else { B.innerHTML=pickHTML+tabs+'<div class="cempty">방을 불러오는 중…</div>';
+    const [rooms,likes]=await Promise.all([dbGet('rooms',{}),dbGet('roomLike',{})]); const my=classOf(ME.sid);
+    let L=Object.entries(rooms||{}).filter(([s,d])=>d&&s!==ME.sid&&s!==TEACHER_ID&&/^\d{5}$/.test(s)&&(RM_VALL||classOf(s)===my)&&rmItN(d)>0)
+      .map(([s,d])=>({s,d,lk:Object.keys((likes||{})[s]||{}).length,n:rmItN(d),at:d.at||0,ex:Object.keys(d.ex||{}).length}));
+    L.sort((a,b)=>RM_VS==='lk'?(b.lk-a.lk||b.at-a.at):(b.at-a.at));
+    body=`<div class="rmvs"><button data-vs="lk" class="${RM_VS==='lk'?'on':''}">❤️ 좋아요 많은 순</button><button data-vs="at" class="${RM_VS==='at'?'on':''}">🕐 최근 꾸민 순</button>
+      <label><input type="checkbox" id="rmVAll" ${RM_VALL?'checked':''}> 다른 반도</label></div>
+      <div class="rmvl">${L.slice(0,60).map(x=>`<button class="rmvi" data-go="${esc(x.s)}"><b>${esc(x.d.nm||rmName(null,x.s))}</b><small>${esc(x.s)} · 물건 ${x.n}개${x.ex?` · 방 ${1+x.ex}개`:''}</small><span>❤️ ${x.lk}</span></button>`).join('')||'<div class="cempty">아직 꾸민 방이 없어요</div>'}</div>`; }
+  B.innerHTML=pickHTML+tabs+body;
+  B.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>rmVisitList(b.dataset.vt));
+  B.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>{ RM_VS=b.dataset.vs; rmVisitList(); });
+  if(el('rmVAll')) el('rmVAll').onchange=e=>{ RM_VALL=e.target.checked; rmVisitList(); };
+  const f=B.querySelector('.rmgo'); if(f) f.onsubmit=e=>{ e.preventDefault(); const v=el('rmGoIn').value.trim(); if(!/^\d{5}$/.test(v)) return toast('학번 5자리를 넣어요'); o.classList.remove('on'); openRoom(v); };
+  B.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ o.classList.remove('on'); openRoom(b.dataset.go); });
   if(!DM.liveOff) dbGet('live',{}).then(v=>{ DM.live=v||{}; });
 }
 async function rmInvite(){
@@ -21860,7 +21977,7 @@ function rmGuestMenu(sid){
   const o=rmOv('rmOvGuest','👤 '+sid);
   o.querySelector('.rmovb').innerHTML=`<p>${esc((ROOM.others[sid]||{}).nk||sid)} 친구예요.</p><div class="row"><button class="btn" data-dm>💬 대화</button><button class="btn danger" data-kick>방에서 내보내기</button></div>`;
   o.querySelector('[data-dm]').onclick=()=>{ o.classList.remove('on'); dmOpen(sid); };
-  o.querySelector('[data-kick]').onclick=async()=>{ o.classList.remove('on'); await dbSet(`rooms/${ME.sid}/ban/${sid}`,serverNow()); ROOM.data.ban=Object.assign({},ROOM.data.ban||{},{[sid]:serverNow()}); dbSet(`roomLive/${ME.sid}/${sid}`,null); toast('내보냈어요 — 10분 동안 들어올 수 없어요'); };
+  o.querySelector('[data-kick]').onclick=async()=>{ o.classList.remove('on'); await dbSet(`rooms/${ME.sid}/ban/${sid}`,serverNow()); ROOM.all.ban=Object.assign({},ROOM.all.ban||{},{[sid]:serverNow()}); dbSet(`roomLive/${ME.sid}/${sid}`,null); toast('내보냈어요 — 10분 동안 들어올 수 없어요'); };
 }
 
 /* 랭킹에서 친구를 누르면 그 친구 방으로 놀러 가요 */
