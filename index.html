@@ -2978,7 +2978,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.06 21:30';
+const APP_VER='12.06 22:00';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -17510,7 +17510,7 @@ const dmClean=x=>{ let s=String(x||'').slice(0,200); BAD_W.forEach(w=>{ s=s.spli
 async function dmStart(){
   dmStop(); if(!ME||isTeacher||ME.guest) return;
   if(!DM.roomCfg) DM.roomCfg=await dbOn('config/room',v=>{ CFG.room={open:!!(v&&v.open)}; if(typeof paintRoomBtn==='function') paintRoomBtn();
-    if(!roomOpen()&&typeof ROOM!=='undefined'&&ROOM){ toast('선생님이 마이룸을 닫았어요'); rmLeave(); } });
+    if(!roomOpen()&&typeof ROOM!=='undefined'&&ROOM&&!rmInvOk(ROOM.own)){ toast('선생님이 마이룸을 닫았어요'); rmLeave(); } });
   DM.offCfg=await dbOn('config/dmOff',v=>{ DM.off=!!v; paintFriendBtn(); if(DM.off&&el('ovDM')) el('ovDM').classList.remove('on'); if(el('ovFr')&&el('ovFr').classList.contains('on')) paintFriends(); });
   try{ DM.seen=LS.get('calcMaster_dmSeen_'+ME.sid,{})||{}; }catch(e){ DM.seen={}; }
   DM.inOff=await dbOn('dmi/'+ME.sid,v=>{ DM.last=v||{}; dmInbox(DM.last); });
@@ -17523,7 +17523,7 @@ function dmInbox(v){
   Object.entries(v).forEach(([from,m])=>{ if(!m) return;
     if(m.at<=(DM.seen[from]||0)) return;
     if(m.k==='rm'&&m.code){   /* 12.06 마이룸 초대 */
-      if(DM.off) return;
+      if(DM.off&&!isTestSid(from)) return;
       if(now-m.at>DM_STALE||(typeof ROOM!=='undefined'&&ROOM&&ROOM.own===String(m.code))){ dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null); return; }
       if(inPlay()){ DM.peek=DM.peek||{}; if(DM.peek[from]!==m.at){ DM.peek[from]=m.at; chatPeek(`🏠 ${from} · 마이룸 초대`,'이 판이 끝나면 놀러 갈 수 있어요',()=>toast('지금 판을 끝내고 친구 메뉴에서 놀러 가 주세요')); } return; }
       dmMarkSeen(from,m.at); dbSet(`dmi/${ME.sid}/${from}`,null); invCard(from,String(m.code),0,'rm'); return; }
@@ -17668,7 +17668,7 @@ function invCard(from,code,rq,boss){
   const who=from===TEACHER_ID?'선생님이':`${esc(from)} 친구가`;
   if(boss==='rm'){ o.innerHTML=`<div class="modal" style="max-width:320px;text-align:center"><div style="font-size:40px">🏠</div><h3 style="margin:4px 0 6px">마이룸 초대</h3>
       <p style="margin:0 0 14px">${who} <b>${esc(code)}</b> 친구의 방으로 초대했어요!</p><div class="row"><button class="btn" data-no>나중에</button><button class="btn primary" data-go>놀러 가기</button></div></div>`;
-    o.querySelector('[data-no]').onclick=()=>o.classList.remove('on'); o.querySelector('[data-go]').onclick=()=>{ o.classList.remove('on'); openRoom(code); };
+    o.querySelector('[data-no]').onclick=()=>o.classList.remove('on'); o.querySelector('[data-go]').onclick=()=>{ o.classList.remove('on'); if(isTestSid(from)&&isTestSid(code)) RM_INV[code]=Date.now(); openRoom(code); };
     o.classList.add('on'); try{ SND.coin(); }catch(e){} return; }
   o.innerHTML=`<div class="modal" style="max-width:320px;text-align:center"><div style="font-size:40px">${boss?'🐲':'⚔️'}</div><h3 style="margin:4px 0 6px">${rq?'대전 신청':boss?'보스전 초대':'대전 초대'}</h3>
     <p style="margin:0 0 14px">${rq?`${who} 대전을 신청했어요!<br><small>수락하면 친구 방(<b>${esc(code)}</b>)으로 바로 들어가요</small>`:`${who} ${boss?'보스전 ':''}<b>방 ${esc(code)}</b>에 초대했어요!`}</p>
@@ -21030,6 +21030,9 @@ let ROOM=null;   /* 지금 들어가 있는 방 */
 const rmMine=()=>{ const r=ME.rm||(ME.rm={}); r.inv=r.inv||{}; r.fl=arr(r.fl); r.wl=arr(r.wl); if(!r.fl.includes('plain')) r.fl.unshift('plain'); if(!r.wl.includes('plain')) r.wl.unshift('plain'); r.lv=r.lv||0; return r; };
 /* 12.06 마이룸은 선생님이 '모드 열기' 탭에서 열어야 쓸 수 있어요 (처음에는 닫혀 있어요 · 시험용 계정은 늘 열림) */
 const roomOpen=()=>testAll()||!!(CFG.room&&CFG.room.open===true);
+/* 12.06 시험용 계정(선생님)이 초대한 방은 마이룸이 닫혀 있어도 들어갈 수 있어요 */
+const RM_INV={};
+const rmInvOk=o=>isTestSid(o)&&!!RM_INV[o]&&Date.now()-RM_INV[o]<6*3600e3;
 const rmTier=x=>x.hs&&!hsItemOpen()?'h':x.ms&&!msOpen()?'m':'';
 function rmPlacedCount(k){ return ROOM&&ROOM.data?Object.values(ROOM.data.it||{}).filter(i=>i&&i.k===k).length:0; }
 function rmName(u,sid){ return (u&&u.nm)||((whoPlain(sid)||sid)+'의 방'); }
@@ -21038,7 +21041,7 @@ async function openRoom(owner){
   if(!ME) return;
   owner=String(owner||ME.sid);
   if(ME.guest) return toast('마이룸은 학번으로 들어온 친구만 쓸 수 있어요');
-  if(!roomOpen()) return toast('마이룸은 아직 닫혀 있어요 · 선생님이 열면 들어갈 수 있어요');
+  if(!roomOpen()&&!rmInvOk(owner)) return toast('마이룸은 아직 닫혀 있어요 · 선생님이 열면 들어갈 수 있어요');
   if(ROOM) await rmLeave(true);
   if(typeof BT!=='undefined') BT.home=null;
   if(owner===ME.sid&&rmStarter()) saveMe();
