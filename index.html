@@ -2640,6 +2640,9 @@ body{word-break:keep-all;overflow-wrap:break-word}
 /* 컴퓨터 화면에서는 주제 카드를 두 줄로 (한 줄이면 오른쪽 절반이 비어 보였어요) */
 @media(min-width:760px){ #s-home .topics{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none} #s-home .grtabs{max-width:none} }
 .homegrid2{grid-template-columns:minmax(0,1fr)!important}
+.dvcard{margin-top:12px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fbfcff}
+.dvrow{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px dashed var(--line)}.dvrow:first-of-type{border-top:0}
+.dvrow i{font-style:normal;font-size:18px;line-height:1.3}.dvrow span{display:flex;flex-direction:column}.dvrow b{font-size:14px}.dvrow small{font-size:12px;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -3109,7 +3112,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.07 08:30';
+const APP_VER='12.07 08:45';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -15847,7 +15850,7 @@ function btPaintResult(){
   const R=rankList(P,p=>p.rk), mr=R.find(x=>x.r.sid===ME.sid).rank, T=topicOf(my.t);
   const team=btTeamOn(R0), tot=btTotal(R0), TS=team?btTeamScores(R0,P):null, TR=team?rankList(TS,g=>g.rk):null, TM=team?btTeams(R0):{};
   const myTR=team?(TR.find(x=>x.r.mem.some(p=>p.sid===ME.sid))||{rank:TR.length}).rank:0;
-  if(final&&!BT.paid[my.rd]){ BT.paid[my.rd]=1; BT.gain[my.rd]=team?btReward(myTR,TS.length,my.n,Object.assign({team:1},my)):btReward(mr,P.length,my.n,my); }
+  if(final&&!BT.paid[my.rd]){ BT.paid[my.rd]=1; const ops={ops:P.map(p=>p.sid)}; BT.gain[my.rd]=team?btReward(myTR,TS.length,my.n,Object.assign({team:1},my,ops)):btReward(mr,P.length,my.n,Object.assign({},my,ops)); }
   const gain=BT.gain[my.rd];
   const host=live&&BT.room.host===ME.sid;
   const sub=p=>tot?`각자 다른 문제로 맞힌 ${p.n}개`:my.kind==='s'?(p.out?`${p.out}번째 문제에서 탈락 · 맞힌 문제 ${p.n}개`:`끝까지 살아남음 · 맞힌 문제 ${p.n}개`):`맞힌 문제 ${p.n}개`;
@@ -15893,6 +15896,7 @@ function btReward(rank,n,score,my){
   if(score<=0&&!(my&&my.team)) msg='한 문제 이상 먼저 맞혀야 코인을 받아요.';   /* 팀전은 팀 순위대로 팀 전원이 받아요 */
   else{ coin=rank<=3?BT_COIN[rank-1]:BT_COIN_ELSE; ME.bt.n++; ME.coin+=coin;
     msg=`${my&&my.team?`${n}팀 중 우리 팀 <b>${rank}위</b>`:`${n}명 중 <b>${rank}위</b>`} — <b>+${coin}코인</b> (오늘 ${ME.bt.n}판째)`; }
+  { const dv=dvBattle(my,score,H); if(dv.coin){ coin+=dv.coin; msg+=` · ${dv.msg.join(' · ')}`; } }
   /* 마이페이지 대전 기록 — 최근 30판 */
   { const ms=markMission('battle'); if(ms){ coin+=ms.coin; msg+=` · ${ms.msg}`; } }
   if(my){ H.push(Object.assign({d:Date.now(), t:my.t||'', len:my.len||'', n:score, r:rank, np:n, c:coin},my.team?{tm:1}:{})); if(H.length>30) H.splice(0,H.length-30); }
@@ -16204,8 +16208,62 @@ function paintMissionBox(auto){
   b.innerHTML=`<button class="mschip${done===M.L.length?' alldone':''}" onclick="openMissions()"><i>✓</i><b>오늘의 미션</b><span>${done} / ${M.L.length}${M.b?' · 모두 끝!':''}</span><em>보기 →</em></button>`;
   if(auto!==false&&!M.x&&el('s-school').classList.contains('on')&&!document.querySelector('.overlay.on')) openMissions();
 }
-function openMissions(){ const M=ensureMissions(); if(!M) return; el('msPop').innerHTML=missionHTML({flat:1}); openM('ovMs'); }
+function openMissions(){ const M=ensureMissions(); if(!M) return; el('msPop').innerHTML=missionHTML({flat:1})+dvHTML(); openM('ovMs'); }
 function closeMissions(){ close_('ovMs'); if(ME&&ME.ms&&!ME.ms.x){ ME.ms.x=1; saveMe(); } paintMissionBox(false); }
+
+
+/* ═══ 12.07 골고루 보너스 — 한 가지만 되풀이하기보다 여러 주제 · 정리 노트 → 연습 · 여러 친구와 대전 · 등급 오르기에 코인을 더 줘요 ═══
+   ME.dv  하루 기록 {d, rt:{주제:실전 판 수}, tp:[오늘 해 본 주제], nr:{주제:정리 노트 읽은 초}, nrp:[노트 보상 받은 주제], sp:[공부→연습 보상 받은 주제], bn 새 친구 코인, bu 대전 성장 횟수}
+   ME.bf  대전에서 만난 친구 {학번:마지막 날}                                                                                  */
+const DV={TOPIC:[0,30,45,60,75], NOTE_SEC:30, NOTE_COIN:20, NOTE_MAX:3, STUDY:30, BF:12, BF_GAME:3, BF_DAY:60, BF_GAP:7, BTUP:20, BTUP_MAX:3,
+  GR:{B:80,A:100,S:120,SS:140,SSS:160}};
+const DV_GR=['C','B','A','S','SS','SSS'];
+function dvDay(){ const d=todayKey(); if(!ME.dv||ME.dv.d!==d) ME.dv={d,rt:{},tp:[],nr:{},nrp:[],sp:[],bn:0,bu:0};
+  const D=ME.dv; ['tp','nrp','sp'].forEach(k=>{ if(!Array.isArray(D[k])) D[k]=[]; }); ['rt','nr'].forEach(k=>{ if(!D[k]||typeof D[k]!=='object') D[k]={}; }); return D; }
+/* 같은 주제 실전을 하루에 여러 번 — 3판까지 100%, 4~6판째 60%, 7판째부터 30% */
+const dvRealRate=k=>k<=3?1:k<=6?.6:.3;
+function dvRealTake(t){ const D=dvDay(); D.rt[t]=(D.rt[t]||0)+1; const k=D.rt[t]; return {k,m:dvRealRate(k)}; }
+/* 오늘 처음 해 보는 주제 — 두 번째 주제부터 +30 · +45 · +60 · +75 (하루 다섯 주제까지) */
+function dvTopic(t){ if(!ME||ME.guest||!t) return 0; const D=dvDay(); if(D.tp.includes(t)) return 0; D.tp.push(t);
+  const c=DV.TOPIC[D.tp.length-1]||0; ME.coin+=c; return c; }
+/* 실전 최고 기록으로 등급이 오를 때 — 지난 등급에서 올라온 칸마다 (C→B 80 · B→A 100 · A→S 120 · S→SS 140 · SS→SSS 160)
+   처음 기록은 빼요: 낮게 시작해 조금씩 오른 학생이 가장 많이 받아요 */
+function dvGradeUp(t,prevBest,best){ if(!(prevBest>0)||!(best>prevBest)||!gradeCuts(t)) return null;
+  const a=DV_GR.indexOf(gradeOfRec(t,prevBest)||'C'), b=DV_GR.indexOf(gradeOfRec(t,best)||'C'); if(b<=a) return null;
+  let c=0; for(let i=a+1;i<=b;i++) c+=DV.GR[DV_GR[i]]||0; ME.coin+=c; return {coin:c,from:DV_GR[a],to:DV_GR[b]}; }
+/* 정리 노트 — 펼쳐 둔 시간을 5초마다 세요. 한 주제에서 오늘 30초를 채우면 +20 (하루 세 주제까지) */
+let DV_BK=null;
+setInterval(()=>{ try{ if(!ME||ME.guest||document.hidden) return;
+  const m=el('ovBook'), pg=el('s-book'), t=m&&m.classList.contains('on')?DV_BK:pg&&pg.classList.contains('on')?CUR.topic:null; if(!t) return;
+  const D=dvDay(), was=D.nr[t]||0; D.nr[t]=Math.min(600,was+5);
+  if(was<DV.NOTE_SEC&&D.nr[t]>=DV.NOTE_SEC){
+    if(!D.nrp.includes(t)&&D.nrp.length<DV.NOTE_MAX){ D.nrp.push(t); ME.coin+=DV.NOTE_COIN; paintMe(); toast(`📖 ${topicOf(t).n} 정리 노트를 꼼꼼히 봤어요 +${DV.NOTE_COIN}코인 · 이어서 연습하면 +${DV.STUDY}`); }
+    else toast(`📖 정리 노트를 봤어요 — 이어서 ${topicOf(t).n} 연습 스테이지를 클리어하면 +${DV.STUDY}코인`);
+    saveMe(); } }catch(e){} },5000);
+/* 정리 노트를 본 날 그 주제 연습 스테이지를 클리어하면 — 주제마다 하루 한 번 +30 */
+function dvStudy(t){ if(!ME||ME.guest) return 0; const D=dvDay(); if(!((D.nr[t]||0)>=DV.NOTE_SEC)||D.sp.includes(t)) return 0; D.sp.push(t); ME.coin+=DV.STUDY; return DV.STUDY; }
+/* 대전 — 일주일 안에 함께하지 않은 친구 한 명마다 +12 (한 판에 3명 · 하루 60까지), 같은 주제 지난 대전보다 더 맞히면 +20 (하루 세 번) */
+function dvBattle(my,score,H){ if(!ME||ME.guest||!my) return {coin:0,msg:[]};
+  const D=dvDay(), BF=ME.bf&&typeof ME.bf==='object'?ME.bf:(ME.bf={}), today=D.d, gap=addDay(today,-DV.BF_GAP);
+  const ops=(my.ops||[]).filter(x=>x&&x!==ME.sid);
+  const nw=ops.filter(x=>!BF[x]||BF[x]<gap).length;
+  let c1=Math.min(nw,DV.BF_GAME)*DV.BF; c1=Math.max(0,Math.min(c1,DV.BF_DAY-(D.bn||0))); D.bn=(D.bn||0)+c1;
+  ops.forEach(x=>BF[x]=today);
+  { const old=addDay(today,-30); Object.keys(BF).forEach(k=>{ if(BF[k]<old) delete BF[k]; }); }
+  let c2=0; const prev=[...(H||[])].reverse().find(h=>h&&h.t===(my.t||'')&&!h.tm);
+  if(prev&&score>(prev.n||0)&&(D.bu||0)<DV.BTUP_MAX){ c2=DV.BTUP; D.bu=(D.bu||0)+1; }
+  ME.coin+=c1+c2; const msg=[];
+  if(c1) msg.push(`새 친구와 대전 +${c1}`); if(c2) msg.push(`지난 대전보다 ${score-(prev.n||0)}개 더 · +${c2}`);
+  return {coin:c1+c2,msg}; }
+/* 미션 창 아래 — 오늘의 골고루 보너스 현황 */
+function dvHTML(){ if(!ME||ME.guest) return ''; const D=dvDay(), tp=D.tp.length;
+  const rows=[['🧭','여러 주제 해 보기',`오늘 ${tp}주제 · ${tp<5?`다음 주제 +${DV.TOPIC[tp]||0}`:'오늘 보너스 끝'}`],
+    ['📖','정리 노트 30초 보기 → 연습 클리어',`노트 +${DV.NOTE_COIN} (오늘 ${D.nrp.length}/${DV.NOTE_MAX}) · 이어서 연습 +${DV.STUDY}`],
+    ['🤝','처음·오랜만에 만나는 친구와 대전',`한 명마다 +${DV.BF} · 오늘 ${D.bn||0}/${DV.BF_DAY} · 지난 대전보다 더 맞히면 +${DV.BTUP}`],
+    ['📈','실전 등급이 오르면',`C→B +80 · B→A +100 · A→S +120 · S→SS +140 · SS→SSS +160`],
+    ['🔁','같은 주제 실전만 계속하면',`하루 4판째부터 60%, 7판째부터 30%`]];
+  return `<div class="dvcard"><div class="msh"><b>골고루 보너스</b><span>한 가지만 되풀이하기보다 골고루!</span></div>
+    ${rows.map(r=>`<div class="dvrow"><i>${r[0]}</i><span><b>${r[1]}</b><small>${r[2]}</small></span></div>`).join('')}</div>`; }
 
 /* ═══ ⑧ 마이페이지 진단 ═══ */
 /* 주제마다 실력 단계 — 0 기록 없음 · 1 다지는 중(정답률 70% 아래) · 2 연습 중 · 3 익숙함 · 4 마스터 */
@@ -18160,8 +18218,9 @@ async function stageClear(){
   }
   const isNoMiss=G.wrongOnce.size===0;
   if(isNoMiss&&!p.nm['s'+n]){ p.nm['s'+n]=1; nmCoin=15; ME.nmN=(ME.nmN||0)+1; }
-  const extraClear=upCoin+nmCoin;
-  ME.coin+=coin+extraClear;
+  const stc=dvStudy(t), tpc=dvTopic(t);
+  const extraClear=upCoin+nmCoin+stc;
+  ME.coin+=coin+upCoin+nmCoin;
   const ms=markMission('stage',t,n,{perfect:isNoMiss,sec:+sec.toFixed(1)});
   const retry=G.wrongOnce.size, need=G.need, wrongs=[...G.wrongOnce.values()];
   G.over=true;
@@ -18177,11 +18236,13 @@ async function stageClear(){
   el('clFirst').nextElementSibling.textContent='한 번에 맞힌 비율';
   el('clTime').textContent=secTxt(sec);
   el('clTimeL').textContent=newBt?(prevBt?'최고 시간 갱신!':'첫 기록'):`걸린 시간 · 최고 ${prevBt.toFixed(1)}초`;
-  el('clProg').textContent=`+${coin+qc+extraClear}`;
+  el('clProg').textContent=`+${coin+qc+extraClear+tpc}`;
   const s4=[];
   if(first) s4.push(`문제 ${qc} + 클리어 ${coin}`);
   if(upCoin) s4.push(upLabel);
   if(nmCoin) s4.push(`첫 100% +${nmCoin}`);
+  if(stc) s4.push(`정리 노트 → 연습 +${stc}`);
+  if(tpc) s4.push(`골고루 +${tpc}`);
   el('clStat4').textContent=s4.length?s4.join(' · '):'최고 기록이나 상위 등급에 도전해 보세요';
   el('clMiss').innerHTML=wrongs.length
     ? `<h3>한 번 더 볼 계산 ${wrongs.length}개</h3>`+wrongs.map(f=>
@@ -18198,8 +18259,8 @@ async function stageClear(){
   el('clBtns').innerHTML=btns.join('');
   if(ms) el('clMiss').insertAdjacentHTML('afterbegin',`<div class="gainbox good msgain">${ms.msg}</div>`);
   show('s-clear');
-  if(coin||extraClear||ms){ const pt=[]; if(first&&qc) pt.push(`문제 +${qc}`); if(coin) pt.push(`클리어 +${coin}`); if(upCoin) pt.push(`승급 +${upCoin}`); if(nmCoin) pt.push(`첫 100% +${nmCoin}`); if(ms) pt.push(`미션 +${ms.coin}`);
-    const tot=(first?qc:0)+coin+extraClear+(ms?ms.coin:0);
+  if(coin||extraClear||tpc||ms){ const pt=[]; if(first&&qc) pt.push(`문제 +${qc}`); if(coin) pt.push(`클리어 +${coin}`); if(upCoin) pt.push(`승급 +${upCoin}`); if(nmCoin) pt.push(`첫 100% +${nmCoin}`); if(stc) pt.push(`노트→연습 +${stc}`); if(tpc) pt.push(`골고루 +${tpc}`); if(ms) pt.push(`미션 +${ms.coin}`);
+    const tot=(first?qc:0)+coin+extraClear+tpc+(ms?ms.coin:0);
     toast(pt.length>1?`${pt.join(' · ')} = +${tot}코인!`:`${pt[0]}코인!`); }
 }
 
@@ -18212,7 +18273,8 @@ async function finish(timeUp){
   const beat=score>prevBest&&score>0, over=beat?score-prevBest:0;
   const missList=(G.misses||[]).slice(0,3).map(x=>({f:factFromKey(x.key),typed:x.typed})).filter(x=>x.f);
   const flawless=(G.missCount||0)===0;
-  const full=!!timeUp&&!G.quit&&score>0&&flawless, coin=(score+over)*COIN_PER+(full?REAL_FULL:0);
+  const full=!!timeUp&&!G.quit&&score>0&&flawless, base=(score+over)*COIN_PER+(full?REAL_FULL:0);
+  const rt=score>0&&!ME.guest?dvRealTake(t):{k:0,m:1}, coin=Math.round(base*rt.m);
   const used=Math.min(REAL_SEC,REAL_SEC-Math.max(0,G.tLeft));
 
   r.best=Math.max(prevBest,score);
@@ -18220,6 +18282,7 @@ async function finish(timeUp){
   r.hist=(r.hist||[]).concat([{d:day,n:score,ts:Date.now()}]).slice(-120);
   if(missList.length){ const w=wrongOf(t); missList.forEach(x=>{ if(!w.includes(x.f.key)) w.push(x.f.key); }); }
   ME.coin+=coin;
+  const gup=dvGradeUp(t,prevBest,r.best), tpc=score>0?dvTopic(t):0;
   const grow=weeklyGrowth(t,score);
   if(grow) ME.gwN=(ME.gwN||0)+1;
   const ms=markMission('real',t,null,{score});
@@ -18238,11 +18301,14 @@ async function finish(timeUp){
     <div class="stat"><b>${score}</b><span>맞힌 문항</span></div>
     <div class="stat"><b>${prevBest}</b><span>이전 최고</span></div>
     <div class="stat"><b>${clock(used)}</b><span>걸린 시간</span></div>
-    <div class="stat"><b>+${coin+(grow?grow.coin:0)+(ms?ms.coin:0)}</b><span>받은 코인</span></div>`;
+    <div class="stat"><b>+${coin+(grow?grow.coin:0)+(ms?ms.coin:0)+(gup?gup.coin:0)+tpc}</b><span>받은 코인</span></div>`;
   el('byLv').innerHTML = (beat
     ? `<div class="gainbox good">최고 기록 갱신! 넘어선 ${over}문항은 코인 <b>2배</b></div>`
     : '')+(full?`<div class="gainbox good">1분을 실수 없이 완주했어요! 무실수 보너스 <b>+${REAL_FULL}코인</b></div>`:'');
   if(grow) el('byLv').innerHTML+=`<div class="gainbox good">지난주 최고 ${grow.last}개보다 성장했어요! <b>+${grow.coin}코인</b> <small>(주제마다 한 주에 한 번)</small></div>`;
+  if(gup) el('byLv').innerHTML+=`<div class="gainbox good">📈 등급이 올랐어요! ${gup.from} → ${gup.to} <b>+${gup.coin}코인</b></div>`;
+  if(tpc) el('byLv').innerHTML+=`<div class="gainbox good">🧭 오늘 ${dvDay().tp.length}번째 주제 — 골고루 보너스 <b>+${tpc}코인</b></div>`;
+  if(rt.m<1) el('byLv').innerHTML+=`<div class="gainbox">🔁 오늘 이 주제 실전 ${rt.k}판째라 코인 ${Math.round(rt.m*100)}% (${base} → ${coin}) · 다른 주제나 정리 노트 → 연습을 해 보면 보너스가 있어요</div>`;
   if(ms) el('byLv').innerHTML+=`<div class="gainbox good msgain">${ms.msg}</div>`;
   el('endMiss').innerHTML = missList.length
     ? missList.map(x=>`<div class="endmiss"><div class="emhead"><span class="mark bad">틀린 문제</span>
@@ -18267,7 +18333,7 @@ async function finish(timeUp){
     : score===prev?'지난번과 같은 기록이에요.'
     : `지난번보다 ${prev-score}개 적어요. 다시 도전해 보세요.`;
   el('endDelta').className='delta '+(prev!=null&&score>prev?'up':'dn');
-  const extra=(grow?grow.coin:0)+(ms?ms.coin:0);
+  const extra=(grow?grow.coin:0)+(ms?ms.coin:0)+(gup?gup.coin:0)+tpc;
   if(coin||extra) toast(`+${coin+extra}코인!`);
 }
 
@@ -19859,7 +19925,7 @@ function openBookModal(t){
   const bd=el('ovBookBody');
   bd.innerHTML=buildBookHTML(t,true);
   bindBookToc(bd);
-  markBookSeen(t);
+  markBookSeen(t); DV_BK=t;
   openM('ovBook');
 }
 
