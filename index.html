@@ -1876,11 +1876,12 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rmav svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
 .rmch.mv .rmav{animation:rmBob .32s ease-in-out infinite}
 @keyframes rmBob{50%{margin-top:-3px}}
-.rmnm{margin-top:-4px;font-size:10.5px;font-weight:800;color:#2a2f45;background:rgba(255,255,255,.95);box-shadow:0 1px 3px rgba(0,0,0,.2);border-radius:99px;padding:1px 7px;white-space:nowrap;max-width:140%;overflow:hidden;text-overflow:ellipsis}
+.rmnm{position:relative;left:var(--nx,0px);margin-top:-4px;font-size:10.5px;font-weight:800;color:#2a2f45;background:rgba(255,255,255,.95);box-shadow:0 1px 3px rgba(0,0,0,.2);border-radius:99px;padding:1px 7px;white-space:nowrap;max-width:140%;overflow:hidden;text-overflow:ellipsis}
 .rmch.me .rmnm{background:#2f5bea;color:#fff}
-.rmsay{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:2px;background:#fff;color:#1f2433;border-radius:14px;padding:5px 10px;font-size:13px;font-weight:700;line-height:1.35;
+.rmsay{position:absolute;bottom:100%;left:calc(50% + var(--sx,0px));transform:translateX(-50%);margin-bottom:2px;background:#fff;color:#1f2433;border-radius:14px;padding:5px 10px;font-size:13px;font-weight:700;line-height:1.35;
   box-shadow:0 3px 10px rgba(0,0,0,.18);white-space:normal;width:max-content;max-width:190px;word-break:keep-all;opacity:0;pointer-events:none;z-index:2}
-.rmsay::after{content:'';position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
+.rmsay::after{content:'';position:absolute;top:100%;left:calc(50% - var(--sx,0px));margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
+.rmsay.dn{bottom:auto;top:100%;margin:4px 0 0}.rmsay.dn::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#fff}
 .rmsay.on{opacity:1}.rmsay.pop{animation:rmPop .25s ease-out}
 @keyframes rmPop{from{transform:translateX(-50%) scale(.6);opacity:0}}
 .rmctl{display:flex;gap:10px;align-items:center;margin-top:10px}
@@ -2978,7 +2979,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.06 22:00';
+const APP_VER='12.06 22:30';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -21097,7 +21098,7 @@ function rmBuild(){
     <div class="rmctl" id="rmCtl">
       <div class="rmjoy" id="rmJoy"><i></i></div>
       <div class="rmside"><button class="btn primary rmact" id="rmAct" style="display:none"></button>
-        <div class="rmems" id="rmEms"><button class="btn sm" id="rmEmB">🙋 동작</button><button class="btn sm rmduelb" id="rmDuelB" style="display:none">⚔️ 다 같이 대결</button><span id="rmEmL">${RM_EMO.map(x=>`<button class="btn sm" data-em="${x.k}">${x.n}</button>`).join('')}</span></div>
+        <div class="rmems" id="rmEms"><button class="btn sm rmduelb" id="rmDuelB" style="display:none">⚔️ 다 같이 대결</button></div>
         <div class="cthread rmthread" id="rmLog"></div>
         <form class="crow rmtalk" id="rmTalk"><input class="cin" id="rmIn" maxlength="40" placeholder="메시지를 써요" autocomplete="off"><button class="btn primary" type="submit">보내기</button></form></div>
     </div>
@@ -21105,9 +21106,7 @@ function rmBuild(){
   rmHead(); rmPaintStatic(); rmJoyBind();
   el('rmTalk').onsubmit=e=>{ e.preventDefault(); rmSay(el('rmIn').value); el('rmIn').value=''; el('rmIn').blur(); };
   el('rmAct').onclick=()=>rmDoAct();
-  el('rmEmB').onclick=()=>el('rmEms').classList.toggle('on');
   el('rmDuelB').onclick=()=>rmDuelAsk();
-  el('rmEmL').querySelectorAll('[data-em]').forEach(x=>x.onclick=()=>{ rmEmo(x.dataset.em); el('rmEms').classList.remove('on'); });
   el('rmStage').addEventListener('pointerdown',rmStageTap);
   document.addEventListener('keydown',rmKey); document.addEventListener('keyup',rmKey);
   if(!rmBuild.rs){ rmBuild.rs=1; addEventListener('resize',()=>rmLayout()); }
@@ -21236,7 +21235,19 @@ function rmTick(ts){
   else rmSend(false);
   Object.values(R.others).forEach(o=>{ o.mv=Math.hypot(o.tx-o.x,o.ty-o.y)>.03; o.x+=(o.tx-o.x)*Math.min(1,dt*9); o.y+=(o.ty-o.y)*Math.min(1,dt*9); });
   rmPaintPeople(false); rmNear();
+  if(ts-(R.fitT||0)>110){ R.fitT=ts; rmFitAll(); }
   R.raf=requestAnimationFrame(rmTick);
+}
+/* 이름표·말풍선이 방 가장자리에서 잘리지 않게 — 안쪽으로 밀고, 위쪽이 모자라면 캐릭터 아래로 내려요 */
+function rmFitAll(){
+  const st=el('rmStage'); if(!st||!ROOM) return; const S=st.getBoundingClientRect(), L=S.left+3, Rt=S.right-3, list=[];
+  el('rmLayer').querySelectorAll('.rmch').forEach(e=>{
+    const nm=e.querySelector('.rmnm'), sb=e.querySelector('.rmsay'), on=sb.classList.contains('on'), er=e.getBoundingClientRect(), ar=e.querySelector('.rmav').getBoundingClientRect();
+    const o={e,nm,sb,on}; const cx=ar.left+ar.width/2;
+    { const w=nm.offsetWidth, l=cx-w/2; let d=0; if(l+w>Rt) d=Rt-(l+w); if(l+d<L) d=L-l; o.nx=Math.round(d); }
+    if(on){ const w=sb.offsetWidth, h=sb.offsetHeight, l=cx-w/2; let d=0; if(l+w>Rt) d=Rt-(l+w); if(l+d<L) d=L-l; o.sx=Math.round(d); o.dn=er.top-h-10<S.top+2; }
+    list.push(o); });
+  list.forEach(o=>{ o.nm.style.setProperty('--nx',o.nx+'px'); if(o.on){ o.sb.style.setProperty('--sx',o.sx+'px'); o.sb.classList.toggle('dn',o.dn); } });
 }
 function rmKey(e){ if(!ROOM||/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')) return;
   const k=e.key.length===1?e.key.toLowerCase():e.key; if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(k)) return;
@@ -21538,7 +21549,7 @@ async function rmTrophy(){
 /* ── 12.06 다 같이 대결 — 방에 있는 친구 모두에게 신청 → 모두 '참여'하면 대결 대기실로 → 끝나면 이 방으로 돌아와요 ──
    roomDuel/{주인} = {id, by, nk, at, who:{학번:1}, ok:{학번:1}, no:{학번:이름}, code} */
 const RM_DUEL_T=40000, RM_DUEL_DONE={};
-function rmDuelBtnPaint(){ const b=el('rmDuelB'); if(b&&ROOM) b.style.display=Object.keys(ROOM.others).length?'':'none'; }
+function rmDuelBtnPaint(){ const b=el('rmDuelB'); if(b&&ROOM){ const on=Object.keys(ROOM.others).length>0; b.style.display=on?'':'none'; const w=el('rmEms'); if(w) w.style.display=on?'':'none'; } }
 async function rmDuelAsk(){
   const R=ROOM; if(!R) return; const who=[ME.sid,...Object.keys(R.others)];
   if(who.length<2) return toast('같이 대결할 친구가 방에 있어야 해요');
