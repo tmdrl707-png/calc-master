@@ -1964,6 +1964,8 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .qzclk{width:130px;display:block;margin:0 auto 4px}.qztri{width:170px;display:block;margin:0 auto 4px}
 .rmspk{position:absolute;z-index:950;font-style:normal;font-size:18px;pointer-events:none;animation:rmSpk 1s ease-out forwards}@keyframes rmSpk{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}}
 .btn.rmgameb{background:#fff4e6;border-color:#ffd5a8;color:#b45f06}
+.rmov .rmgameb.spec{background:#2f5bea;border-color:#2f5bea;color:#fff;animation:rgSpec 1.3s ease-in-out infinite}@keyframes rgSpec{50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(47,91,234,.22)}}
+.rgsp{margin-left:auto;align-self:center;font-size:12px;font-weight:900;color:#2f5bea;background:#eef2ff;border-radius:99px;padding:3px 9px;white-space:nowrap}
 .rgps{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.rgp{display:inline-flex;align-items:center;gap:4px;background:#f1f3f8;border-radius:99px;padding:3px 9px 3px 3px;font-size:12.5px;font-weight:800;border:2px solid transparent}
 .rgp i{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px var(--pc);display:flex;overflow:hidden}.rgp i svg{width:100%;height:100%}.rgp.turn{border-color:#2f5bea;background:#e8eeff}.rgp.out{opacity:.4;text-decoration:line-through}.rgp small{font-size:10.5px;color:var(--dim)}
 .rgwait p{font-size:13px;color:var(--dim);line-height:1.5;margin:4px 0 8px}.rgtm{font-size:13.5px;font-weight:800;display:flex;gap:5px;align-items:center}
@@ -3142,7 +3144,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.08 15:40';
+const APP_VER='12.08 23:50';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -22162,13 +22164,14 @@ function rgOn(v){
   const prev=RG; RG=v||null; rgChip();
   if(RG&&RG.st==='wait'&&RG.id!==RG_UI.seen&&RG.host!==ME.sid){ RG_UI.seen=RG.id; toast(`${RG_NM[RG.g]} 대기실이 열렸어요 — 아래 🎮 단추로 참가해요`); }
   if(RG&&(RG.st==='run'||RG.st==='place')&&rgMe()>=0&&RG_UI.shown!==RG.id){ RG_UI.shown=RG.id; rgModal(); }
+  if(RG&&(RG.st==='run'||RG.st==='place')&&rgMe()<0&&RG.id!==RG_UI.specSeen){ RG_UI.specSeen=RG.id; toast(`👀 ${RG_NM[RG.g]} 대결 중이에요 — 오른쪽 위 파란 단추로 구경해요`); }   /* 12.08 관전 안내 */
   if(RG&&RG.g==='alk'&&RG.mv&&prev&&prev.n!==RG.n&&RG.P) rgAkAnim(RG);
   if(RG&&RG.st==='end') rgReward(RG);
   if(el('rmOvGame')&&el('rmOvGame').classList.contains('on')) rgPaint();
 }
 function rgChip(){ const b=el('rmGameB'); if(!b) return; const v=RG;
   if(!v||(v.st==='end'&&serverNow()-(v.tt||0)>60000)||rgStale(v)&&v.st!=='end'){ b.style.display='none'; return; } b.style.display='';
-  b.textContent=`${RG_NM[v.g]} ${v.st==='place'?'알 놓는 중':v.st==='wait'?`대기실 ${v.o.length}/${RG_MAXP[v.g]}`:v.st==='run'?(rgMe()>=0?'하는 중':'👀 관전'):'결과 보기'}`; }
+  b.classList.toggle('spec',(v.st==='run'||v.st==='place')&&rgMe()<0); b.textContent=`${RG_NM[v.g]} ${v.st==='place'?(rgMe()<0?'👀 관전 · 알 놓는 중':'알 놓는 중'):v.st==='wait'?`대기실 ${v.o.length}/${RG_MAXP[v.g]}`:v.st==='run'?(rgMe()>=0?'하는 중':'👀 관전'):'결과 보기'}`; }
 /* 놀이 가구를 누르면 — 대기실을 열거나, 하고 있는 판을 봐요 */
 async function rgOpen(g){
   if(!ROOM) return; const own=ROOM.own;
@@ -22454,14 +22457,15 @@ function rgPaint(){
       :`<div class="rgturn">${my?'👉 내 차례예요':`${rgNm(v,turnS)}의 차례`} · <b id="rgTime"></b>${v.g==='omok'?(v.rj?' <small>· 📏 렌주룰</small>':' <small>· 자유 오목</small>'):''}${v.skip?' <small>(시간이 지나 차례가 넘어갔어요)</small>':''}</div>`;
     if(v.st==='place'){ const rd=(v.rd||{})[ME.sid]; main=`<div class="rgturn">📍 알 놓기 — 내 진영(색칠된 띠) 안에 알 3개를 놓아요 · <b id="rgTime"></b></div><div class="rgak poly" id="rgAk">${rgAkBoard(v,1)}<svg class="rgaim" id="rgAim" viewBox="0 0 100 100"></svg></div>
         <p class="rghint">${mine?'내 알을 끌어서 옮기거나, 알을 누른 뒤 놓을 곳을 눌러요':'모두 알을 놓으면 시작해요'} · 준비 ${v.o.filter(s=>(v.rd||{})[s]).length}/${v.o.length}</p>`;
-      foot=mine?`<button class="btn" data-quit>그만하기</button><button class="btn primary" id="rgRdy" ${rd?'disabled':''}>${rd?'✅ 준비 완료 — 친구를 기다려요':'✅ 준비 완료'}</button>`:''; }
+      foot=mine?`<button class="btn" data-quit>그만하기</button><button class="btn primary" id="rgRdy" ${rd?'disabled':''}>${rd?'✅ 준비 완료 — 친구를 기다려요':'✅ 준비 완료'}</button>`:`<span class="rgch">${['👏','😮','🔥','💪'].map(e=>`<button data-ch="${e}">${e}</button>`).join('')}</span>`; }
     else if(G_DEF[v.g]) main=head+G_DEF[v.g].html(v,me,my);
     else if(v.g==='omok'){ const b=v.b||'', L=new Set(v.line||[]), FB=v.st==='run'&&v.rj&&v.t===0&&b?omForbidAll(v):new Set();
       main=head+omBoardHTML(v,me,FB,L)+(my?`<div class="rgput"><span class="rghint">자리를 누르고 <b>착수</b>를 눌러요${FB.size?' · <b style="color:#e5484d">×</b> 흑 금수':''}</span><button class="btn primary" id="rgPut" ${RG_UI.pv>=0&&b[RG_UI.pv]==='0'?'':'disabled'}>${OM_ST[me]} 착수</button></div>`:''); }
     else { main=head+`<div class="rgak${v.pk?' poly':''}" id="rgAk">${v.pk?rgAkBoard(v):''}<svg class="rgaim" id="rgAim" viewBox="0 0 100 100"></svg></div><div class="rgakh">${my?`<p class="rghint">👉 내 알을 누르고 ${AK_MODE==='pull'?'<b>뒤로 당기면</b>':'<b>날릴 쪽으로 끌면</b>'} 화살표가 날아갈 방향을 보여 줘요 · 길게 끌수록 세게 나가요 · 손을 떼면 쏴요</p>`:''}<button class="btn sm" id="rgAkMode">조작: ${AK_MODE==='pull'?'🎯 뒤로 당겨 쏘기':'👉 앞으로 밀어 쏘기'} ⇄</button></div>`; }
     if(v.st!=='place') foot=v.st==='end'?`<button class="btn" data-x>닫기</button><button class="btn primary" data-again>🔁 새 판 열기</button>`
       :mine?`<button class="btn" data-quit>그만하기</button>`:`<span class="rgch">${['👏','😮','🔥','💪'].map(e=>`<button data-ch="${e}">${e}</button>`).join('')}</span>`; }
-  B.innerHTML=`<div class="rgps">${pl}</div>${main}<div class="rgfoot">${foot}</div>`;
+  const spn=(v.st==='run'||v.st==='place'||v.st==='end')?Object.keys(ROOM.others||{}).filter(s=>!v.o.includes(s)).length+(mine?0:1):0;
+  B.innerHTML=`<div class="rgps">${pl}${spn?`<span class="rgsp">👀 ${spn}명 관전</span>`:''}</div>${main}<div class="rgfoot">${foot}</div>`;
   o.querySelector('.modal>.row').style.display='none';
   const on=(s,f)=>B.querySelectorAll(s).forEach(x=>x.onclick=()=>f(x));
   on('[data-join]',()=>rgJoin()); on('[data-quit]',async()=>{ if(v.st==='run'&&!(await uiAsk({t:'그만할까요?',h:v.g==='omok'?'지금 나가면 상대가 이겨요':'내 알은 모두 빠져요',yes:'그만하기'}))) return; rgQuit(); o.classList.remove('on'); });
