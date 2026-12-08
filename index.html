@@ -3142,7 +3142,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.07 19:30';
+const APP_VER='12.08 14:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -21276,6 +21276,30 @@ const rmTier=x=>x.hs&&!hsItemOpen()?'h':x.ms&&!msOpen()?'m':'';
 function rmPlacedCount(k){ return ROOM&&ROOM.data?rmAllIt().filter(i=>i&&i.k===k&&!i.tr).length:0; }
 function rmName(u,sid){ if(u&&u.nm) return u.nm; const c=ROOM&&ROOM.data===u&&ROOM.cur!=='c'?ROOM.cur:'c'; return (whoPlain(sid)||sid)+'의 '+(c==='c'?'방':RM_SUBN[c]); }
 
+/* 12.08 강퇴 — 내보내진 적 있는 친구는 들어올 때마다 방 주인의 허락(30분 동안 유효)이 있어야 해요 */
+async function rmGate(owner,ban){
+  const k=await dbGet('roomKnock/'+owner+'/'+ME.sid,null);
+  if(k&&k.a===1&&k.ap>ban&&serverNow()-k.ap<30*60000) return k.ap;
+  return rmKnock(owner,ban);
+}
+function rmKnock(owner,ban){ return new Promise(async res=>{
+  let o=el('rmOvKnock'); if(!o){ o=document.createElement('div'); o.className='overlay'; o.id='rmOvKnock'; o.style.zIndex=10040; document.body.appendChild(o); }
+  o.innerHTML=`<div class="modal askm"><h3>🚪 허락을 기다리는 중…</h3><div class="askb">이 방에서 내보내진 적이 있어서<br>방 주인이 허락해야 들어갈 수 있어요.<br><small>방 주인이 방에 있을 때만 볼 수 있어요 (최대 90초)</small></div><div class="row"><button class="btn" data-n>그만두기</button></div></div>`; o.classList.add('on');
+  const path='roomKnock/'+owner+'/'+ME.sid, at=serverNow(); let off=null, tm=0, done=0;
+  const fin=(v,msg)=>{ if(done) return; done=1; clearTimeout(tm); try{ off&&off(); }catch(e){} o.classList.remove('on'); if(!v) dbSet(path,null); if(msg) toast(msg); res(v); };
+  o.querySelector('[data-n]').onclick=()=>fin(0);
+  await dbSet(path,{a:0,at,nk:ME.nk||''});
+  tm=setTimeout(()=>fin(0,'방 주인의 대답이 없어요'),90000);
+  off=await dbOn(path,k=>{ if(!k||k.at!==at) return; if(k.a===1&&k.ap>ban) fin(k.ap,'허락받았어요!'); else if(k.a===2) fin(0,'방 주인이 지금은 어렵대요'); });
+  if(done) try{ off&&off(); }catch(e){}
+}); }
+function rmKnockOn(v){ const R=ROOM; if(!R||!R.mine||!v) return; R.kq=R.kq||{}; R.kw=R.kw||[];
+  Object.entries(v).forEach(([sid,k])=>{ if(!k||k.a!==0||serverNow()-(k.at||0)>90000||R.kq[sid]===k.at) return; R.kq[sid]=k.at; R.kw.push([sid,k]); }); rmKnockNext(); }
+async function rmKnockNext(){ const R=ROOM; if(!R||R.kbusy||!R.kw||!R.kw.length) return; R.kbusy=1; const [sid,k]=R.kw.shift();
+  if(serverNow()-(k.at||0)<90000){
+    const ok=await uiAsk({t:'🚪 들어와도 될까요?',h:`<b>${esc(k.nk||sid)}</b> (${esc(sid)}) 친구는 전에 내보낸 친구예요.<br>다시 들어오고 싶어 해요.`,yes:'허락',no:'거절'});
+    if(ROOM===R) await dbSet('roomKnock/'+ME.sid+'/'+sid,ok?{a:1,ap:serverNow(),at:k.at,nk:k.nk||''}:{a:2,at:k.at,nk:k.nk||''}); }
+  R.kbusy=0; rmKnockNext(); }
 async function openRoom(owner){
   if(!ME) return;
   owner=String(owner||ME.sid);
@@ -21292,22 +21316,23 @@ async function openRoom(owner){
   }
   data=data||{lv:rmMine().lv,fl:'plain',wl:'plain',it:{}};
   if(owner===ME.sid) rmStarterPlace(data);
-  if(data.ban&&data.ban[ME.sid]&&serverNow()-data.ban[ME.sid]<10*60000) return toast('지금은 이 방에 들어갈 수 없어요');
+  let pass=0; if(data.ban&&data.ban[ME.sid]){ pass=await rmGate(owner,data.ban[ME.sid]); if(!pass) return; }   /* 내보내진 적 있는 친구는 방 주인의 허락이 있어야 들어가요 */
   if(owner!==ME.sid){ const lv=await dbGet('roomLive/'+owner,{})||{}, n=Object.entries(lv).filter(([s,p])=>s!==ME.sid&&p&&serverNow()-(p.at||0)<20000).length;
     if(n>=RM_MAX) return toast(`방이 꽉 찼어요 (최대 ${RM_MAX}명)`); }
   const sz=owner===ME.sid||!data.lv||data.mg?RM_SZ[0]:RM_SZ[Math.min(2,data.lv||0)];   /* 예전 넓힌 방은 주인이 한 번 들어오면 10×8 로 옮겨요 */
   ROOM={own:owner, mine:owner===ME.sid, all:data, cur:'c', data, W:sz[0], H:sz[1], stay:0, me:{x:sz[0]/2, y:sz[1]-1.2, d:1, mv:0}, others:{}, keys:{}, joy:{x:0,y:0}, tgt:null,
-    edit:false, sel:null, place:null, lastSend:0, lastBeat:0, raf:0, offs:[], say:{}, ownerU:null};
+    edit:false, sel:null, place:null, pass, lastSend:0, lastBeat:0, raf:0, offs:[], say:{}, ownerU:null};
   if(ROOM.mine&&rmMigrate()) await rmSave(true);
   show('s-room'); rmBuild();
   ROOM.offs.push(await dbOn('roomLive/'+owner,v=>rmLive(v||{})));
   if(ROOM.mine) ROOM.offs.push(await dbOn('roomClawLog/'+owner,v=>rmClawLogOn(v)));
   RG=null; RG_UI.shown=''; ROOM.offs.push(await dbOn('roomGame/'+owner,v=>{ if(ROOM&&ROOM.own===owner) rgOn(v); }));
   ROOM.offs.push(await dbOn('roomCheer/'+owner,v=>rgCheerOn(v)));
+  if(ROOM.mine) ROOM.offs.push(await dbOn('roomKnock/'+owner,rmKnockOn));
   ROOM.offs.push(await dbOn('roomDuel/'+owner,v=>{ if(ROOM&&ROOM.own===owner) rmDuelOn(v); }));
   ROOM.offs.push(await dbOn('roomLike/'+owner,v=>{ if(!ROOM||ROOM.own!==owner) return; v=v||{}; ROOM.likes=Object.keys(v).length; ROOM.liked=!!v[ME.sid]; rmHead(); }));
   ROOM.offs.push(await dbOn('rooms/'+owner,v=>{ if(!ROOM||ROOM.own!==owner||!v) return; if(ROOM.mine) return;   /* 내 방은 내가 바꾼 것이 언제나 최신 */
-    if(v.ban&&v.ban[ME.sid]&&serverNow()-v.ban[ME.sid]<10*60000&&!ROOM.mine){ toast('방 주인이 방에서 내보냈어요'); return rmLeave(); }
+    if(v.ban&&v.ban[ME.sid]&&v.ban[ME.sid]>(ROOM.pass||0)&&!ROOM.mine){ toast('방 주인이 방에서 내보냈어요'); return rmLeave(); }
     ROOM.all=v; if(ROOM.cur!=='c'&&!(v.ex||{})[ROOM.cur]&&!ROOM.mine) ROOM.cur='c'; ROOM.data=rmSub(v,ROOM.cur);
     const sz=ROOM.mine||!v.lv||v.mg?RM_SZ[0]:RM_SZ[Math.min(2,v.lv)]; if(sz[0]!==ROOM.W){ ROOM.W=sz[0]; ROOM.H=sz[1]; rmLayout(); } rmPaintStatic(); rmRoomsPaint(); }));
   try{ const db=await fbInit(); if(db) db.ref(ROOT+'/roomLive/'+owner+'/'+ME.sid).onDisconnect().remove(); }catch(e){}
@@ -22754,7 +22779,7 @@ function rmGuestMenu(sid){
   const o=rmOv('rmOvGuest','👤 '+sid);
   o.querySelector('.rmovb').innerHTML=`<p>${esc((ROOM.others[sid]||{}).nk||sid)} 친구예요.</p><div class="row"><button class="btn" data-dm>💬 대화</button><button class="btn danger" data-kick>방에서 내보내기</button></div>`;
   o.querySelector('[data-dm]').onclick=()=>{ o.classList.remove('on'); dmOpen(sid); };
-  o.querySelector('[data-kick]').onclick=async()=>{ o.classList.remove('on'); await dbSet(`rooms/${ME.sid}/ban/${sid}`,serverNow()); ROOM.all.ban=Object.assign({},ROOM.all.ban||{},{[sid]:serverNow()}); dbSet(`roomLive/${ME.sid}/${sid}`,null); toast('내보냈어요 — 10분 동안 들어올 수 없어요'); };
+  o.querySelector('[data-kick]').onclick=async()=>{ o.classList.remove('on'); if(!await uiAsk({t:'🚪 내보낼까요?',h:`<b>${esc((ROOM.others[sid]||{}).nk||sid)}</b> 친구를 내보내면, 다시 들어올 때 내 허락이 필요해요.`,yes:'내보내기',no:'그만두기'})) return; const t=serverNow(); await dbSet(`rooms/${ME.sid}/ban/${sid}`,t); ROOM.all.ban=Object.assign({},ROOM.all.ban||{},{[sid]:t}); dbSet(`roomKnock/${ME.sid}/${sid}`,null); dbSet(`roomLive/${ME.sid}/${sid}`,null); toast('내보냈어요 — 다시 들어오려면 내 허락이 필요해요'); };
 }
 
 /* 랭킹에서 친구를 누르면 그 친구 방으로 놀러 가요 */
