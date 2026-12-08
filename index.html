@@ -3142,7 +3142,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.08 15:10';
+const APP_VER='12.08 15:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -22599,12 +22599,15 @@ function rmJuke(){ const o=rmOv('rmOvJk','🎵 주크박스'), L=[['calm','🌙 
    주인은 자기 기계를 하루 5번 무료로 · 손님은 한 번에 60코인, 하루 20번까지 */
 const CLAW_COST=60, CLAW_OWN_MAX=5, CLAW_VIS_MAX=20, CLAW_AIM_T=15000, CLAW_STOCK_MAX=20;
 /* 12.07 상품은 기계 주인이 직접 사서 넣어요 — roomClaw/{주인}/st/{id} = {k,c} · 뽑히면 빠져요 */
-const clawHash=(s,n)=>{ let h=2166136261; for(const ch of s+':'+n) h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0; return h/4294967296; };
+const clawHash=(s,n)=>{ let h=2166136261; for(const ch of s+':'+n) h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0; h^=h>>>16; h=Math.imul(h,0x85ebca6b)>>>0; h^=h>>>13; h=Math.imul(h,0xc2b2ae35)>>>0; h^=h>>>16; return (h>>>0)/4294967296; };   /* 12.08 마지막에 한 번 더 섞어요 — 비슷한 이름의 상품이 한곳에 뭉치지 않게 */
 const CLAW_POOL=[['dlPi',14],['dlSig',11],['dlRt',11],['dlAng',10],['dlFr',6],['dlInf',4],['dlPr',2.5],['dlGold',.6],['books',7],['flowers',6],['cactus',6],['cushion',7],['ball',6],['rubik',3.5],['hourglass',3.5],['crystal',.8]];
 const CLAW_DOLL_KEYS=CLAW_POOL.map(x=>x[0]).filter(k=>/^dl/.test(k));
 let CLAW=null;
 function clawPile(C){ const st=C.stock||{}, pos=C.pos||(C.pos={});
-  C.pile=Object.entries(st).filter(([id])=>!(C.car&&C.car.id===id)&&!(C.drop&&C.drop.p.id===id)).map(([id,q])=>{ if(!pos[id]){ let x=10+clawHash(id,1)*80, z=10+clawHash(id,2)*80; if(x<27&&z<27) x+=24; pos[id]={x,z,r:(clawHash(id,3)-.5)*24}; }
+  Object.keys(pos).forEach(id=>{ if(!st[id]) delete pos[id]; });   /* 뽑혀 나간 상품의 자리는 비워요 */
+  C.pile=Object.entries(st).filter(([id])=>!(C.car&&C.car.id===id)&&!(C.drop&&C.drop.p.id===id)).map(([id,q])=>{ if(!pos[id]){ /* 12.08 흩어 놓기 — 후보 자리 24곳 중 이미 있는 상품과 가장 먼 곳에 놓아요 (출구 앞은 비워요) */ let bx=50,bz=50,bd=-1; const others=Object.values(pos);
+      for(let t=0;t<24;t++){ const x=8+clawHash(id,10+t*2)*84, z=8+clawHash(id,11+t*2)*84; if(x<32&&z<32) continue; let d=1e9; for(const o of others) d=Math.min(d,Math.hypot((o.x-x)*.8,o.z-z)); d=Math.min(d,Math.hypot((x-50)*.8,z-50)+(others.length?30:0)); if(d>bd){ bd=d; bx=x; bz=z; } }
+      pos[id]={x:bx,z:bz,r:(clawHash(id,3)-.5)*24}; }
     return {id,k:q.k,c:q.c||0,x:pos[id].x,z:pos[id].z,r:pos[id].r}; }).filter(q=>RM_IT(q.k)); return C.pile; }
 /* 3D 처럼 보이게 — 바닥(x 0~100, z 0 앞~100 뒤)을 사다리꼴로 비춰요 */
 const CLP=(x,z,y)=>{ const t=z/100, yf=304-112*t, xl=34+40*t, xr=286-40*t, s=1-.34*t; return [xl+(xr-xl)*x/100, yf-(y||0)*s, s]; };
@@ -22660,10 +22663,11 @@ function clawStep(C,dt){
   else if(C.ph==='down'){ C.d=Math.min(1,C.d+dt*.95); if(C.d>=1){ C.ph='grab'; C.pt=0; } }
   else if(C.ph==='grab'){ C.oa=Math.max(0,C.oa-dt*2.4); if(C.oa<=0){ clawGrab(C); C.ph='up'; C.pt=0; } }
   else if(C.ph==='up'){ C.d=Math.max(0,C.d-dt*.9); if(C.car&&C.car.slip&&C.d<C.car.slip) clawSlip(C); if(C.d<=0){ C.ph='carry'; C.pt=0; } }
-  else if(C.ph==='carry'){ const tx=10, tz=10, dx=tx-C.x, dz=tz-C.z, L=Math.hypot(dx,dz); if(L<1){ C.ph='rel'; C.pt=0; } else { C.x+=dx/L*Math.min(L,sp); C.z+=dz/L*Math.min(L,sp); }
+  else if(C.ph==='carry'){ const tx=11, tz=11, dx=tx-C.x, dz=tz-C.z, L=Math.hypot(dx,dz); if(L<1){ C.ph='rel'; C.pt=0; } else { C.x+=dx/L*Math.min(L,sp); C.z+=dz/L*Math.min(L,sp); }
     if(C.car&&C.car.slip2&&L<C.car.slip2) clawSlip(C); }
   else if(C.ph==='rel'){ C.oa=Math.min(1,C.oa+dt*3); if(C.oa>=.8){ if(C.car){ C.fall={k:C.car.k,c:C.car.c,id:C.car.id,y:0,v:0}; C.car=null; } C.ph='fall'; C.pt=0; } }
-  else if(C.ph==='fall'){ if(C.fall){ C.fall.v+=dt*600; C.fall.y+=C.fall.v*dt; } if(C.pt>.7){ const f=C.fall; C.fall=null; C.oa=.15; C.ph='done'; clawWin(C,f); } }
+  else if(C.ph==='fall'){ if(C.fall){ C.fall.v+=dt*600; C.fall.y+=C.fall.v*dt; } if(C.pt>.95){ const f=C.fall; C.fall=null; C.oa=.15; C.ph='done'; clawWin(C,f); } }
+  else if(C.ph==='done'){ const dx=50-C.x, dz=50-C.z, L=Math.hypot(dx,dz); if(L>.4){ const m=Math.min(L,sp*.9); C.x+=dx/L*m; C.z+=dz/L*m; } }   /* 12.08 놓은 뒤 집게가 가운데로 돌아와요 */
   if(C.drop){ C.drop.v+=dt*500; C.drop.h=Math.max(0,C.drop.h-C.drop.v*dt); if(C.drop.h<=0){ C.drop=null; clawPile(C); } }
 }
 function clawGrab(C){ const gx=C.x+C.sx, gz=C.z+C.sz, P=C.pile.map((p,i)=>({p,i,d:Math.hypot(p.x-gx,(p.z-gz)*.9)})).sort((a,b)=>a.d-b.d)[0];
@@ -22690,15 +22694,15 @@ function clawDraw(C){ const svg=el('clawSvg'); if(!svg) return;
   const pile=C.pile.map(p=>({p,P:CLP(p.x,p.z,0)})), back=pile.filter(o=>o.p.z>C.z).sort((a,b)=>b.p.z-a.p.z), front=pile.filter(o=>o.p.z<=C.z).sort((a,b)=>b.p.z-a.p.z);
   const it=o=>clawItem(o.p.k,o.p.c,o.P[0],o.P[1]+2*o.P[2],58*o.P[2],o.p.r);
   const chute=[CLP(0,0),CLP(22,0),CLP(22,22),CLP(0,22)].map(q=>q[0]+','+q[1]).join(' ');
-  const lights=[...Array(9).keys()].map(i=>`<circle cx="${40+i*30}" cy="20" r="4" class="cll l${i%3}"/>`).join('');
+  const lights=[...Array(9).keys()].filter(i=>40+i*30<68||40+i*30>252).map(i=>`<circle cx="${40+i*30}" cy="20" r="4" class="cll l${i%3}"/>`).join('');
   let carried=''; if(C.car) carried=clawItem(C.car.k,C.car.c,cx,cy+44*fs,54*fs,C.car.r*.3);
-  let falling=''; if(C.fall){ const [ux,uy,us]=CLP(10,10,0); falling=`<g clip-path="url(#clChute)">${clawItem(C.fall.k,C.fall.c,ux,cy+44*fs+C.fall.y,54*us,0)}</g>`; }
+  let falling=''; if(C.fall){ const [ux,uy,us]=CLP(11,11,0); falling=`<g clip-path="url(#clChute)">${clawItem(C.fall.k,C.fall.c,ux,cy+44*fs+C.fall.y,54*us,0)}</g>`; }
   let dropping=''; if(C.drop){ const [dx,dy,ds]=CLP(C.drop.p.x,C.drop.p.z,0); dropping=clawItem(C.drop.p.k,C.drop.p.c,dx,dy-C.drop.h*ds,58*ds,C.drop.p.r); }
   svg.innerHTML=`<defs><linearGradient id="clBody" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff8f8f"/><stop offset="1" stop-color="#d9475a"/></linearGradient>
       <linearGradient id="clBack" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#cdeeff"/><stop offset="1" stop-color="#9fd3f5"/></linearGradient>
       <linearGradient id="clMetal" x1="0" x2="1"><stop offset="0" stop-color="#8a93a6"/><stop offset=".45" stop-color="#eef1f6"/><stop offset="1" stop-color="#7d8597"/></linearGradient>
       <linearGradient id="clFloor" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f7d9e6"/><stop offset="1" stop-color="#f3c1d4"/></linearGradient>
-      <clipPath id="clChute"><polygon points="${chute}"/><rect x="0" y="${CLP(0,0)[1]}" width="120" height="60"/></clipPath></defs>
+      <clipPath id="clChute"><rect x="0" y="30" width="320" height="${CLP(11,11)[1]+8-30}"/></clipPath></defs>
     <rect x="6" y="4" width="308" height="372" rx="22" fill="url(#clBody)"/><rect x="18" y="34" width="284" height="296" rx="10" fill="#3a2a3e"/>
     <rect x="70" y="8" width="180" height="24" rx="12" fill="#2b1d2e"/><text x="160" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="#ffd23f" font-family="sans-serif">✨ MATH CLAW ✨</text>${lights}
     <polygon points="24,40 296,40 ${CLP(100,100)[0]},${CLTOP(100)-14} ${CLP(0,100)[0]},${CLTOP(100)-14}" fill="#2a2140"/>
