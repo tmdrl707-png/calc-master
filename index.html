@@ -1965,6 +1965,10 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rmspk{position:absolute;z-index:950;font-style:normal;font-size:18px;pointer-events:none;animation:rmSpk 1s ease-out forwards}@keyframes rmSpk{from{transform:translate(-50%,-50%) scale(.4);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.1);opacity:0}}
 .btn.rmgameb{background:#fff4e6;border-color:#ffd5a8;color:#b45f06}
 .rmov .rmgameb.spec{background:#2f5bea;border-color:#2f5bea;color:#fff;animation:rgSpec 1.3s ease-in-out infinite}@keyframes rgSpec{50%{transform:scale(1.08);box-shadow:0 0 0 6px rgba(47,91,234,.22)}}
+.rgseat{margin:8px 0;background:#f6f7fb;border-radius:12px;padding:8px 10px}.rgsh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;margin-bottom:5px}.rgsh small{font-weight:700;color:#7a8296;font-size:11.5px}.rgsh .btn{margin-left:auto;padding:3px 10px;font-size:12px}
+.rgsr{display:flex;align-items:center;gap:7px;padding:4px 2px;font-size:13px}.rgsr.me{font-weight:900}.rgsr .rgc{width:16px;height:16px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 2px #fff,0 0 0 3px #c9cfdc;flex:none}.rgsr b{min-width:68px}.rgsr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rgsr button{border:1px solid #d5dae6;background:#fff;border-radius:8px;width:30px;height:28px;font-size:12px;cursor:pointer}.rgsr button:disabled{opacity:.3;cursor:default}
+.rgmaps{display:flex;flex-wrap:wrap;gap:6px}.rgmaps button{border:1.5px solid #d5dae6;background:#fff;border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}.rgmaps button.on{background:#2f5bea;border-color:#2f5bea;color:#fff}.rgmaps button:disabled{cursor:default}.rgmaps button:disabled:not(.on){opacity:.6}
 .rgsp{margin-left:auto;align-self:center;font-size:12px;font-weight:900;color:#2f5bea;background:#eef2ff;border-radius:99px;padding:3px 9px;white-space:nowrap}
 .rgps{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.rgp{display:inline-flex;align-items:center;gap:4px;background:#f1f3f8;border-radius:99px;padding:3px 9px 3px 3px;font-size:12.5px;font-weight:800;border:2px solid transparent}
 .rgp i{width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px var(--pc);display:flex;overflow:hidden}.rgp i svg{width:100%;height:100%}.rgp.turn{border-color:#2f5bea;background:#e8eeff}.rgp.out{opacity:.4;text-decoration:line-through}.rgp small{font-size:10.5px;color:var(--dim)}
@@ -3144,7 +3148,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.08 23:50';
+const APP_VER='12.09 00:20';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -22193,11 +22197,19 @@ async function rgQuit(){ if(!ROOM||!RG) return; const own=ROOM.own;
     if(cur.st==='run'){ if(cur.g==='omok'){ cur.st='end'; cur.win=cur.o[1-i]; cur.why='quit'; cur.tt=serverNow(); return cur; }
       cur.S=(cur.S||[]).map(q=>q.o===i?Object.assign({},q,{a:0}):q); cur.P=null; cur.mv=null; rgAkEnd(cur); if(cur.st==='run'&&cur.t===i){ cur.t=rgAkNext(cur,i); cur.tt=serverNow(); } cur.n=(cur.n||0)+1; return cur; }
     return; }); }
+/* 12.08 자리 순서 — 대기실에서 선공·후공(흑·백, 색)을 골라요: 내 줄의 ▲▼ 로 옮기고, 방장은 누구든 옮기거나 🎲 섞을 수 있어요 */
+const rgSeatTag=(v,i)=>(v.g==='omok'||v.g==='oth')?(i?'백 · 후공':'흑 · 선공'):v.g==='c4'?(i?'노랑 · 후공':'빨강 · 선공'):(i?`${i+1}번째`:'선공');
+const rgSeatCol=(v,i)=>G_DEF[v.g]?G_DEF[v.g].col(i):v.g==='omok'?(i?'#fff':'#1f2433'):AK_COL[v.tm?i%2:i];
+async function rgSeatMove(i,d){ const own=ROOM.own;
+  await dbTx('roomGame/'+own,cur=>{ if(!cur||cur.st!=='wait') return; const o=cur.o||[], j=i+d; if(j<0||j>=o.length||(cur.host!==ME.sid&&o[i]!==ME.sid)) return; [o[i],o[j]]=[o[j],o[i]]; cur.o=o; cur.tt=serverNow(); return cur; }); }
+async function rgSeatShuffle(){ const own=ROOM.own;
+  await dbTx('roomGame/'+own,cur=>{ if(!cur||cur.st!=='wait'||cur.host!==ME.sid) return; const o=(cur.o||[]).slice(); for(let i=o.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [o[i],o[j]]=[o[j],o[i]]; } cur.o=o; cur.tt=serverNow(); return cur; }); }
+async function rgAkMap(m){ const own=ROOM.own; await dbTx('roomGame/'+own,cur=>{ if(!cur||cur.st!=='wait'||cur.host!==ME.sid||cur.g!=='alk') return; cur.mp=m; cur.tt=serverNow(); return cur; }); }
 async function rgStart(){ const own=ROOM.own;
   await dbTx('roomGame/'+own,cur=>{ if(!cur) return null; if(cur.st!=='wait'||cur.host!==ME.sid) return; const n=(cur.o||[]).length;
     const G=G_DEF[cur.g]; if(n<2||(cur.g==='omok'&&n!==2)||(G&&(n<G.min||n>G.max))) return; if(cur.tm&&n!==4) cur.tm=0;
     Object.assign(cur,{st:'run',n:1,t:0,tt:serverNow(),win:null,line:null,last:-1,mv:null,P:null,out:null,rd:null,pass:0});
-    if(G) G.init(cur); else if(cur.g==='omok') cur.b='0'.repeat(OM_N*OM_N); else { cur.S=rgAkSetup(n); cur.pk=akSides(n); cur.st='place'; } return cur; }); }
+    if(G) G.init(cur); else if(cur.g==='omok') cur.b='0'.repeat(OM_N*OM_N); else { cur.mp=cur.mp||0; cur.S=rgAkSetup(n,cur.mp); cur.pk=akSides(n)+(cur.mp===1?.7:0); cur.st='place'; } return cur; }); }
 /* ⚫ 오목 */
 /* 오목판 — 화점 5곳 · 바깥 테두리 굵게 · 돌 미리 보기 */
 const OM_ST=['⚫','⚪','🔴','🔵'], OM_HP=new Set([3*15+3,3*15+11,11*15+3,11*15+11,7*15+7]);
@@ -22350,11 +22362,11 @@ async function rgMoPut(i){ const own=ROOM.own, n0=RG.n, me=rgMe();
 /* 보드게임 테이블 — 어떤 놀이를 할지 골라요 */
 /* 12.07 알까기 배치 — 시작하면 각자 자기 진영(내 변 쪽 띠) 안에서 알 3개를 원하는 곳에 놓고 '준비 완료' (45초가 지나면 그대로 시작) */
 const AK_PLACE_T=45000;
-function akZone(v,i){ const k=v.pk, n=v.o.length, [a,b]=akEdge(k,n===2?i*2:i), V=akPoly(k), C=[V.reduce((s,p)=>s+p[0],0)/k,V.reduce((s,p)=>s+p[1],0)/k];
+function akZone(v,i){ const k=v.pk, n=v.o.length, [a,b]=akEdge(k,n===2?i*2:i), V=akPoly(k), C=[V.reduce((s,p)=>s+p[0],0)/V.length,V.reduce((s,p)=>s+p[1],0)/V.length];
   const L=Math.hypot(b[0]-a[0],b[1]-a[1]), ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L; let nx=-uy, ny=ux; if((C[0]-a[0])*nx+(C[1]-a[1])*ny<0){ nx=-nx; ny=-ny; }
   const ap=(C[0]-a[0])*nx+(C[1]-a[1])*ny; return {a,b,L,ux,uy,nx,ny,dep:ap*.46}; }
 function akZoneOK(v,i,x,y){ const Z=akZone(v,i), dx=x-Z.a[0], dy=y-Z.a[1], t=dx*Z.ux+dy*Z.uy, d=dx*Z.nx+dy*Z.ny;
-  return akIn(v.pk,x,y)&&d>=AK_R+1&&d<=Z.dep&&t>=AK_R+1&&t<=Z.L-AK_R-1; }
+  return akIn(v.pk,x,y)&&akObsOK(v,x,y)&&d>=AK_R+1&&d<=Z.dep&&t>=AK_R+1&&t<=Z.L-AK_R-1; }
 async function rgAkPlace(s,x,y){ const own=ROOM.own, me=rgMe();
   const r=await dbTx('roomGame/'+own,cur=>{ if(!cur) return null; if(cur.st!=='place'||!cur.S[s]||cur.S[s].o!==me||!akZoneOK(cur,me,x,y)) return;
     if(cur.S.some((q,j)=>j!==s&&q.a&&Math.hypot(q.x-x,q.y-y)<2*AK_R+.6)) return; cur.S[s]=Object.assign({},cur.S[s],{x:+x.toFixed(2),y:+y.toFixed(2)}); if(cur.rd) delete cur.rd[ME.sid]; return cur; });
@@ -22377,27 +22389,42 @@ function rgAkPlaceBind(){ const bd=el('rgAk'); if(!bd) return; const v=RG, me=rg
 /* 12.07 판 모양 — 사람 수만큼 변이 있는 정다각형 (2·4명 정사각형 · 3명 삼각형 · 5명 오각형) · 변 하나가 한 사람의 자리 */
 const akSides=n=>n<=2?4:n;
 const AK_PV={};
-function akPoly(k){ if(AK_PV[k]) return AK_PV[k];
+function akPoly(k){ if(AK_PV[k]) return AK_PV[k]; const k0=k; k=Math.floor(k+1e-9); const SZ=(Math.round((k0-k)*10)||10)/10;   /* 4.7 = 4변 · 70% 크기 */
   let V=[...Array(k).keys()].map(i=>{ const t=Math.PI/2+Math.PI/k+i*2*Math.PI/k; return [Math.cos(t),Math.sin(t)]; });
-  const xs=V.map(v=>v[0]), ys=V.map(v=>v[1]), x0=Math.min(...xs), y0=Math.min(...ys), sc=94/Math.max(Math.max(...xs)-x0,Math.max(...ys)-y0), w=(Math.max(...xs)-x0)*sc, h=(Math.max(...ys)-y0)*sc;
+  const xs=V.map(v=>v[0]), ys=V.map(v=>v[1]), x0=Math.min(...xs), y0=Math.min(...ys), sc=94*SZ/Math.max(Math.max(...xs)-x0,Math.max(...ys)-y0), w=(Math.max(...xs)-x0)*sc, h=(Math.max(...ys)-y0)*sc;
   V=V.map(([x,y])=>[+((x-x0)*sc+(100-w)/2).toFixed(3),+((y-y0)*sc+(100-h)/2).toFixed(3)]);
-  return AK_PV[k]=V; }
+  return AK_PV[k0]=V; }
 /* 변 i = 꼭짓점 i-1 → i (0번 변이 아래쪽) */
-const akEdge=(k,i)=>{ const V=akPoly(k); return [V[(i-1+k)%k],V[i%k]]; };
-function akIn(k,x,y){ if(!k) return x>=0&&y>=0&&x<=AK_W&&y<=AK_W; const V=akPoly(k); let sg=0;
-  for(let i=0;i<k;i++){ const [a,b]=[V[i],V[(i+1)%k]], c=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]); if(c!==0){ const t=c>0?1:-1; if(sg&&t!==sg) return false; sg=t; } } return true; }
+const akEdge=(k,i)=>{ const V=akPoly(k), n=V.length; return [V[(i-1+n)%n],V[i%n]]; };
+function akIn(k,x,y){ if(!k) return x>=0&&y>=0&&x<=AK_W&&y<=AK_W; const V=akPoly(k), n=V.length; let sg=0;
+  for(let i=0;i<n;i++){ const [a,b]=[V[i],V[(i+1)%n]], c=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]); if(c!==0){ const t=c>0?1:-1; if(sg&&t!==sg) return false; sg=t; } } return true; }
 function rgAkBoard(v,zone){ const k=v.pk, V=akPoly(k), pts=V.map(p=>p.join(',')).join(' '), n=v.o.length;
   const edges=[...Array(n).keys()].map(i=>{ const [a,b]=akEdge(k,n===2?i*2:i); return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${AK_COL[v.tm?i%2:i]}" stroke-width="2.6" stroke-linecap="round" opacity="${rgAkAlive(v,i)?1:.25}"/>`; }).join('');
   return `<svg class="rgbd" viewBox="0 0 100 100"><defs><radialGradient id="akG" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#3fae6a"/><stop offset="1" stop-color="#2a8a52"/></radialGradient></defs>
-    <polygon points="${pts}" fill="#7a5230" stroke="#7a5230" stroke-width="7" stroke-linejoin="round"/><polygon points="${pts}" fill="url(#akG)" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-linejoin="round"/><clipPath id="akClip"><polygon points="${pts}"/></clipPath>${zone?rgAkZones(v):''}${edges}</svg>`; }
-function rgAkSetup(n){ const k=akSides(n), V=akPoly(k), C=[V.reduce((a,v)=>a+v[0],0)/k,V.reduce((a,v)=>a+v[1],0)/k], S=[];
+    <polygon points="${pts}" fill="#7a5230" stroke="#7a5230" stroke-width="7" stroke-linejoin="round"/><polygon points="${pts}" fill="url(#akG)" stroke="rgba(255,255,255,.35)" stroke-width="1" stroke-linejoin="round"/><clipPath id="akClip"><polygon points="${pts}"/></clipPath>${zone?rgAkZones(v):''}${akObsSVG(v)}${edges}</svg>`; }
+function rgAkSetup(n,mp){ const k=akSides(n)+(mp===1?.7:0), V=akPoly(k), C=[V.reduce((a,v)=>a+v[0],0)/V.length,V.reduce((a,v)=>a+v[1],0)/V.length], S=[];
   for(let i=0;i<n;i++){ const e=n===2?i*2:i, [a,b]=akEdge(k,e), L=Math.hypot(b[0]-a[0],b[1]-a[1]), mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
     const ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, cx=mx+(C[0]-mx)*.24, cy=my+(C[1]-my)*.24, d=Math.min(14,L*.2);
     [-d,0,d].forEach(o=>S.push({x:+(cx+ux*o).toFixed(2),y:+(cy+uy*o).toFixed(2),o:i,a:1})); } return S; }
-function rgAkSim(S0,s,vx,vy,pk){ const S=S0.map(q=>({x:q.x,y:q.y,o:q.o,a:q.a,vx:0,vy:0})); if(S[s]){ S[s].vx=vx; S[s].vy=vy; }
+/* 12.08 알까기 판 종류 — 방장이 대기실에서 골라요 (모든 화면이 같은 계산으로 굴려요)
+   0 기본 · 1 좁은 판(70%) · 2 기둥 판(가운데 기둥에 튕겨요) · 3 구멍 판(구멍에 빠지면 탈락) · 4 얼음 판(잘 미끄러워요) */
+const AK_MAPS=['🟩 기본 판','🔹 좁은 판','🪨 기둥 판','🕳 구멍 판','🧊 얼음 판'], AK_MAPD=['처음 그대로의 판이에요','판이 작아서 살짝만 맞아도 떨어져요','가운데 기둥에 알이 튕겨요 · 기둥을 이용해 보세요','가운데 구멍 세 개에 빠지면 탈락이에요','바닥이 미끄러워서 알이 멀리 나가요'];
+const AK_OBS={};
+function akObs(pk,mp){ const key=pk+'_'+mp; if(AK_OBS[key]) return AK_OBS[key]; const V=akPoly(pk), C=[V.reduce((a,v)=>a+v[0],0)/V.length,V.reduce((a,v)=>a+v[1],0)/V.length], O={pil:[],hole:[]};
+  if(mp===2) O.pil.push({x:C[0],y:C[1],r:8});
+  if(mp===3) for(let i=0;i<3;i++){ const t=Math.PI/2+i*2*Math.PI/3; O.hole.push({x:C[0]+Math.cos(t)*11,y:C[1]+Math.sin(t)*11,r:5}); }
+  return AK_OBS[key]=O; }
+const akObsOK=(v,x,y)=>{ const O=akObs(v.pk,v.mp|0); return !O.pil.some(o=>Math.hypot(x-o.x,y-o.y)<o.r+AK_R+1)&&!O.hole.some(o=>Math.hypot(x-o.x,y-o.y)<o.r+AK_R+2); };
+function akObsSVG(v){ const O=akObs(v.pk,v.mp|0);
+  return (v.mp===4?'<polygon points="'+akPoly(v.pk).map(p=>p.join(',')).join(' ')+'" fill="rgba(200,238,255,.38)"/><path d="M20 30 L34 22 M62 74 L80 62 M70 26 L82 20 M24 70 L38 78" stroke="rgba(255,255,255,.55)" stroke-width="1.2" stroke-linecap="round"/>':'')
+   +O.hole.map(o=>`<circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="#15171f" stroke="#0b0c11" stroke-width="1.2"/><circle cx="${o.x}" cy="${o.y}" r="${o.r*.62}" fill="#000" opacity=".55"/>`).join('')
+   +O.pil.map(o=>`<circle cx="${o.x}" cy="${o.y+1.4}" r="${o.r}" fill="rgba(0,0,0,.28)"/><circle cx="${o.x}" cy="${o.y}" r="${o.r}" fill="#8a6035" stroke="#5b3b1f" stroke-width="1.6"/><circle cx="${o.x-o.r*.28}" cy="${o.y-o.r*.3}" r="${o.r*.4}" fill="rgba(255,255,255,.22)"/>`).join(''); }
+function rgAkSim(S0,s,vx,vy,pk,mp){ const FR=mp===4?.987:AK_F, OB=akObs(pk,mp|0); const S=S0.map(q=>({x:q.x,y:q.y,o:q.o,a:q.a,vx:0,vy:0})); if(S[s]){ S[s].vx=vx; S[s].vy=vy; }
   return {S, step(){ let mov=false;
-    for(const q of S){ if(!q.a||(!q.vx&&!q.vy)) continue; q.x+=q.vx; q.y+=q.vy; q.vx*=AK_F; q.vy*=AK_F; if(Math.hypot(q.vx,q.vy)<.025){ q.vx=0; q.vy=0; } else mov=true;
-      if(!akIn(pk,q.x,q.y)){ q.a=0; q.vx=0; q.vy=0; } }
+    for(const q of S){ if(!q.a||(!q.vx&&!q.vy)) continue; q.x+=q.vx; q.y+=q.vy; q.vx*=FR; q.vy*=FR; if(Math.hypot(q.vx,q.vy)<.025){ q.vx=0; q.vy=0; } else mov=true;
+      if(!akIn(pk,q.x,q.y)){ q.a=0; q.vx=0; q.vy=0; }
+      if(q.a) for(const h of OB.hole) if(Math.hypot(q.x-h.x,q.y-h.y)<h.r){ q.a=0; q.vx=0; q.vy=0; }
+      if(q.a) for(const o of OB.pil){ const dx=q.x-o.x, dy=q.y-o.y, d=Math.hypot(dx,dy), m=o.r+AK_R; if(d<m&&d>0){ const nx=dx/d, ny=dy/d, vn=q.vx*nx+q.vy*ny; if(vn<0){ q.vx-=1.7*vn*nx; q.vy-=1.7*vn*ny; } q.x=o.x+nx*m; q.y=o.y+ny*m; mov=true; } } }
     for(let i=0;i<S.length;i++) for(let j=i+1;j<S.length;j++){ const A=S[i], B=S[j]; if(!A.a||!B.a) continue;
       const dx=B.x-A.x, dy=B.y-A.y, d=Math.hypot(dx,dy); if(d>=2*AK_R||d===0) continue; const nx=dx/d, ny=dy/d, vn=(A.vx-B.vx)*nx+(A.vy-B.vy)*ny;
       if(vn>0){ const k=vn*.8; A.vx-=k*nx; A.vy-=k*ny; B.vx+=k*nx; B.vy+=k*ny; mov=true; }
@@ -22412,10 +22439,10 @@ function rgAkEnd(v){ const n=v.o.length, alive=[...Array(n).keys()].filter(i=>rg
 async function rgAkShot(s,vx,vy){ const own=ROOM.own, n0=RG.n, me=rgMe();
   const sp=Math.hypot(vx,vy); if(sp>AK_VMAX){ vx*=AK_VMAX/sp; vy*=AK_VMAX/sp; } vx=+vx.toFixed(3); vy=+vy.toFixed(3);
   const r=await dbTx('roomGame/'+own,cur=>{ if(!cur) return null; if(cur.st!=='run'||cur.g!=='alk'||cur.n!==n0||cur.t!==me||!cur.S[s]||!cur.S[s].a||cur.S[s].o!==me) return;
-    const P=cur.S, S=rgAkSim(P,s,vx,vy,cur.pk).run(); Object.assign(cur,{P,S,mv:{s,vx,vy,by:ME.sid},n:cur.n+1,tt:serverNow(),skip:0}); rgAkEnd(cur);
+    const P=cur.S, S=rgAkSim(P,s,vx,vy,cur.pk,cur.mp).run(); Object.assign(cur,{P,S,mv:{s,vx,vy,by:ME.sid},n:cur.n+1,tt:serverNow(),skip:0}); rgAkEnd(cur);
     if(cur.st==='run') cur.t=rgAkNext(cur,me); return cur; });
   if(!(r&&r.ok)) toast('지금은 쏠 수 없어요'); }
-function rgAkAnim(v){ const sim=rgAkSim(v.P,v.mv.s,v.mv.vx,v.mv.vy,v.pk); cancelAnimationFrame(RG_UI.anim&&RG_UI.anim.raf);
+function rgAkAnim(v){ const sim=rgAkSim(v.P,v.mv.s,v.mv.vx,v.mv.vy,v.pk,v.mp); cancelAnimationFrame(RG_UI.anim&&RG_UI.anim.raf);
   const A=RG_UI.anim={sim,n:v.n,raf:0}; const tick=()=>{ if(RG_UI.anim!==A) return; let m=false; for(let k=0;k<2;k++) m=sim.step()||m; rgAkDraw(sim.S);
     if(m) A.raf=requestAnimationFrame(tick); else { RG_UI.anim=null; rgPaint(); } }; A.raf=requestAnimationFrame(tick); }
 /* 차례 시간이 지나면 넘겨요 (참가자 아무나) · 상 주기 */
@@ -22447,6 +22474,8 @@ function rgPaint(){
   let main='', foot='';
   if(v.st==='wait'){
     main=`<div class="rgwait"><p>${G_DEF[v.g]?G_DEF[v.g].rule:v.g==='omok'?'두 명이 모이면 시작해요 · 다섯 개를 먼저 잇는 사람이 이겨요':`2~5명 · 사람 수에 따라 판 모양이 바뀌어요 (3명 삼각형 · 4명 사각형 · 5명 오각형) · 친구 알을 판 밖으로 밀어내요 · 끝까지 남으면 우승${v.o.length>=2?` <b>· 지금 ${v.o.length}명 → ${({2:'사각형',3:'삼각형',4:'사각형',5:'오각형'})[v.o.length]} 판</b>`:''}`}</p>
+      ${v.o.length>=2?`<div class="rgseat"><div class="rgsh">🎯 순서 정하기 <small>${v.host===ME.sid?'▲▼로 옮기거나 섞어요':'내 줄의 ▲▼로 순서를 바꿔요'}</small>${v.host===ME.sid?'<button class="btn" data-shuf>🎲 섞기</button>':''}</div>${v.o.map((s,i)=>`<div class="rgsr${s===ME.sid?' me':''}" style="--pc:${rgSeatCol(v,i)}"><i class="rgc"></i><b>${rgSeatTag(v,i)}</b><span>${rgNm(v,s)}</span>${(v.host===ME.sid||s===ME.sid)?`<button data-mv="${i}" data-d="-1" ${i?'':'disabled'}>▲</button><button data-mv="${i}" data-d="1" ${i<v.o.length-1?'':'disabled'}>▼</button>`:''}</div>`).join('')}</div>`:''}
+      ${v.g==='alk'?`<div class="rgseat"><div class="rgsh">🗺 판 고르기 <small>${AK_MAPD[v.mp|0]}</small></div><div class="rgmaps">${AK_MAPS.map((nm,m)=>`<button data-mp="${m}" class="${(v.mp|0)===m?'on':''}" ${v.host===ME.sid?'':'disabled'}>${nm}</button>`).join('')}</div></div>`:''}
       ${v.g==='omok'?`<label class="rgtm"><input type="checkbox" id="rgRj" ${v.rj?'checked':''} ${v.host===ME.sid?'':'disabled'}> 📏 렌주룰 <small>먼저 두는 ⚫흑은 3-3 · 4-4 · 6목 금지, 정확히 다섯만 승리(4-3으로 이겨요) · ⚪백은 제한 없음 · 끄면 자유 오목</small></label>`:''}
       ${v.g==='alk'&&v.o.length===4?`<label class="rgtm"><input type="checkbox" id="rgTm" ${v.tm?'checked':''} ${v.host===ME.sid?'':'disabled'}> 2:2 팀전</label>`:''}</div>`;
     foot=!mine?(full?'<button class="btn" disabled>자리가 찼어요</button>':'<button class="btn primary" data-join>🙋 참가하기</button>')
@@ -22465,11 +22494,11 @@ function rgPaint(){
     if(v.st!=='place') foot=v.st==='end'?`<button class="btn" data-x>닫기</button><button class="btn primary" data-again>🔁 새 판 열기</button>`
       :mine?`<button class="btn" data-quit>그만하기</button>`:`<span class="rgch">${['👏','😮','🔥','💪'].map(e=>`<button data-ch="${e}">${e}</button>`).join('')}</span>`; }
   const spn=(v.st==='run'||v.st==='place'||v.st==='end')?Object.keys(ROOM.others||{}).filter(s=>!v.o.includes(s)).length+(mine?0:1):0;
-  B.innerHTML=`<div class="rgps">${pl}${spn?`<span class="rgsp">👀 ${spn}명 관전</span>`:''}</div>${main}<div class="rgfoot">${foot}</div>`;
+  B.innerHTML=`<div class="rgps">${pl}${v.g==='alk'&&v.st!=='wait'&&(v.mp|0)?`<span class="rgsp" style="background:#f1f3f8;color:#555">${AK_MAPS[v.mp|0]}</span>`:''}${spn?`<span class="rgsp">👀 ${spn}명 관전</span>`:''}</div>${main}<div class="rgfoot">${foot}</div>`;
   o.querySelector('.modal>.row').style.display='none';
   const on=(s,f)=>B.querySelectorAll(s).forEach(x=>x.onclick=()=>f(x));
   on('[data-join]',()=>rgJoin()); on('[data-quit]',async()=>{ if(v.st==='run'&&!(await uiAsk({t:'그만할까요?',h:v.g==='omok'?'지금 나가면 상대가 이겨요':'내 알은 모두 빠져요',yes:'그만하기'}))) return; rgQuit(); o.classList.remove('on'); });
-  on('[data-start]',()=>rgStart()); on('[data-x]',()=>o.classList.remove('on')); on('[data-again]',()=>rgOpen(v.g)); on('[data-ch]',x=>rgCheer(x.dataset.ch));
+  on('[data-start]',()=>rgStart()); on('[data-shuf]',()=>rgSeatShuffle()); on('[data-mv]',x=>rgSeatMove(+x.dataset.mv,+x.dataset.d)); on('[data-mp]',x=>rgAkMap(+x.dataset.mp)); on('[data-x]',()=>o.classList.remove('on')); on('[data-again]',()=>rgOpen(v.g)); on('[data-ch]',x=>rgCheer(x.dataset.ch));
   if(el('rgRj')) el('rgRj').onchange=e=>dbTx('roomGame/'+ROOM.own,cur=>{ if(!cur) return null; if(cur.st!=='wait'||cur.host!==ME.sid) return; cur.rj=e.target.checked?1:0; return cur; });
   if(el('rgTm')) el('rgTm').onchange=e=>dbTx('roomGame/'+ROOM.own,cur=>{ if(!cur) return null; if(cur.st!=='wait'||cur.host!==ME.sid) return; cur.tm=e.target.checked&&cur.o.length===4?1:0; return cur; });
   if(v.g==='omok'&&v.st==='run') on('.rgom [data-i]',x=>{ if(v.o[v.t]!==ME.sid) return; const i=+x.dataset.i; if(v.b[i]!=='0') return; if(x.classList.contains('fb')){ const f=omForbid(v.b.slice(0,i)+'1'+v.b.slice(i+1),i); return toast(OM_FBM[f]||'🚫 금수 자리예요'); } RG_UI.pv=i; rgPaint(); });
