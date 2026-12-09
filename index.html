@@ -3148,7 +3148,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.09 14:05';
+const APP_VER='12.09 14:35';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -22718,7 +22718,7 @@ async function clawWin(C,f){ if(!f){ C.msg=C.miss==='near'?'아깝다… 집게�
 function clawLog(C,k){ if(C.pay&&!C.mine){ dbUpdate(`roomClawLog/${C.own}/${C.pay}`,{k:k||'-'}); C.pay=null; } }
 /* 그리기 */
 function clawItem(k,c,x,y,sz,rot){ const I=RM_IT(k); if(!I) return ''; return `<g transform="translate(${x} ${y}) rotate(${rot||0})"><svg x="${-sz/2}" y="${-sz}" width="${sz}" height="${sz}" viewBox="0 0 ${I.w*40} ${I.wall?38:I.h*40}" overflow="visible">${I.d(RM_COL[c||0])}</svg></g>`; }
-function clawShape(sx,sy,s,oa){ const a=-10+oa*38, k=s*1.55;
+function clawShape(sx,sy,s,oa){ const a=-10-oa*38, k=s*1.55;   /* 12.09 벌림(oa)이 클수록 손가락이 바깥으로 — 전에는 거꾸로라 내려갈 때 오므린 모양이었어요 */
   const fing=(dir,col,sc)=>`<g transform="translate(${dir*3.2} 0) rotate(${dir*a}) scale(${sc||1})"><path d="M0 0 L${dir*5.5} 10.5 Q${dir*7.2} 16.5 ${dir*3.4} 22.5 L${-dir*.8} 24.6" fill="none" stroke="${col}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M${dir*.6} 1 L${dir*5.4} 10.6 Q${dir*6.7} 16 ${dir*3.4} 21.6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round"/><circle cx="${dir*5.5}" cy="10.5" r="1.7" fill="#4a5163"/></g>`;
   return `<g transform="translate(${sx} ${sy}) scale(${k})">${fing(.35,'#7d8597',.82)}${fing(1,'#b9c0ce')}${fing(-1,'#b9c0ce')}
     <rect x="-10" y="-15" width="20" height="13" rx="4" fill="url(#clMetal)"/><rect x="-10" y="-10.5" width="20" height="3.2" fill="#e5484d"/><ellipse cx="0" cy="-2" rx="7.5" ry="2.4" fill="#5b6275"/><circle cx="0" cy="-1" r="2.2" fill="#c9cfdb"/></g>`; }
