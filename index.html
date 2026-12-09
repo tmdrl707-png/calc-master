@@ -1982,7 +1982,7 @@ body.btpen #keypad{opacity:.4;pointer-events:none;transition:opacity .15s}
 .rgom button.s2::before{background:radial-gradient(circle at 35% 35%,#fff,#d8d8d8)}.rgom button.s1::after,.rgom button.s2::after{display:none}
 .rgom button.pv::before{opacity:.5}.rgom button.last::after{display:block;content:'';position:absolute;inset:38%;left:38%;top:38%;bottom:38%;width:auto;border-radius:50%;background:#e5484d;z-index:3}
 .rgom .fbx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;color:#e5484d;font-weight:900;font-size:clamp(13px,3.6vw,19px);line-height:1;z-index:3;pointer-events:none;opacity:.9}
-.rgom button:nth-child(-n+15)::before,.rgom button:nth-last-child(-n+15)::before{height:2.4px;margin-top:-.7px}.rgom button:nth-child(15n+1)::after,.rgom button:nth-child(15n)::after{width:2.4px;margin-left:-.7px}
+.rgom button:nth-child(-n+15):not(.s1):not(.s2):not(.s3):not(.s4)::before,.rgom button:nth-last-child(-n+15):not(.s1):not(.s2):not(.s3):not(.s4)::before{height:2.4px;margin-top:-.7px}.rgom button:nth-child(15n+1):not(.last)::after,.rgom button:nth-child(15n):not(.last)::after{width:2.4px;margin-left:-.7px}   /* 12.09 가장자리 줄의 돌과 마지막 수 표시가 납작해지던 것 수정 */
 .rgom .hp{position:absolute;left:50%;top:50%;width:26%;height:26%;transform:translate(-50%,-50%);border-radius:50%;background:#5a3a1a;z-index:1}
 .rgom button.s3::before,.rgom button.s4::before{content:'';position:absolute;inset:6%;height:auto;top:6%;left:6%;right:6%;border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.5);z-index:2}
 .rgom button.s3::before{background:radial-gradient(circle at 35% 35%,#ff8a8f,#c8243c)}.rgom button.s4::before{background:radial-gradient(circle at 35% 35%,#8fb0ff,#2340b8)}.rgom button.s3::after,.rgom button.s4::after{display:none}
@@ -3148,7 +3148,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.09 00:20';
+const APP_VER='12.09 14:05';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
