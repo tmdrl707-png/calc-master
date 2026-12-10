@@ -955,6 +955,11 @@ kbd{border:1px solid var(--line);border-bottom-width:2px}
 .btinfo b{font-size:17px;font-weight:700}
 .btinfo span:last-child{font-size:13px;color:var(--dim);margin-left:auto}
 .btplayers{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:9px}
+.bsroom.spec{background:#eef2ff;border-color:#c9d4ff}.bsroom.spec .bsrc{background:#2f5bea;color:#fff}
+.btp.tap[draggable=true]{cursor:grab}.btp.dragging{opacity:.4}.btp.dropt{outline:2px dashed var(--tc,#2f5bea);background:rgba(47,91,234,.08)}.btteam.dropt{box-shadow:0 0 0 3px var(--tc,#2f5bea)}
+.btspec{display:flex;flex-direction:column;gap:10px;margin:4px 0 12px}.bssteam{border:1.5px solid var(--tc);border-radius:14px;padding:8px 10px}.bssteam h4{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:14px}.bssteam h4 i{width:12px;height:12px;border-radius:50%;background:var(--tc)}.bssteam h4 small{margin-left:auto;font-weight:900;font-size:15px;color:var(--tc)}
+.bssr{display:flex;align-items:center;gap:9px;padding:4px 0}.bssr .av{width:36px;height:36px;border-radius:50%;background:var(--soft);overflow:hidden;flex:none}.bssr .av svg{width:100%;height:100%;display:block}.bssm{flex:1;min-width:0}.bssm b{font-size:13.5px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.bssm em{font-style:normal;font-size:10px;color:#fff;background:var(--ink);border-radius:6px;padding:1px 5px}
+.bssb{display:block;height:9px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:3px}.bssb i{display:block;height:100%;background:var(--tc,#2f5bea);border-radius:5px;transition:width .4s}.bssn{font-weight:900;font-size:17px;font-variant-numeric:tabular-nums;min-width:26px;text-align:right}.bsso{color:#c8323a;font-weight:800}.bssd{color:#2f9e5b;font-weight:800}
 .btp{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);border-radius:14px;padding:8px 4px 7px;position:relative;min-width:0}
 .btp .av{width:52px;height:52px;border-radius:50%;background:var(--soft);overflow:hidden}
 .btp .av svg{width:100%;height:100%;display:block}
@@ -3148,7 +3153,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.09 14:35';
+const APP_VER='12.10 16:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -14749,7 +14754,7 @@ function paintTGrade(){
    가장 짧은 rt 의 주인을 w/{i} 에 적어요(누가 적어도 한 번만). 통신이 느린 친구도 손해 보지 않게.
    코인 : 2명 이상이 한 판을 끝내면 1위 30 · 2위 20 · 3위 14 · 그 밖 8 (1개 이상 맞혔을 때), 하루 판 수 제한 없음.
    팀전은 팀 순위대로 팀 전원이 받아요(맞힌 개수와 상관없이). */
-const BT_MAX=30, BT_RT=10, BT_GAP=1800, BT_JUDGE=800, BT_COIN=[90,60,42], BT_COIN_ELSE=24, BT_PEN=1000;   /* 틀리면 1초 멈춤 */
+const BT_MAX=60, BT_RT=10, BT_GAP=1800, BT_JUDGE=800, BT_COIN=[90,60,42], BT_COIN_ELSE=24, BT_PEN=1000;   /* 틀리면 1초 멈춤 */
 const BT_KINDS=[['t','시간제'],['n','개수제'],['s','서바이벌']];
 const BT_VALS={t:range(1,10).map(k=>k*30), n:range(5,30), s:range(2,10)};
 const BT_DEF={t:60, n:10, s:5};
@@ -15018,15 +15023,52 @@ function openBattle(){
   stopTimer(); G=null;
   const all=btAllTopics(), op=all.filter(t=>modeOpen(t,'b'));
   if(!BT.t||!op.includes(BT.t)) BT.t=op.includes(CUR.topic)?CUR.topic:(op[0]||all[0]);
-  BT.closed=false;
+  BT.closed=false; if(BT.spec&&!BT.code){ show('s-battle'); return btPaint(); }
   BT.view=BT.code?'room':'menu';
   show('s-battle'); btPaint();
 }
+/* ═══ 12.10 관전 — 이미 시작한 대전을 구경해요 (방에는 들어가지 않고, 점수판만 실시간으로 봐요) ═══ */
+async function btSpec(code){
+  btSpecLeave(); if(BT.code) return toast('지금 다른 방에 들어 있어요');
+  let room=null; try{ room=await dbGet('battles/'+code,null); }catch(e){}
+  if(!room||!room.host) return toast('그런 방이 없어요');
+  Object.assign(BT,{spec:code, sroom:room, view:'spec'});
+  const pth=`battles/${code}/sp/${ME.sid}`; dbSet(pth,serverNow()); clearInterval(BT.spT); BT.spT=setInterval(()=>{ if(BT.sroom) dbSet(pth,serverNow()); },15000);
+  BT.specOff=await dbOn('battles/'+code,r=>{ if(BT.spec!==code) return; BT.sroom=r; if(!r||!r.host){ toast('방이 닫혔어요'); btSpecLeave(); } if(el('s-battle').classList.contains('on')) btPaint(); });
+  show('s-battle'); btPaint();
+}
+function btSpecLeave(){
+  if(!BT.spec) return; const c=BT.spec, had=BT.sroom; BT.spec=null; clearInterval(BT.spT);
+  try{ BT.specOff&&BT.specOff(); }catch(e){} BT.specOff=null; BT.sroom=null;
+  if(had&&ME) dbSet(`battles/${c}/sp/${ME.sid}`,null);
+  if(BT.view==='spec') BT.view='menu';
+}
+function btPaintSpec(){
+  const room=BT.sroom, B=el('btBody'); if(!room) return btPaintMenu();
+  const T=topicOf(room.t), team=btTeamOn(room), tot=btTotal(room), kind=btKind(room), run=room.st==='run';
+  const P=btPlayers(room).filter(p=>!run||btRoster(room).includes(p.sid)), spN=Object.values(room.sp||{}).filter(t=>serverNow()-t<45000).length;
+  const done=run&&P.length&&P.every(p=>(room.p[p.sid]||{}).done);
+  const mx=Math.max(1,...P.map(p=>p.n||0));
+  const row=(p,col)=>{ const q=room.p[p.sid]||{}; return `<div class="bssr" style="--tc:${col||'#2f5bea'}"><span class="av">${avatarSVG(p.ch,{tight:true})}</span><div class="bssm"><b>${whoHTML(p.sid,p)}${p.host?' <em>방장</em>':''}${p.out?' <small class="bsso">탈락</small>':''}${run&&q.done?' <small class="bssd">끝!</small>':''}</b><span class="bssb"><i style="width:${Math.round((p.n||0)/mx*100)}%"></i></span></div><span class="bssn">${p.n||0}</span></div>`; };
+  let board;
+  if(team){ const TM=btTeams(room); board=btTeamScores(room,P).map(g=>`<div class="bssteam" style="--tc:${g.c}"><h4><i></i>${g.n}<small>${g.sum}점</small></h4>${g.mem.map(p=>row(p,g.c)).join('')}</div>`).join(''); }
+  else board=btSort(P.slice()).map(p=>row(p)).join('');
+  const qn=run&&!tot&&room.cur&&room.cur.i!=null?` · ${room.cur.i+1}번째 문제`:'';
+  const msg=room.st==='boss'?'🛡 보스전으로 바뀌었어요':room.st==='wait'?'🕓 지금은 대기실이에요 — 새 판이 시작되길 기다리는 중':done?'🏁 모두 끝났어요 · 곧 다음 판이 열려요':`🔥 진행 중${qn}`;
+  const canJoin=room.st==='wait'&&Object.keys(room.p||{}).length<BT_MAX;
+  B.innerHTML=`<div class="bthead"><span class="bti">${PEOPLE}</span><div><h2>👀 관전 중</h2><p class="sub">${esc(btTName(room))} · ${esc(btKindName(room))}</p></div></div>
+    <div class="btcode"><span>방 번호</span><b>${room.code}</b></div>
+    <div class="btkhelp" style="margin:6px 0 10px"><b>${msg}</b>${spN>1?` · 👀 ${spN}명이 보고 있어요`:''}</div>
+    <div class="btspec">${board||'<div class="btempty">선수가 없어요</div>'}</div>
+    <div class="btrow"><button class="btn" id="btSpecOut">나가기</button>${canJoin?'<button class="btn primary" id="btSpecIn">들어가서 같이 하기</button>':''}</div>`;
+  el('btSpecOut').onclick=()=>{ btSpecLeave(); btPaint(); };
+  if(el('btSpecIn')) el('btSpecIn').onclick=async()=>{ const c=room.code; btSpecLeave(); await btJoin(c); };
+}
 function btPaint(){
   if(!el('s-battle').classList.contains('on')) return;
-  if(BT.view==='room') btPaintRoom(); else if(BT.view==='result') btPaintResult(); else btPaintMenu();
+  if(BT.view==='spec') btPaintSpec(); else if(BT.view==='room') btPaintRoom(); else if(BT.view==='result') btPaintResult(); else btPaintMenu();
 }
-function btGuard(id){ if(BT.code&&id!=='s-battle'&&id!=='s-play') btLeave(); }
+function btGuard(id){ if(BT.spec&&id!=='s-battle') btSpecLeave(); if(BT.code&&id!=='s-battle'&&id!=='s-play') btLeave(); }
 
 /* 주제 고르기 — 초등·중등·고등 묶음으로 */
 function btTopicsHTML(cur,allowCur,sel){
@@ -15092,9 +15134,9 @@ const BT_QUICK={t:'rand',kind:'t',sec:60,nq:10,gap:5};
 const btKindName=r=>{ const k=btKind(r); return (btTeamOn(r)?(r.tm===2?'🤝 총합제 · ':'팀전 · '):'')+(k==='s'?'서바이벌':k==='n'?'개수제 '+(r.tm===2?'1인당 '+btVal(r)+'개':btValLabel('n',btVal(r))):'시간제 '+btValLabel('t',btVal(r))); };
 function btRoomsHTML(L){
   if(L===null) return '<div class="btempty">열린 방을 찾는 중…</div>';
-  return L.length?L.map(r=>{ const n=Object.keys(r.p||{}).length, T=topicOf(r.t), full=n>=BT_MAX;
-    return `<button class="bsroom${full?' off':''}" data-c="${esc(r.code)}"><span class="tsym sm">${symHTML(T)}</span>
-      <span class="bsri"><b>${esc(btTName(r))}</b><small>${esc(btKindName(r))} · ${n}명${full?' · 꽉 참':''}</small></span><span class="bsrc">${esc(r.code)}</span></button>`; }).join('')
+  return L.length?L.map(r=>{ const n=Object.keys(r.p||{}).length, T=topicOf(r.t), run=r.st==='run', full=!run&&n>=BT_MAX;
+    return `<button class="bsroom${full?' off':''}${run?' spec':''}" data-c="${esc(r.code)}" data-st="${run?'run':'wait'}"><span class="tsym sm">${symHTML(T)}</span>
+      <span class="bsri"><b>${esc(btTName(r))}</b><small>${esc(btKindName(r))} · ${n}명${run?' · 🔥 진행 중':''}${full?' · 꽉 참':''}</small></span><span class="bsrc">${run?'👀 관전':esc(r.code)}</span></button>`; }).join('')
     :'<div class="btempty">지금 열린 방이 없어요 · 아래 버튼으로 바로 만들어 보세요</div>';
 }
 async function btLoadRooms(){
@@ -15102,10 +15144,10 @@ async function btLoadRooms(){
   let all={}; try{ all=(await dbGet('battles',{}))||{}; }catch(e){}
   if(BT.view!=='menu'||!el('btRooms')) return;
   const now=Date.now();
-  const L=Object.values(all).filter(r=>r&&r.code&&r.host&&r.st==='wait'&&r.made&&now-r.made<3*3600e3&&Object.keys(r.p||{}).length)
+  const L=Object.values(all).filter(r=>r&&r.code&&r.host&&(r.st==='wait'||(r.st==='run'&&Object.values(r.p||{}).some(q=>q&&q.hb&&serverNow()-q.hb<BT_AWAY*2)))&&r.made&&now-r.made<3*3600e3&&Object.keys(r.p||{}).length)
     .sort((a,b)=>b.made-a.made);
   el('btRooms').innerHTML=btRoomsHTML(L);
-  el('btRooms').querySelectorAll('.bsroom').forEach(b=>b.onclick=()=>btJoin(b.dataset.c));
+  el('btRooms').querySelectorAll('.bsroom').forEach(b=>b.onclick=()=>b.dataset.st==='run'?btSpec(b.dataset.c):btJoin(b.dataset.c));
 }
 function btPaintMenu(){
   el('btBody').innerHTML=`
@@ -15164,6 +15206,7 @@ async function btJoin(c0){
   let room=null; try{ room=await dbGet('battles/'+code,null); }catch(e){}
   if(el('btJoin')) el('btJoin').disabled=false;
   if(!room||!room.host) return er('그런 방이 없어요. 번호를 다시 확인해 주세요.');
+  if(room.st==='run'&&!(room.p||{})[ME.sid]){ toast('이미 시작한 방이에요 — 구경할 수 있어요 👀'); return btSpec(code); }
   if(room.st!=='wait') return er('이미 시작한 방이에요. 이번 판이 끝나면 다시 들어와 주세요.');
   const n=Object.keys(room.p||{}).length;
   if(!(room.p||{})[ME.sid]&&n>=BT_MAX) return er(`방이 꽉 찼어요 (${BT_MAX}명).`);
@@ -15235,6 +15278,7 @@ function btOnRoom(room){
   if(room.st==='run'&&room.rd&&BT.playedRd!==room.rd){ btStartPlay(room); return; }
   if(room.st==='wait'&&BT.view!=='room'&&!(G&&G.mode==='battle'&&!G.over)){ BT.view='room'; if(G&&G.mode==='battle') G=null; }
   if(G&&G.mode==='battle'&&!G.over){ paintBLive(); updHUD(); }
+  else if(BT.drag){ BT.pend=1; }   /* 끄는 중엔 화면을 다시 그리지 않아요 */
   else if(BT.view==='room'&&Date.now()-(BT.wheelAt||0)<900){ clearTimeout(BT.rpT); BT.rpT=setTimeout(btPaint,950); }   /* 바퀴를 굴리는 중엔 잠깐 기다렸다가 */
   else btPaint();
 }
@@ -15269,7 +15313,7 @@ function btPaintRoom(){
   if(!room){ el('btBody').innerHTML=`<div class="bthead"><span class="bti">${PEOPLE}</span><div><h2>방에 들어가는 중…</h2></div></div>`; return; }
   const host=room.host===ME.sid, T=topicOf(room.t), kind=btKind(room), team=btTeamOn(room), tot=btTotal(room), n=btTN(room);
   const P=btPlayers(room).sort((a,b)=>(b.host-a.host)||a.j-b.j), TM=team?btTeams(room):{};
-  const card=p=>`<div class="btp${p.sid===ME.sid?' me':''}${host&&team?' tap':''}" data-sid="${esc(p.sid)}"${team?` style="--tc:${BT_TEAMS[TM[p.sid]].c}"`:''}>
+  const card=p=>`<div class="btp${p.sid===ME.sid?' me':''}${host&&team?' tap':''}"${host&&team?' draggable="true"':''} data-sid="${esc(p.sid)}"${team?` style="--tc:${BT_TEAMS[TM[p.sid]].c}"`:''}>
       <span class="av">${avatarSVG(p.ch,{tight:true})}</span><b>${whoHTML(p.sid,p)}</b>${p.host?'<em>방장</em>':p.sid===ME.sid?'<em class="me">나</em>':''}${p.sid!==ME.sid&&btAvOld(room,p.sid)?'<small class="btaway" style="background:#fde8e8;color:#c8323a">예전 화면 · 새로고침</small>':''}${p.away&&p.sid!==ME.sid?'<small class="btaway">잠깐 자리 비움</small>':''}</div>`;
   const teamsHTML=team?`<div class="btteams">${range(0,n-1).map(i=>{ const L=P.filter(p=>TM[p.sid]===i), t=BT_TEAMS[i];
       return `<div class="btteam" style="--tc:${t.c};--ts:${t.s}"><h4><i></i>${t.n}<small>${L.length}명</small></h4>
@@ -15291,7 +15335,7 @@ function btPaintRoom(){
       <div class="btlab">주제</div><div id="btTopics">${btTopicsHTML(room.t,true,btSel(room))}</div>${btLenHTML(kind,btVal(room),team,tot)}`
     :`<div class="btinfo"><span class="tsym sm">${symHTML(T)}</span><b>${esc(btTName(room))}</b><span>${btLenLabel(room)}</span></div>`}
     ${(()=>{ const old=P.filter(p=>p.sid!==ME.sid&&btAvOld(room,p.sid)); return old.length?`<div class="btkhelp" style="background:#fde8e8;color:#9b1c22;margin:0 0 10px"><b>⚠ 예전 화면으로 들어온 친구 ${old.length}명</b> — 그 기기에서 새로고침(앱을 닫았다 다시 열기)해야 모두 같은 문제·같은 속도로 겨룰 수 있어요.</div>`:''; })()}
-    <div class="btlab">들어온 친구 ${P.length}명${team&&host?' · 친구를 누르면 다음 팀으로 옮겨요':''}</div>
+    <div class="btlab">들어온 친구 ${P.length}명${team&&host?' · 친구를 누르면 다음 팀으로 옮겨요 · 컴퓨터에서는 끌어서 팀에 놓거나, 다른 친구 위에 놓아 서로 바꿔요':''}</div>
     ${team&&host?`<div class="btrow" style="margin:0 0 10px;justify-content:flex-start"><button class="btn" id="btShuf">🎲 무작위 섞기</button><button class="btn" id="btSkill">📊 실력대로 고르게</button><small class="btskh">주제의 실전 최고 기록으로 팀 힘을 맞춰요</small></div>`:''}
     ${teamsHTML}
     ${tot?'<div class="btkhelp" style="margin-top:8px">팀 점수 = 팀 친구들이 각자 맞힌 개수의 합 · 팀 인원을 비슷하게 맞추면 공평해요</div>':team?'<div class="btkhelp" style="margin-top:8px">팀 점수 = 팀 친구들이 먼저 맞힌 개수의 합 · 같은 팀끼리도 먼저 맞히기 경쟁이에요</div>':''}
@@ -15317,6 +15361,18 @@ function btPaintRoom(){
       ids.forEach((sid,i)=>tg[sid]=i%nn); dbUpdate(R,{tg}); };
     if(el('btSkill')) el('btSkill').onclick=()=>{ const rm=BT.room||room; btSkillTeams(rm,Object.keys(rm.p||{}),btTN(rm)); };   /* 누르는 순간의 방·팀 수로 */
     if(team) el('btBody').querySelectorAll('.btp.tap').forEach(b=>b.onclick=()=>{ const sid=b.dataset.sid; dbSet(`${R}/tg/${sid}`,(TM[sid]+1)%n); });
+    if(team){ const bd=el('btBody'), clr=()=>bd.querySelectorAll('.dropt').forEach(x=>x.classList.remove('dropt'));   /* 12.10 끌어서 팀 옮기기 · 친구 위에 놓으면 서로 바꿔요 (컴퓨터) */
+      bd.querySelectorAll('.btp.tap').forEach(c=>{ const sid=c.dataset.sid;
+        c.ondragstart=e=>{ BT.drag=sid; c.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain',sid); }catch(_){} };
+        c.ondragend=()=>{ BT.drag=null; c.classList.remove('dragging'); clr(); if(BT.pend){ BT.pend=0; btPaint(); } };
+        c.ondragover=e=>{ if(BT.drag&&BT.drag!==sid){ e.preventDefault(); c.classList.add('dropt'); } };
+        c.ondragleave=()=>c.classList.remove('dropt');
+        c.ondrop=e=>{ e.preventDefault(); e.stopPropagation(); const a=BT.drag; BT.drag=null; clr(); if(!a||a===sid) return; const TT=btTeams(BT.room||room); if(TT[a]===TT[sid]) return;
+          dbUpdate(R,{['tg/'+a]:TT[sid],['tg/'+sid]:TT[a]}); toast('자리를 바꿨어요'); }; });
+      bd.querySelectorAll('.btteam').forEach((col,i)=>{
+        col.ondragover=e=>{ if(BT.drag){ e.preventDefault(); col.classList.add('dropt'); } };
+        col.ondragleave=e=>{ if(!col.contains(e.relatedTarget)) col.classList.remove('dropt'); };
+        col.ondrop=e=>{ e.preventDefault(); const a=BT.drag; BT.drag=null; clr(); if(!a) return; if(btTeams(BT.room||room)[a]!==i) dbSet(`${R}/tg/${a}`,i); }; }); }
     el('btTopics').querySelectorAll('.chip[data-t]').forEach(b=>b.onclick=()=>{ const t=b.dataset.t;
       if(t==='rand'){ BT.selL=null; if(room.t!=='rand') dbUpdate(R,{t:'rand',ts:null,rt:null}); return; }
       let L=Date.now()-(BT.selAt||0)<2000&&BT.selL?BT.selL.slice():btSel(room);   /* 빠르게 여러 번 눌러도 앞의 선택이 살아 있게 */
