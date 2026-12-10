@@ -955,6 +955,7 @@ kbd{border:1px solid var(--line);border-bottom-width:2px}
 .btinfo b{font-size:17px;font-weight:700}
 .btinfo span:last-child{font-size:13px;color:var(--dim);margin-left:auto}
 .btplayers{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:9px}
+.bsrw{margin-left:6px;padding:3px 8px;border-radius:999px;background:#e8f0ff;color:#2f5bea;font-size:12px;font-weight:700;white-space:nowrap}
 .bsroom.spec{background:#eef2ff;border-color:#c9d4ff}.bsroom.spec .bsrc{background:#2f5bea;color:#fff}
 .btp.tap[draggable=true]{cursor:grab}.btp.dragging{opacity:.4}.btp.dropt{outline:2px dashed var(--tc,#2f5bea);background:rgba(47,91,234,.08)}.btteam.dropt{box-shadow:0 0 0 3px var(--tc,#2f5bea)}
 .btspec{display:flex;flex-direction:column;gap:10px;margin:4px 0 12px}.bssteam{border:1.5px solid var(--tc);border-radius:14px;padding:8px 10px}.bssteam h4{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:14px}.bssteam h4 i{width:12px;height:12px;border-radius:50%;background:var(--tc)}.bssteam h4 small{margin-left:auto;font-weight:900;font-size:15px;color:var(--tc)}
@@ -3153,7 +3154,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.10 16:40';
+const APP_VER='12.10 17:05';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -15136,7 +15137,7 @@ function btRoomsHTML(L){
   if(L===null) return '<div class="btempty">열린 방을 찾는 중…</div>';
   return L.length?L.map(r=>{ const n=Object.keys(r.p||{}).length, T=topicOf(r.t), run=r.st==='run', full=!run&&n>=BT_MAX;
     return `<button class="bsroom${full?' off':''}${run?' spec':''}" data-c="${esc(r.code)}" data-st="${run?'run':'wait'}"><span class="tsym sm">${symHTML(T)}</span>
-      <span class="bsri"><b>${esc(btTName(r))}</b><small>${esc(btKindName(r))} · ${n}명${run?' · 🔥 진행 중':''}${full?' · 꽉 참':''}</small></span><span class="bsrc">${run?'👀 관전':esc(r.code)}</span></button>`; }).join('')
+      <span class="bsri"><b>${esc(btTName(r))}</b><small>${esc(btKindName(r))} · ${n}명${run?' · 🔥 진행 중':''}${full?' · 꽉 참':''}</small></span><span class="bsrc">${run?'👀 관전':esc(r.code)}</span>${run?'':'<span class="bsrw" data-spec="1">👀 관전</span>'}</button>`; }).join('')
     :'<div class="btempty">지금 열린 방이 없어요 · 아래 버튼으로 바로 만들어 보세요</div>';
 }
 async function btLoadRooms(){
@@ -15147,7 +15148,7 @@ async function btLoadRooms(){
   const L=Object.values(all).filter(r=>r&&r.code&&r.host&&(r.st==='wait'||(r.st==='run'&&Object.values(r.p||{}).some(q=>q&&q.hb&&serverNow()-q.hb<BT_AWAY*2)))&&r.made&&now-r.made<3*3600e3&&Object.keys(r.p||{}).length)
     .sort((a,b)=>b.made-a.made);
   el('btRooms').innerHTML=btRoomsHTML(L);
-  el('btRooms').querySelectorAll('.bsroom').forEach(b=>b.onclick=()=>b.dataset.st==='run'?btSpec(b.dataset.c):btJoin(b.dataset.c));
+  el('btRooms').querySelectorAll('.bsroom').forEach(b=>b.onclick=e=>(b.dataset.st==='run'||(e.target.closest&&e.target.closest('[data-spec]')))?btSpec(b.dataset.c):btJoin(b.dataset.c));
 }
 function btPaintMenu(){
   el('btBody').innerHTML=`
@@ -15164,6 +15165,7 @@ function btPaintMenu(){
       <input type="tel" id="btCode" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="예) 4821">
       <div class="err" id="btErr"></div>
       <button class="btn primary btwide" id="btJoin">들어가기</button>
+      <button class="btn btwide" id="btWatch" style="margin-top:8px">👀 관전자로 들어가기</button>
     </div>
     <div class="btnote">${online()?`한 방에 ${BT_MAX}명까지 · 2명 이상이 끝까지 하면 1위 ${BT_COIN[0]} · 2위 ${BT_COIN[1]} · 3위 ${BT_COIN[2]}코인`
       :'지금은 서버에 연결되지 않아 <b>이 기기 안에서만</b> 대전할 수 있어요 (같은 브라우저의 다른 창끼리).'}</div>
@@ -15171,6 +15173,7 @@ function btPaintMenu(){
   if(!ME.guest) el('btMake').onclick=btMake;
   el('btRefresh').onclick=btLoadRooms;
   el('btJoin').onclick=()=>btJoin();
+  el('btWatch').onclick=()=>{ const c=(el('btCode').value||'').trim(); if(c.length<4) return el('btErr').textContent='방 번호 4자리를 먼저 써 주세요.'; el('btErr').textContent=''; btSpec(c); };
   el('btCode').addEventListener('input',e=>{ e.target.value=e.target.value.replace(/\D/g,''); });
   el('btCode').addEventListener('keydown',e=>{ if(e.key==='Enter') btJoin(); });
   btLoadRooms(); clearInterval(BT.rmT); BT.rmT=setInterval(btLoadRooms,5000);
