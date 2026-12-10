@@ -3154,7 +3154,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.10 17:05';
+const APP_VER='12.11 09:10';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -14526,6 +14526,7 @@ function paintTStu(rows){
           <div><b>${cn(cu.shop)}</b><span>상점 · 물건 ${cu.nOwn}개</span></div>
           <div><b>${cn(cu.box)}</b><span>랜덤 상자 ${cu.boxN}번</span></div>
           <div><b>${cn(cu.gift)}</b><span>우리 반 모금</span></div>
+          <div><b>${cn(cu.room)}</b><span>마이룸에서 쓴 코인</span></div>
           <div><b>${cn(cu.tg)}</b><span>선생님이 준 코인(순위 제외)</span></div>
         </div>
         ${tMsHTML(u)}
@@ -18533,7 +18534,7 @@ function paintMineChart(){
 }
 
 /* ═══ 코인을 쓴 곳 — 상점 · 랜덤 상자 · 우리 반 모금 ═══
-   cu : {s 상점, b 상자(겹쳐서 돌려받은 코인은 뺀 값), bn 셈한 상자 수, g 모금} — 2026.10.31 부터 정확히 셉니다.
+   cu : {s 상점, b 상자(겹쳐서 돌려받은 코인은 뺀 값), bn 셈한 상자 수, g 모금, r 마이룸, n 닉네임} — 2026.10.31 부터 정확히 셉니다.
    그 전에 쓴 코인은 가진 물건의 값(상점 정가)과 상자 횟수(일반 상자 값)로 어림합니다.
    모금은 학급 자료(classes/반/gv)에 학생마다 남아 있어 그 값을 씁니다.                     */
 function spendLog(k,v){ if(!ME||!(v>0)) return; const cu=ME.cu||(ME.cu={}); cu[k]=(cu[k]||0)+v; if(k==='b') cu.bn=(cu.bn||0)+1; if(k==='g'&&typeof checkAch==='function') checkAch(); }
@@ -18547,10 +18548,10 @@ function coinUse(u,sid,classes){
   const cg=classes&&classes[classOf(sid)]&&classes[classOf(sid)].gv;
   const gift=Math.max(cu.g||0,(cg&&cg[sid])||0);
   const exact=!!u.cu&&!(u.boxN>(cu.bn||0))&&shop===(cu.s||0);
-  const have=u.coin||0, spent=shop+box+gift+(+cu.n||0);
+  const room=+cu.r||0, have=u.coin||0, spent=shop+box+gift+room+(+cu.n||0);   /* 12.11 마이룸(꾸미기·인형뽑기 등)에서 쓴 코인 cu.r 도 셈해요 */
   /* 선생님이 주거나 시험용으로 채워 준 코인(tg)은 '모은 코인' 순위에서 빼요 — 아직 알림 전인 예전 선물도 */
   const tg=(+u.tg||0)+(u.gf&&typeof u.gf==='object'?Object.values(u.gf).reduce((a,x)=>a+((x&&!x.tg&&+x.v>0)?+x.v:0),0):0);
-  return {have, shop, nOwn, box, boxN, gift, spent, tg, total:Math.max(0,have+spent-tg), exact};
+  return {have, shop, nOwn, box, boxN, gift, room, spent, tg, total:Math.max(0,have+spent-tg), exact};
 }
 const cn=v=>Number(v||0).toLocaleString('ko-KR');
 
