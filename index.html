@@ -841,6 +841,8 @@ kbd{border:1px solid var(--line);border-bottom-width:2px}
 @media(max-width:520px){.eq .cond{font-size:16px}}
 /* 분수 빈칸 · 아래첨자 빈칸 */
 .eq .frac{display:inline-flex;flex-direction:column;align-items:center;font-size:.62em;line-height:1.08;vertical-align:middle}
+.eq .abox.fix{border-bottom-color:#9aa3b5;color:var(--ink)}
+.eq .abox.wait{opacity:.32}
 .eq .bop{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;margin:0 .06em;font-style:normal}
 .eq .bop i{font-style:normal;font-size:.42em;font-weight:800;white-space:nowrap}
 .eq .bop .bsym{font-size:1.15em;font-weight:700}
@@ -3162,7 +3164,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.12 22:10';
+const APP_VER='12.12 23:30';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -7078,19 +7080,36 @@ function variantOf(f){
     case 'cu':     return cur(f.n);
     case 'cur':    return cu(f.n);
   }
-  return (typeof extVariant==='function'&&extVariant(f))||f;
+  const v=(typeof extVariant==='function'&&extVariant(f))||f;
+  return v&&v.key!==f.key?v:sameKind(f);   /* 12.12 바꿀 모양이 없으면 같은 유형의 다른 수로 — 같은 문제가 그대로 나오지 않게 */
+}
+function sameKind(f){
+  const T=typeof TOPICS!=='undefined'&&TOPICS[f.t]; if(!T) return f;
+  const S=(T.stages||[]).concat(T.realStages||[]), C=[], skc=x=>x.sk&&x.sk!==x.key?x.sk:'', same=x=>x&&x.k===f.k&&skc(x)===skc(f)&&x.key!==f.key&&(x.w===f.w||x.k==='fc');
+  for(const st of S){
+    if(st.facts){ let L=[]; try{ L=st.facts()||[]; }catch(e){} L.forEach(x=>{ if(same(x)) C.push(x); }); }
+    else if(st.gen){ for(let i=0;i<8;i++){ let x=null; try{ x=st.gen(); }catch(e){} if(same(x)) C.push(x); } }
+  }
+  const D=C.filter(x=>x.ans!==f.ans);
+  return D.length?pickOne(D):C.length?pickOne(C):f;
 }
 
 /* ═══ 식 그리기 ═══ */
 function eqHTML(f,typed,state){
   if(f&&f.pick&&typed!=null&&typed!=='') typed=f.pick[+typed-1]||typed;   /* 보기 문항은 고른 말로 */
-  const box=`<span class="abox${f&&f.t==='boxq'?' sq':''}${state?' '+state:''}">${typed!=null&&typed!==''?esc(String(typed).replace(/^-/,'−')):'&nbsp;'}</span>`;
+  let box=`<span class="abox${f&&f.t==='boxq'?' sq':''}${state?' '+state:''}">${typed!=null&&typed!==''?esc(String(typed).replace(/^-/,'−')):'&nbsp;'}</span>`;
+  /* 12.12 두 칸 문항 — 첫 칸을 맞히면 둘째 칸으로 (f.two = [첫 칸, 둘째 칸]) */
+  let box2=box;
+  if(f&&f.two){ const p2=typeof G!=='undefined'&&G&&G.ask===f&&G.part2, done=state==='ok'&&!p2;
+    if(p2||done){ box=`<span class="abox ${state==='ok'?'ok':'fix'}">${p2?G.p1:f.two[0]}</span>`; }
+    else box2=`<span class="abox wait">&nbsp;</span>`; }
   /* '?' 가 섞인 글자 조각 — '?π' · '−√?' · '?√3' 처럼 빈칸 앞뒤에 글자가 붙은 것 */
   const fill=x=>{ x=String(x);
     if(!x.includes('?')) return `<span class="num">${x}</span>`;
     return `<span class="num mix">${x.split('√?').map(s=>s.split('?').join(box)).join(`<span class="rt">√${box}</span>`)}</span>`; };
   const tok=t=>{
     if(t==='?') return box;
+    if(t==='?2') return box2;
     if(t==='√?') return `<span class="rt">√${box}</span>`;
     if(t&&t.g) return `<span class="grp">${t.g.map(tok).join('')}</span>`;
     if(t&&t.u) return `<span class="opr unit">${t.u}</span>`;
@@ -7126,13 +7145,14 @@ const opText=t=>{ const M=x=>String(x).replace(/-(?=\d)/g,'−');
 /* 글로 쓴 식 (해설·목록용) — 입력칸 자리에 답을 채웁니다 */
 function eqText(f,fill){
   const SP='⁰¹²³⁴⁵⁶⁷⁸⁹', sup=e=>String(e).split('').map(c=>SP[+c]||c).join('');
-  const A=(f.pick&&f.pick[f.ans-1]!=null?String(f.pick[f.ans-1]):String(f.ans)).replace(/^-/,'−'), B=fill?`<b>${A}</b>`:'□';   /* 보기 단추 문항은 번호 대신 보기 글자 */
+  const A=(f.two?String(f.two[0]):f.pick&&f.pick[f.ans-1]!=null?String(f.pick[f.ans-1]):String(f.ans)).replace(/^-/,'−'), B=fill?`<b>${A}</b>`:'□';   /* 보기 단추 문항은 번호 대신 보기 글자 */
   /* 빈칸 앞뒤에 글자가 붙은 조각: '?π' → 2π, '−√?' → −√3 (답이 1 이면 1π 대신 π 로) */
   const mix=x=>{ x=String(x); if(!x.includes('?')) return x;
     if(fill&&f.ans===1&&/^\?[π√]/.test(x)) return x.replace('?','');
     if(fill&&f.ans===-1&&/^\?[π√]/.test(x)) return x.replace('?','−');
     return x.split('?').join(B); };
   const tok=t=>{
+    if(t==='?2') return fill&&f.two?`<b>${f.two[1]}</b>`:'□';
     if(t&&t.g) return t.g.map(tok).join(' ');
     if(t&&t.u) return t.u;
     if(t&&t.op) return opText(t);
@@ -8700,8 +8720,11 @@ const LQ_ALL=()=>[[8,2,3],[27,2,3],[16,3,4],[4,3,2],[9,3,2],[32,2,5],[25,3,2],[6
 const LL_ALL=()=>[[2,3],[2,5],[2,6],[2,-3],[2,0],[3,2],[3,4],[3,-2],[5,3],[5,-1],[10,3],[10,-2],[2,1],[3,5],
                   [2,2],[2,4],[2,7],[2,8],[2,10],[2,-1],[2,-2],[2,-4],[3,1],[3,3],[3,0],[3,-1],[3,-3],[4,2],[4,3],[4,-1],
                   [5,2],[5,4],[5,0],[5,-2],[6,2],[7,2],[8,2],[9,2],[10,1],[10,4],[10,0],[10,-1],[10,-3]].map(([b,e])=>lL(b,e));
-const CF_ALL=()=>[0,1,3,4,5,6].map(cF).concat([[6,4],[7,5],[8,6],[10,8],[5,3],[9,7]].map(([n,k])=>cG(n,k)));
-const CP_ALL=()=>{ const o=[]; range(3,10).forEach(n=>range(2,3).forEach(r=>{ if(r<=n&&nPr(n,r)<=120) o.push(cP(n,r)); })); return o; };
+/* 12.12 팩토리얼 12 → 27개 · 순열 12 → 22개 (1분 실전에서 금방 외워지지 않게) */
+const CF_ALL=()=>{ const P=[[6,4],[7,5],[8,6],[10,8],[5,3],[9,7]];
+  range(5,12).forEach(n=>P.push([n,n-1])); range(5,11).forEach(n=>P.push([n,n-2])); [[6,3],[7,4],[8,5]].forEach(x=>P.push(x));
+  const seen=new Set(); return [0,1,2,3,4,5,6,7].map(cF).concat(P.filter(([n,k])=>!seen.has(n+'_'+k)&&seen.add(n+'_'+k)).map(([n,k])=>cG(n,k))); };
+const CP_ALL=()=>{ const o=[]; range(3,15).forEach(n=>range(2,4).forEach(r=>{ if(r<=n&&nPr(n,r)<=360&&(r<4||n<=6)) o.push(cP(n,r)); })); return o; };
 const CC_ALL=()=>{ const o=[]; range(4,10).forEach(n=>range(2,3).forEach(r=>{ if(r<n&&nCr(n,r)<=120) o.push(cC(n,r)); })); return o; };
 const CN_ALL=()=>range(4,10).flatMap(n=>[cN('C',n,2),cN('P',n,2)]).concat([cN('C',6,3),cN('C',7,3),cN('C',8,3)],
                   [[10,8],[12,9],[9,7],[20,18],[15,13],[8,5]].map(([n,r])=>cS(n,r)));
@@ -10569,8 +10592,11 @@ function fcD(p,q,pos){
   return fcF('FCd'+p+'_'+q+'_'+pos,'FCd',o);
 }
 /* x² + (a+b)x + ab = (x + a)(x + b) — pos b · a · m(일차항 계수) */
+const fcL2=(p,q,t)=>({g:['(',fcX(p,false),q<0?'−':'+',t,')']});
 function fcT(a,b,pos){
   const s=a+b, P=a*b, o={f:'t', a, b, s, P, pos};
+  if(pos==='w'){ o.cond=poly([[1,'x²'],[s,'x'],[P,'']]); o.eq=['=',{g:[fcL2(1,a,'?'),fcL2(1,b,'?2')]}];
+    o.two=[Math.abs(a),Math.abs(b)]; o.twoAny=(a<0)===(b<0); o.ans=Math.abs(b); return fcF('FCt'+a+'_'+b+'_w','FCt',o); }
   if(pos==='m'){ o.eq=['x²',s<0?'−':'+','?x',P<0?'−':'+',Math.abs(P),'=',{g:[fcLin(1,a),fcLin(1,b)]}]; o.ans=Math.abs(s); }
   else { o.cond=poly([[1,'x²'],[s,'x'],[P,'']]); o.eq=['=',{g:[fcLin(1,a,false,pos==='a'),fcLin(1,b,false,pos==='b')]}]; o.ans=Math.abs(pos==='a'?a:b); }
   return fcF('FCt'+a+'_'+b+'_'+pos,'FCt',o);
@@ -10578,6 +10604,8 @@ function fcT(a,b,pos){
 /* (px + q)(rx + s) — pos q · s · m(일차항 계수) */
 function fcA(p,q,r,s,pos){
   const A=p*r, M=p*s+q*r, C=q*s;
+  if(pos==='w') return fcF('FCa'+p+'_'+q+'_'+r+'_'+s+'_w','FCa',{f:'a', p, q, r, s, A, M, C, pos, cond:poly([[A,'x²'],[M,'x'],[C,'']]),
+    eq:['=',{g:[fcL2(p,q,'?'),fcL2(r,s,'?2')]}], two:[Math.abs(q),Math.abs(s)], twoAny:p===r&&(q<0)===(s<0), ans:Math.abs(s)});
   if(pos==='m') return fcF('FCa'+p+'_'+q+'_'+r+'_'+s+'_m','FCa',{f:'a', p, q, r, s, A, M, C, pos,
     eq:[fcTerm(A,'x²'),M<0?'−':'+','?x',C<0?'−':'+',Math.abs(C),'=',{g:[fcLin(p,q),fcLin(r,s)]}], ans:Math.abs(M)});
   return fcF('FCa'+p+'_'+q+'_'+r+'_'+s+'_'+pos,'FCa',{f:'a', p, q, r, s, A, M, C, pos, cond:poly([[A,'x²'],[M,'x'],[C,'']]),
@@ -10608,24 +10636,21 @@ function genFC3(){
   }
   return fcD(1,7,'q');
 }
-function genFC4(){
+function genFC4(){   /* 12.12 곱·합이 되는 두 수를 직접 찾아 두 칸에 하나씩 (인수를 미리 보여 주지 않아요) */
   for(let g=0;g<60;g++){
-    const a=sgnR()*ri(1,12), b=sgnR()*ri(1,12); if(a+b===0||Math.abs(a*b)>120) continue;
-    const x=Math.random(); if(x<.32&&Math.abs(a+b)>=2) return fcT(a,b,'m');
-    return fcT(a,b,x<.55?'a':'b');
+    const a=sgnR()*ri(1,12), b=sgnR()*ri(1,12); if(a===b||a+b===0||Math.abs(a*b)>120) continue;
+    return fcT(a,b,'w');
   }
-  return fcT(2,3,'b');
+  return fcT(2,3,'w');
 }
 function genFC5(){
   for(let g=0;g<60;g++){
     const p=ri(2,3), r=Math.random()<.75?1:2, q=sgnR()*ri(1,7), s=sgnR()*ri(1,7);
     if(gcd(p,Math.abs(q))!==1||gcd(r,Math.abs(s))!==1) continue;
     const M=p*s+q*r; if(M===0||Math.abs(M)>25||Math.abs(q*s)>36) continue;
-    const x=Math.random();
-    if(x<.32&&Math.abs(M)>=2) return fcA(p,q,r,s,'m');
-    return fcA(p,q,r,s,x<.66?'q':'s');
+    return fcA(p,q,r,s,'w');
   }
-  return fcA(2,1,1,3,'s');
+  return fcA(2,1,1,3,'w');
 }
 function fcHint(o){
   const done=eqText(o,true).replace(/([0-9x]) \(/g,'$1(').replace(/\) \(/g,')(');
@@ -10654,8 +10679,8 @@ function fcVariant(o){
     case 'c': return fcC(o.form,o.kk,o.a,o.b,o.pos==='k'?'b':(o.form===2&&o.kk===1?'b':'k'));
     case 's': return fcS(o.p,o.q,{q:'c',c:'m',m:'q',p:'q'}[o.pos]);
     case 'd': return fcD(o.p,o.q,o.pos==='q'?'c':'q');
-    case 't': return fcT(o.a,o.b,o.pos==='b'?'a':'b');
-    case 'a': return fcA(o.p,o.q,o.r,o.s,o.pos==='q'?'s':'q');
+    case 't': return o.pos==='w'?(Math.abs(o.s)>=2?fcT(o.a,o.b,'m'):o):o.pos==='m'?fcT(o.a,o.b,'w'):fcT(o.a,o.b,o.pos==='b'?'a':'b');
+    case 'a': return o.pos==='w'?(Math.abs(o.M)>=2?fcA(o.p,o.q,o.r,o.s,'m'):o):o.pos==='m'?fcA(o.p,o.q,o.r,o.s,'w'):fcA(o.p,o.q,o.r,o.s,o.pos==='q'?'s':'q');
   }
   return o;
 }
@@ -10679,8 +10704,8 @@ function currFact(key){
   if(m=R('FCc([12])_(\\d+)_(\\d+)_'+N+'_([kb])')) return fcC(+m[1],+m[2],+m[3],+m[4],m[5]);
   if(m=R('FCs(\\d+)_'+N+'_([qpcm])')) return fcS(+m[1],+m[2],m[3]);
   if(m=R('FCd(\\d+)_(\\d+)_([qac])')) return fcD(+m[1],+m[2],m[3]);
-  if(m=R('FCt'+N+'_'+N+'_([abm])')) return fcT(+m[1],+m[2],m[3]);
-  if(m=R('FCa(\\d+)_'+N+'_(\\d+)_'+N+'_([qsm])')) return fcA(+m[1],+m[2],+m[3],+m[4],m[5]);
+  if(m=R('FCt'+N+'_'+N+'_([abmw])')) return fcT(+m[1],+m[2],m[3]);
+  if(m=R('FCa(\\d+)_'+N+'_(\\d+)_'+N+'_([qsmw])')) return fcA(+m[1],+m[2],+m[3],+m[4],m[5]);
   return null;
 }
 function currHint(f){
@@ -12546,6 +12571,20 @@ const SQ4_ITEMS=[
   ['등차 a₁=3, a₈=17 → S₈',80,'8 × (3 + 17) ÷ 2 = 80'],
   ['등차 a₁=5, a₆=25 → S₆',90,'6 × (5 + 25) ÷ 2 = 90']
 ];
+{ const add=(q,a,h)=>{ if(!SQ4_ITEMS.some(x=>x[0]===q)) SQ4_ITEMS.push([q,a,h]); };
+  [6,7,11,13,14,16,18,20].forEach(n=>add(`1 + 2 + … + ${n}`,n*(n+1)/2,`${n} × ${n+1} ÷ 2 = ${n*(n+1)/2}`));
+  [4,7,9,10,12].forEach(n=>add(`1 + 3 + 5 + … + ${2*n-1}`,n*n,`홀수 ${n}개의 합 = ${n}² = ${n*n}`));
+  [5,7,8,10].forEach(n=>add(`2 + 4 + 6 + … + ${2*n}`,n*(n+1),`2 × (${n}×${n+1}÷2) = ${n*(n+1)}`));
+  [4,6,8,10].forEach(n=>add(`Σ(k=1..${n}) k`,n*(n+1)/2,`${n} × ${n+1} ÷ 2 = ${n*(n+1)/2}`));
+  [4,7,8].forEach(n=>add(`Σ(k=1..${n}) 2k`,n*(n+1),`2 × (${n}×${n+1}÷2) = ${n*(n+1)}`));
+  [4,6,8,9].forEach(n=>add(`Σ(k=1..${n}) (2k − 1)`,n*n,`홀수 ${n}개의 합 = ${n}² = ${n*n}`));
+  [3,6].forEach(n=>add(`Σ(k=1..${n}) k²`,n*(n+1)*(2*n+1)/6,`${range(1,n).map(k=>k*k).join(' + ')} = ${n*(n+1)*(2*n+1)/6}`));
+  [[5,1],[4,2],[5,3],[6,2],[4,5]].forEach(([n,c])=>add(`Σ(k=1..${n}) (k + ${c})`,n*(n+1)/2+c*n,`${n*(n+1)/2} + ${c} × ${n} = ${n*(n+1)/2+c*n}`));
+  [[4,3],[5,3],[3,5]].forEach(([n,c])=>add(`Σ(k=1..${n}) ${c}k`,c*n*(n+1)/2,`${c} × (${n}×${n+1}÷2) = ${c*n*(n+1)/2}`));
+  [7,4].forEach(n=>add(`1 + 2 + 4 + … + ${2**(n-1)}`,2**n-1,`2${'⁰¹²³⁴⁵⁶⁷⁸⁹'[n]} − 1 = ${2**n-1}`));
+  add('1 + 3 + 9 + 27',40,'(3⁴ − 1) ÷ 2 = 40'); add('1 + 3 + 9 + 27 + 81',121,'(3⁵ − 1) ÷ 2 = 121');
+  [[1,19,10],[4,40,10],[2,14,7],[3,27,9],[6,30,5],[5,45,9]].forEach(([a,l,n])=>add(`등차 a₁=${a}, a${'₀₁₂₃₄₅₆₇₈₉'[n%10]===undefined?'':''}${n===10?'₁₀':'₀₁₂₃₄₅₆₇₈₉'[n]}=${l} → S${n===10?'₁₀':'₀₁₂₃₄₅₆₇₈₉'[n]}`,n*(a+l)/2,`${n} × (${a} + ${l}) ÷ 2 = ${n*(a+l)/2}`));
+}
 const sq4=i=>{ const s=SQ4_ITEMS[i][0], m=s.match(/^Σ\(k=(\d+)\.\.(\d+)\) (.+)$/);   /* 12.12 Σ 는 위·아래첨자로 */
   return F({key:'MQS4_'+i, sk:'MQS4', t:'seq', k:'sq4', i, ...(m?{eq:[{op:'sum',lo:`k=${m[1]}`,hi:m[2]},m[3],'=','?']}:{cond:s, cb:true, eq:['?']}), ans:SQ4_ITEMS[i][1]}); };
 function genSQ1(){
@@ -13442,8 +13481,9 @@ const sl2=(r,th)=>F({key:`SL2_${r}_${th}`, sk:'SL2', t:'solid', k:'sl2', r, th, 
   cond:`반지름 ${r}, 중심각 ${th}° → 부채꼴 넓이`, cb:true, eq:['?',{u:'π'}], ans:r*r*th/360});
 const sl3=(w,r,h)=>F({key:`SL3${w}_${r}_${h}`, sk:'SL3', t:'solid', k:'sl3', w, r, h, fig:true,
   cond:`r = ${r}, h = ${h} ${w==='c'?'원기둥':'원뿔'} 부피`, cb:true, eq:['?',{u:'π'}], ans:w==='c'?r*r*h:r*r*h/3});
+const SL4N={s:'구의 겉넓이',v:'구의 부피',h:'반구의 겉넓이 (밑면 포함)',k:'반구의 부피'};
 const sl4=(w,r)=>F({key:`SL4${w}_${r}`, sk:'SL4', t:'solid', k:'sl4', w, r, fig:true,
-  cond:`r = ${r} 구의 ${w==='s'?'겉넓이':'부피'}`, cb:true, eq:['?',{u:'π'}], ans:w==='s'?4*r*r:4*r*r*r/3});
+  cond:`r = ${r} ${SL4N[w]}`, cb:true, eq:['?',{u:'π'}], ans:w==='s'?4*r*r:w==='v'?4*r*r*r/3:w==='h'?3*r*r:2*r*r*r/3});
 const genSL1=()=>{ const [r,th]=pickOne(SL_ARC); return sl1(r,th); };
 const genSL2=()=>{ const [r,th]=pickOne(SL_AREA); return sl2(r,th); };
 function genSL3(){
@@ -13451,7 +13491,12 @@ function genSL3(){
   for(let g=0;g<40;g++){ const r=ri(1,4), h=pickOne([3,6,9]), v=r*r*h/3; if(Number.isInteger(v)&&v<=36) return sl3('n',r,h); }
   return sl3('n',3,8);
 }
-const genSL4=()=>Math.random()<.65?sl4('s',ri(1,6)):sl4('v',Math.random()<.75?3:6);   /* 겉넓이 4r² (r≤6) · 부피 36π(r=3) 위주 */
+function genSL4(){ const x=Math.random();   /* 12.12 반구 더하고 반지름 범위를 넓혀 8개 → 20개 */
+  if(x<.4) return sl4('s',ri(1,8));
+  if(x<.58) return sl4('v',Math.random()<.7?3:6);
+  if(x<.85) return sl4('h',ri(1,8));
+  return sl4('k',Math.random()<.7?3:6);
+}
 
 function solidSVG(f){
   const tx=(x,y,s,c,sz)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${sz||13}" font-weight="800" fill="${c||'#1f2433'}" font-family="${FONT}">${s}</text>`;
@@ -13480,7 +13525,9 @@ function solidSVG(f){
     g+=`<ellipse cx="96" cy="62" rx="46" ry="13" fill="none" stroke="#e8590c" stroke-width="1.5" stroke-dasharray="3 2"/>`;
     g+=`<line x1="96" y1="62" x2="142" y2="62" stroke="#2f5bea" stroke-width="2.2"/>`;
     g+=`<circle cx="96" cy="62" r="3" fill="#2f5bea"/>`;
-    g+=tx(119,56,`r = ${f.r}`,'#2f5bea',13)+tx(198,66,f.w==='s'?'겉넓이 ?π':'부피 ?π','#e5484d',14);
+    if(f.w==='h'||f.w==='k'){ g=`<path d="M 50 62 A 46 46 0 0 1 142 62 Z" fill="#fff4e6" stroke="#e8590c" stroke-width="2.2"/><ellipse cx="96" cy="62" rx="46" ry="13" fill="#ffe8cc" stroke="#e8590c" stroke-width="1.6"/><line x1="96" y1="62" x2="142" y2="62" stroke="#2f5bea" stroke-width="2.2"/><circle cx="96" cy="62" r="3" fill="#2f5bea"/>`;
+      g+=tx(119,84,`r = ${f.r}`,'#2f5bea',13)+tx(204,66,f.w==='h'?'반구 겉넓이 ?π':'반구 부피 ?π','#e5484d',13); }
+    else g+=tx(119,56,`r = ${f.r}`,'#2f5bea',13)+tx(198,66,f.w==='s'?'겉넓이 ?π':'부피 ?π','#e5484d',14);
   }
   return `<svg viewBox="0 0 256 124" class="vis ang" data-keep="1" role="img" aria-label="도형 그림">${g}</svg>`;
 }
@@ -13492,13 +13539,16 @@ const cr2=a=>F({key:`CR2_${a}`, sk:'CR2', t:'circ', k:'cr2', a, fig:true,
   cond:`지름 AB · ∠A = ${a}° → ∠B`, cb:true, eq:['?',DEG], ans:90-a});
 const cr3=(w,a)=>F({key:`CR3${w}_${a}`, sk:'CR3', t:'circ', k:'cr3', w, a, fig:true,
   cond:w==='q'?`내접사각형 ∠A = ${a}° → 마주보는 ∠C`:`접선과 현이 이루는 각 ${a}° → 중심각`, cb:true, eq:['?',DEG], ans:w==='q'?180-a:2*a});
-const CR_TR=[[3,4,5],[4,3,5],[5,12,13],[12,5,13],[6,8,10],[8,6,10],[8,15,17],[15,8,17],[9,12,15],[12,9,15],[7,24,25]];
-const cr4=(d,b,r)=>F({key:`CR4_${d}_${b}_${r}`, sk:'CR4', t:'circ', k:'cr4', d, b, r, fig:true,
-  cond:`반지름 ${r} · 중심~현 거리 ${d} → 현의 길이`, cb:true, eq:['?'], ans:2*b});
+const CR_TR=[[3,4,5],[4,3,5],[5,12,13],[12,5,13],[6,8,10],[8,6,10],[8,15,17],[15,8,17],[9,12,15],[12,9,15],[7,24,25],
+  [24,7,25],[12,16,20],[16,12,20],[15,20,25],[20,15,25],[10,24,26],[24,10,26],[9,40,41],[20,21,29],[21,20,29],[12,35,37]];
+/* 12.12 w: c 현의 길이 · d 중심에서 현까지 거리 · r 반지름 */
+function cr4(d,b,r,w){ w=w||'c';
+  const cond=w==='c'?`반지름 ${r} · 중심~현 거리 ${d} → 현의 길이`:w==='d'?`반지름 ${r} · 현의 길이 ${2*b} → 중심~현 거리`:`중심~현 거리 ${d} · 현의 길이 ${2*b} → 반지름`;
+  return F({key:`CR4${w==='c'?'':w}_${d}_${b}_${r}`, sk:'CR4', t:'circ', k:'cr4', d, b, r, w, fig:true, cond, cb:true, eq:['?'], ans:w==='c'?2*b:w==='d'?d:r}); }
 const genCR1=()=>cr1(Math.random()<.5?'i':'c',ri(18,78));
 const genCR2=()=>cr2(ri(16,74));
 const genCR3=()=>Math.random()<.55?cr3('q',ri(55,130)):cr3('t',ri(24,78));
-const genCR4=()=>{ const [d,b,r]=pickOne(CR_TR); return cr4(d,b,r); };
+const genCR4=()=>{ const [d,b,r]=pickOne(CR_TR), x=Math.random(); return cr4(d,b,r,x<.55?'c':x<.8?'d':'r'); };
 
 function circSVG(f){
   const cx=126, cy=64, R=50;
@@ -13535,7 +13585,8 @@ function circSVG(f){
     g+=`<line x1="${cx}" y1="${cy}" x2="${A[0].toFixed(1)}" y2="${A[1].toFixed(1)}" stroke="#12a05c" stroke-width="2" stroke-dasharray="3 2"/>`;
     g+=`<rect x="${M[0].toFixed(1)}" y="${(M[1]-8).toFixed(1)}" width="8" height="8" fill="none" stroke="#2f5bea" stroke-width="1.4"/>`;
     g+=`<circle cx="${cx}" cy="${cy}" r="3" fill="#2f5bea"/>`;
-    g+=tx(cx+12,(cy+M[1])/2+4,String(f.d),'#2f5bea',12.5)+tx((cx+A[0])/2-10,(cy+A[1])/2-2,`r=${f.r}`,'#12a05c',12)+tx(cx,M[1]+16,'현 = ?','#e5484d',13);
+    const w=f.w||'c';
+    g+=tx(cx+12,(cy+M[1])/2+4,w==='d'?'?':String(f.d),w==='d'?'#e5484d':'#2f5bea',12.5)+tx((cx+A[0])/2-10,(cy+A[1])/2-2,w==='r'?'r=?':`r=${f.r}`,w==='r'?'#e5484d':'#12a05c',12)+tx(cx,M[1]+16,w==='c'?'현 = ?':`현 = ${2*f.b}`,'#e5484d',13);
   }
   return `<svg viewBox="0 0 252 128" class="vis ang" data-keep="1" role="img" aria-label="원의 성질 그림">${g}</svg>`;
 }
@@ -13618,6 +13669,9 @@ function mt4(w,A,n,rc){
   if(w==='d'){ const r=rc>>1, c=rc&1;
     return F({key:`MT4d_${A.join('_')}_${n}_${rc}`, sk:'MT4', t:'mat', k:'mt4', w, A, n, rc, fig:true,
       cond:`A${sup(n)} 의 (${r+1}, ${c+1}) 성분`, cb:true, eq:['?'], ans:Math.pow(A[rc],n)}); }
+  if(w==='g'){ const r=rc>>1, c=rc&1;
+    return F({key:`MT4g_${A.join('_')}_${rc}`, sk:'MT4', t:'mat', k:'mt4', w, A, n:2, rc, fig:true,
+      cond:`A² 의 (${r+1}, ${c+1}) 성분`, cb:true, eq:['?'], ans:A[r*2]*A[c]+A[r*2+1]*A[2+c]}); }
   return F({key:`MT4s_${A.join('_')}`, sk:'MT4', t:'mat', k:'mt4', w, A, n:2, rc:1, fig:true,
     cond:'A² 의 (1, 2) 성분', cb:true, eq:['?'], ans:A[0]*A[1]+A[1]*A[3]});
 }
@@ -13634,10 +13688,11 @@ const genMT0=()=>mt0(Math.random()<.72?'e':'s',pickOne([1,1,2,3]),pickOne([-2,-1
 const rMat=(lo,hi)=>[ri(lo,hi),ri(lo,hi),ri(lo,hi),ri(lo,hi)];
 const genMT1=()=>mt1(pickOne([2,3]),Math.random()<.5?'+':'-',rMat(-5,7),rMat(-6,7),ri(0,3));
 const genMT3=()=>mt3(rMat(-4,6),rMat(-4,6),ri(0,3));
-function genMT4(){ const r=Math.random();
-  if(r<.38) return mt4('e',rMat(-5,8),ri(2,9),Math.random()<.5?0:3);
-  if(r<.72){ const a=mmNz(-4,5), d=mmNz(-4,5); return mt4('d',[a,0,0,d],pickOne([2,3]),Math.random()<.5?0:3); }
-  return mt4('s',[mmNz(-4,6),mmNz(-4,6),0,mmNz(-4,6)],2,1);
+function genMT4(){ const r=Math.random();   /* 12.12 대각행렬(성분만 제곱)은 15% 로 줄이고, A² 의 아무 성분이나 묻기 */
+  if(r<.3) return mt4('e',rMat(-5,8),ri(2,9),Math.random()<.5?0:3);
+  if(r<.45){ const a=mmNz(-4,5), d=mmNz(-4,5); return mt4('d',[a,0,0,d],pickOne([2,3]),Math.random()<.5?0:3); }
+  if(r<.6) return mt4('s',[mmNz(-4,6),mmNz(-4,6),0,mmNz(-4,6)],2,1);
+  return mt4('g',[mmNz(-3,4),mmNz(-3,4),mmNz(-3,4),mmNz(-3,4)],2,ri(0,3));
 }
 
 function matSVG(f){
@@ -13811,11 +13866,11 @@ function mh9Fact(key){ let m; const R=p=>key.match(new RegExp('^'+p+'$'));
   if(m=R('SL1_(\\d+)_(\\d+)')) return sl1(+m[1],+m[2]);
   if(m=R('SL2_(\\d+)_(\\d+)')) return sl2(+m[1],+m[2]);
   if(m=R('SL3([cn])_(\\d+)_(\\d+)')) return sl3(m[1],+m[2],+m[3]);
-  if(m=R('SL4([sv])_(\\d+)')) return sl4(m[1],+m[2]);
+  if(m=R('SL4([svhk])_(\\d+)')) return sl4(m[1],+m[2]);
   if(m=R('CR1([ic])_(\\d+)')) return cr1(m[1],+m[2]);
   if(m=R('CR2_(\\d+)')) return cr2(+m[1]);
   if(m=R('CR3([qt])_(\\d+)')) return cr3(m[1],+m[2]);
-  if(m=R('CR4_(\\d+)_(\\d+)_(\\d+)')) return cr4(+m[1],+m[2],+m[3]);
+  if(m=R('CR4([dr]?)_(\\d+)_(\\d+)_(\\d+)')) return cr4(+m[2],+m[3],+m[4],m[1]||'c');
   if(m=R('DC1_(-?\\d+)_(-?\\d+)_(-?\\d+)')) return dc1(+m[1],+m[2],+m[3]);
   if(m=R('DC2_(-?\\d+)_(-?\\d+)')) return dc2(+m[1],+m[2]);
   if(m=R('DC3s_(\\d+)')) return dc3('s',+m[1],0);
@@ -13834,6 +13889,7 @@ function mh9Fact(key){ let m; const R=p=>key.match(new RegExp('^'+p+'$'));
   if(m=R('MT4([ed])_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(\\d+)_(\\d)'))
     return mt4(m[1],[+m[2],+m[3],+m[4],+m[5]],+m[6],+m[7]);
   if(m=R('MT4s_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)')) return mt4('s',[+m[1],+m[2],+m[3],+m[4]],2,1);
+  if(m=R('MT4g_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_([0-3])')) return mt4('g',[+m[1],+m[2],+m[3],+m[4]],2,+m[5]);
   if(m=R('FN1_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)')) return fn1(+m[1],+m[2],+m[3],+m[4],+m[5]);
   if(m=R('FN2_(-?\\d+)_(-?\\d+)_(-?\\d+)')) return fn2(+m[1],+m[2],+m[3]);
   if(m=R('FN3([ij])_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)')) return fn3(m[1],+m[2],+m[3],+m[4],+m[5],+m[6]);
@@ -13863,13 +13919,17 @@ function mh9Hint(f){
     case 'sl2': return {t:'부채꼴 넓이 = πr² × (중심각 ÷ 360°)', lines:[`${f.r}² × (${f.th}/360) = ${f.r*f.r} × ${f.th}/360`, `= ${mhB(f.ans)}π`]};
     case 'sl3': return f.w==='c'?{t:'원기둥 부피 = πr²h', lines:[`${f.r}² × ${f.h} = ${f.r*f.r} × ${f.h} = ${mhB(f.ans)}π`]}
       :{t:'원뿔 부피 = ⅓ πr²h (기둥의 ⅓)', lines:[`${f.r}² × ${f.h} ÷ 3 = ${f.r*f.r*f.h} ÷ 3 = ${mhB(f.ans)}π`]};
-    case 'sl4': return f.w==='s'?{t:'구의 겉넓이 = 4πr²', lines:[`4 × ${f.r}² = 4 × ${f.r*f.r} = ${mhB(f.ans)}π`]}
+    case 'sl4': return f.w==='h'?{t:'반구의 겉넓이 = 곡면 2πr² + 밑면 πr² = 3πr²', lines:[`2 × ${f.r}² + ${f.r}² = 3 × ${f.r*f.r} = ${mhB(f.ans)}π`]}
+      :f.w==='k'?{t:'반구의 부피 = 구의 부피의 절반 = ⅔πr³', lines:[`⅔ × ${f.r}³ = ⅔ × ${f.r**3} = ${mhB(f.ans)}π`]}
+      :f.w==='s'?{t:'구의 겉넓이 = 4πr²', lines:[`4 × ${f.r}² = 4 × ${f.r*f.r} = ${mhB(f.ans)}π`]}
       :{t:'구의 부피 = 4/3 πr³', lines:[`4 × ${f.r}³ ÷ 3 = 4 × ${f.r*f.r*f.r/3} = ${mhB(f.ans)}π`]};
     case 'cr1': return {t:'중심각 = 2 × 원주각', lines:[f.w==='i'?`${2*f.a}° ÷ 2 = ${mhB(f.a)}°`:`${f.a}° × 2 = ${mhB(2*f.a)}°`]};
     case 'cr2': return {t:'지름에 대한 원주각은 항상 90°', lines:[`90° − ${f.a}° = ${mhB(f.ans)}°`]};
     case 'cr3': return f.w==='q'?{t:'내접사각형의 마주 보는 각의 합 = 180°', lines:[`180° − ${f.a}° = ${mhB(f.ans)}°`]}
       :{t:'접현각 = 원주각, 중심각 = 2 × 접현각', lines:[`원주각 = ${f.a}° → 중심각 = 2 × ${f.a}° = ${mhB(f.ans)}°`]};
-    case 'cr4': return {t:'현의 수직이등분선 + 피타고라스', lines:[`현의 절반 = √(${f.r}² − ${f.d}²) = ${f.b}`, `현 전체 길이 = 2 × ${f.b} = ${mhB(f.ans)}`]};
+    case 'cr4': return (f.w||'c')==='c'?{t:'현의 수직이등분선 + 피타고라스', lines:[`현의 절반 = √(${f.r}² − ${f.d}²) = ${f.b}`, `현 전체 길이 = 2 × ${f.b} = ${mhB(f.ans)}`]}
+      :f.w==='d'?{t:'현의 절반 · 거리 · 반지름이 직각삼각형', lines:[`현의 절반 = ${2*f.b} ÷ 2 = ${f.b}`, `거리 = √(${f.r}² − ${f.b}²) = √${f.r*f.r-f.b*f.b} = ${mhB(f.ans)}`]}
+      :{t:'반지름이 직각삼각형의 빗변', lines:[`현의 절반 = ${2*f.b} ÷ 2 = ${f.b}`, `반지름 = √(${f.d}² + ${f.b}²) = √${f.r*f.r} = ${mhB(f.ans)}`]};
     case 'dc1': return {t:'판별식 D = b² − 4ac', lines:[`(${MI(f.b)})² − 4 × ${f.a} × ${PV(f.c)} = ${f.b*f.b} − (${MI(4*f.a*f.c)})`, `= ${mhB(f.ans)}`]};
     case 'dc2': return {t:'중근 ⇔ D = b² − 4ak = 0', lines:[`(${MI(f.b)})² − ${4*f.a}k = 0`, `k = ${f.b*f.b} ÷ ${4*f.a} = ${mhB(f.ans)}`]};
     case 'dc3': return f.w==='s'?{t:'−m ≤ x ≤ m → 정수 2m + 1개', lines:[`−${f.q} ≤ x ≤ ${f.q}`, `${f.q} − (−${f.q}) + 1 = ${mhB(f.ans)}개`]}
@@ -13889,6 +13949,7 @@ function mh9Hint(f){
       return {t:`A의 ${r+1}행 × B의 ${c+1}열 내적`, lines:[`${PV(f.A[r*2])}×${PV(f.B[c])} + ${PV(f.A[r*2+1])}×${PV(f.B[2+c])}`, `= ${MI(f.A[r*2]*f.B[c])} + ${PV(f.A[r*2+1]*f.B[2+c])} = ${mhB(f.ans)}`]}; }
     case 'mt4': return f.w==='e'?{t:'단위행렬 E는 주대각이 1, 나머지 0', lines:[`${MI(f.A[f.rc])} + ${f.n} × 1 = ${mhB(f.ans)}`]}
       :f.w==='d'?{t:'대각행렬의 n제곱은 대각성분만 n제곱', lines:[`(${MI(f.A[f.rc])})${sup(f.n)} = ${mhB(f.ans)}`]}
+      :f.w==='g'?(()=>{ const r=f.rc>>1, c=f.rc&1, A=f.A; return {t:`A²의 (${r+1},${c+1}) 성분 = A의 ${r+1}행 × A의 ${c+1}열`, lines:[`${PV(A[r*2])}×${PV(A[c])} + ${PV(A[r*2+1])}×${PV(A[2+c])}`, `= ${MI(A[r*2]*A[c])} + ${PV(A[r*2+1]*A[2+c])} = ${mhB(f.ans)}`]}; })()
       :{t:'A²의 (1,2) 성분 = A의 1행 × A의 2열', lines:[`${PV(f.A[0])}×${PV(f.A[1])} + ${PV(f.A[1])}×${PV(f.A[3])} = ${mhB(f.ans)}`]};
     case 'fn1':{ const y=f.a2*f.x0+f.b2; return {t:'안쪽 g(a)부터 구한 뒤 f에 대입해요', lines:[`g(${MI(f.x0)}) = ${MI(y)}`, `f(${MI(y)}) = ${mhB(f.ans)}`]}; }
     case 'fn2': return {t:'f⁻¹(y) = k ⇔ f(k) = y', lines:[`${poly([[f.a,'k'],[f.b,'']])} = ${MI(f.y)}`, `k = ${mhB(f.ans)}`]};
@@ -14126,6 +14187,43 @@ function mh9Note(t,fh){
   Object.keys(REAL_CACHE).forEach(k=>delete REAL_CACHE[k]);
 }
 
+
+/* ═══ 12.12 오답노트 확인 문제 — 같은 계산을 거꾸로 묻는 모양 (열쇠 RV_원래열쇠) ═══
+   지수와 로그: log₂ 32 = □ → 2^□ = 32 · 일차함수: f(2) = □ → f(□) = 7 · 일차방정식: x 를 구하는 식 → x 를 넣어 값 구하기
+   소인수분해: 거듭제곱의 값 ↔ 지수 · 지수 찾기 → 소인수분해 꼴의 값                                           */
+function rvLqL(o){
+  if(o.k==='lq1') return o.form==='p'?[`x + ${o.a}`,o.c]:o.form==='m'?[`x − ${o.a}`,o.c]:o.form==='t'?[`${o.a}x`,o.c]:[xOver(o.a),o.c];
+  if(o.k==='lq2') return [poly([[o.a,'x'],[o.b,'']]),o.c];
+  if(o.k==='lq3') return [poly([[o.a,'x'],[o.b,'']]),o.a*o.x+o.b];
+  if(o.k==='lq4') return o.form==='b'?[`${o.a}(x${sgnT(o.b)})`,o.c]:[`${xOver(o.a)}${sgnT(o.b)}`,o.c];
+  return null;
+}
+function rvMake(o){
+  if(!o||/^rv/.test(o.k)) return null; const key='RV_'+o.key;
+  if(o.k==='lL'&&o.e>=1) return F({key, sk:o.sk, t:'logx', k:'rvL', o, eq:[{b:o.b,e:'?'},'=',Number(o.arg)], ans:o.e});
+  if(o.k==='lf1') return F({key, sk:'LF1', t:'linf', k:'rvF', o, cond:`f(x) = ${lfL(o.a,o.b)}`, cb:true, eq:['f(?)','=',MI(o.ans)], ans:o.c});
+  if(o.t==='lineq'&&/^lq[1-4]$/.test(o.k)){ const L=rvLqL(o); if(!L||!Number.isInteger(L[1])) return null;
+    return F({key, sk:o.sk, t:'lineq', k:'rvQ', o, L:L[0], cond:`x = ${MI(o.x)} 일 때 ${L[0]} 의 값`, cb:true, eq:['?'], ans:L[1]}); }
+  return null;
+}
+function rvHint(f){ const o=f.o, B=v=>`<b>${MI(v)}</b>`;
+  if(f.k==='rvL') return {t:'로그와 지수는 같은 관계를 두 가지로 써요', lines:[`${logS(o.b,o.arg)} = ${o.e} ⇔ ${o.b}${sup(o.e)} = ${o.arg}`, `□ = ${B(o.e)}`]};
+  if(f.k==='rvF') return {t:'f(□) = 값 → 일차방정식으로 풀어요', lines:[`${lfL(o.a,o.b)} = ${MI(o.ans)}`, `x = ${B(o.c)}`]};
+  if(f.k==='rvQ') return {t:'x 자리에 수를 넣어 계산해요', lines:[`${f.L} 에 x = ${MI(o.x)} 을 넣어요`, `= ${B(f.ans)}`, `<span class="tip">그래서 이 식의 해가 x = ${MI(o.x)} 예요</span>`]};
+  return null;
+}
+{ const f0=extFact, v0=extVariant, h0=extHint;
+  extFact=k=>{ const m=/^RV_(.+)$/.exec(k); if(m) return rvMake(factFromKey(m[1])); return f0(k); };
+  extVariant=f=>{
+    if(/^rv/.test(f.k)) return f.o;
+    if(f.k==='pfa'&&f.e>=2) return pfb(f.b,f.e);
+    if(f.k==='pfb') return pfa(f.b,f.e);
+    if(f.k==='pf1'&&f.n<=1000) return pfc(f.n);
+    if(f.k==='pfc'){ const P=(f.fs||[]).filter(([,e])=>e>=2); if(P.length) return pf1(f.n,pickOne(P)[0]); }
+    return rvMake(f)||v0(f);
+  };
+  extHint=f=>/^rv/.test(f.k)?Object.assign({svg:''},rvHint(f)):h0(f);
+}
 
 /* ═══════════════════ 선생님 모드 ═══════════════════
    학번 칸에 00000, 선생님 비밀번호를 넣으면 들어옵니다.
@@ -17277,7 +17375,7 @@ function qLabel(){
   return `${G.st}단계 · ${stageOf(G.t,G.st).name}`;
 }
 function askQ(f){
-  G.ask=f; G.phase='q'; G.typed=''; G.clean=true; G.locked=false; G.qDels=0; G.q1Dels=0;
+  G.ask=f; G.phase='q'; G.typed=''; G.clean=true; G.locked=false; G.qDels=0; G.q1Dels=0; G.part2=false; G.p1=null;
   el('keypad').style.display=''; cardScr(true);
   /* 보기에서 고르는 문항(예: 예각·직각·둔각)은 숫자판 대신 보기 단추 */
   if(f.pick) pickPad(f.pick); else{ if(KP_NEG==='pick') KP_NEG=null; buildKeypad(kpQ(f)); }
@@ -18057,16 +18155,30 @@ function press(k){
   if(k==='ok'){ if(/\d/.test(G.typed)) submit(); return; }
   if(k==='neg'){ if(KP_NEG!=='neg') return;
     G.typed=G.typed[0]==='-'?G.typed.slice(1):'-'+G.typed; paintTyped();
-    if(autoOk()&&G.typed===String(G.ask.ans)) submit(); return; }
+    if(autoOk()&&autoHit()) submit(); return; }
   if(k==='dot'){ if(KP_NEG!=='dec'||G.typed.includes('.')) return;
     G.typed=(G.typed===''||G.typed==='-'?G.typed+'0':G.typed)+'.'; paintTyped(); return; }
   if(G.typed.replace(/[-.]/g,'').length>=(KP_NEG==='dec'?6:4)) return;
   if(G.typed==='0') G.typed=''; if(G.typed==='-0') G.typed='-';
   G.typed+=k; paintTyped();
-  if(autoOk()&&G.typed===String(G.ask.ans)) submit();
+  if(autoOk()&&autoHit()) submit();
 }
+/* 지금 칸의 정답 — 두 칸 문항은 칸마다 (같은 부호면 순서 상관없이) */
+function twoNeed(f){ if(!f.two) return f.ans;
+  if(!G.part2) return f.two[0];
+  return f.twoAny&&G.p1===f.two[1]&&f.two[0]!==f.two[1]?f.two[0]:f.two[1]; }
+const autoHit=()=>{ const f=G.ask; if(!f.two) return G.typed===String(f.ans);
+  return G.typed===String(twoNeed(f))||(!G.part2&&f.twoAny&&G.typed===String(f.two[1])); };
 function submit(){
-  const f=G.ask, ok=(Math.abs(+G.typed-f.ans)<1e-9&&/\d/.test(G.typed)), sec=(performance.now()-G.qStart)/1000;
+  const f=G.ask; let ok=(Math.abs(+G.typed-f.ans)<1e-9&&/\d/.test(G.typed));
+  if(f.two){ const v=+G.typed, d=/\d/.test(G.typed);
+    if(!G.part2){
+      if(d&&(v===f.two[0]||(f.twoAny&&v===f.two[1]))){ G.part2=true; G.p1=v; G.typed=''; G.qDels=0; G.q1Dels=0; paintTyped('');
+        const m=el('qmsg'); if(m){ m.className='qmsg good'; m.textContent='좋아요! 남은 칸도 채워요'; } return; }
+      ok=false;
+    } else ok=d&&v===twoNeed(f);
+  }
+  const sec=(performance.now()-G.qStart)/1000;
   /* 연속 2문항 이상 1자리 답에서 지우기 후 맞힌 경우도 찍기 의심으로 감지 → 2자리 연달아 출제 */
   if(ok&&autoOk()&&!isTwoPlusAns(f)&&!f.pick&&(G.qDels||0)>=1){
     G.oneDelStreak=(G.oneDelStreak||0)+1;
