@@ -841,6 +841,14 @@ kbd{border:1px solid var(--line);border-bottom-width:2px}
 @media(max-width:520px){.eq .cond{font-size:16px}}
 /* 분수 빈칸 · 아래첨자 빈칸 */
 .eq .frac{display:inline-flex;flex-direction:column;align-items:center;font-size:.62em;line-height:1.08;vertical-align:middle}
+.eq .bop{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;margin:0 .06em;font-style:normal}
+.eq .bop i{font-style:normal;font-size:.42em;font-weight:800;white-space:nowrap}
+.eq .bop .bsym{font-size:1.15em;font-weight:700}
+.eq .bop.blm .bsym{font-size:.9em;font-weight:800}
+.eq .bop.bint{flex-direction:row;align-items:stretch}
+.eq .bop.bint .bsym{font-size:1.5em;font-weight:500;line-height:1}
+.eq .bop.bint .blim{display:flex;flex-direction:column;justify-content:space-between;margin-left:.04em}
+.eq .bop.bint .blim i{font-size:.45em}
 .eq .frac .fn{border-bottom:3px solid currentColor;padding:0 .18em .06em;display:flex;align-items:center;min-width:1.2em;justify-content:center}
 .eq .frac .fd{padding:.06em .18em 0;display:flex;align-items:center;justify-content:center}
 .eq .frac .abox{min-width:1.15em;height:1.15em}
@@ -3154,7 +3162,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.11 09:10';
+const APP_VER='12.12 22:10';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -7086,6 +7094,7 @@ function eqHTML(f,typed,state){
     if(t==='√?') return `<span class="rt">√${box}</span>`;
     if(t&&t.g) return `<span class="grp">${t.g.map(tok).join('')}</span>`;
     if(t&&t.u) return `<span class="opr unit">${t.u}</span>`;
+    if(t&&t.op) return opHTML(t);
     if(t&&t.fr){ const part=x=>x&&typeof x==='object'?tok(x):x==='?'?box:x==='√?'?`<span class="rt">√${box}</span>`:fill(x);
       return `<span class="frac"><span class="fn">${part(t.fr[0])}</span><span class="fd">${part(t.fr[1])}</span></span>`; }
     /* 대분수 — {mx:[자연수, 분자, 분모]} 어느 칸이든 '?' 가 될 수 있어요 */
@@ -7105,6 +7114,15 @@ function eqHTML(f,typed,state){
   return (f.cond?`<span class="cond${f.cb==='w'?' cw':f.cb?' cb':''}${f.k==='rt'?' rtc':''}">${mfmt(f.cond)}</span>`:'')+
     f.eq.map((t,i)=>negFill&&i>0&&OPS.includes(f.eq[i-1])&&typeof t==='string'&&t[0]==='?'?`<span class="opr par">(</span>${tok(t)}<span class="opr par">)</span>`:tok(t)).join('');
 }
+/* 12.12 큰 연산 기호 — lim(아래 x→a) · ∫(오른쪽 위끝·아래끝) · Σ(위·아래) */
+const opSym=t=>t.op==='lim'?'lim':t.op==='int'?'∫':'Σ';
+function opHTML(t){
+  const M=x=>String(x).replace(/-(?=\d)/g,'−');
+  if(t.op==='int') return `<span class="bop bint"><span class="bsym">∫</span><span class="blim"><i>${t.hi!=null?M(t.hi):''}</i><i>${t.lo!=null?M(t.lo):''}</i></span></span>`;
+  return `<span class="bop${t.op==='lim'?' blm':''}">${t.hi!=null?`<i class="bhi">${M(t.hi)}</i>`:''}<span class="bsym">${opSym(t)}</span><i class="blo">${M(t.lo)}</i></span>`;
+}
+const opText=t=>{ const M=x=>String(x).replace(/-(?=\d)/g,'−');
+  return opSym(t)+(t.lo!=null?`<sub>${M(t.lo)}</sub>`:'')+(t.hi!=null?`<sup>${M(t.hi)}</sup>`:''); };
 /* 글로 쓴 식 (해설·목록용) — 입력칸 자리에 답을 채웁니다 */
 function eqText(f,fill){
   const SP='⁰¹²³⁴⁵⁶⁷⁸⁹', sup=e=>String(e).split('').map(c=>SP[+c]||c).join('');
@@ -7117,6 +7135,7 @@ function eqText(f,fill){
   const tok=t=>{
     if(t&&t.g) return t.g.map(tok).join(' ');
     if(t&&t.u) return t.u;
+    if(t&&t.op) return opText(t);
     if(t&&t.fr){ const pt=x=>x&&typeof x==='object'?tok(x):mix(x); return pt(t.fr[0])+'/'+pt(t.fr[1]); }
     if(t&&t.mx){ return mix(t.mx[0])+`<span class="ifr"><i>${mix(t.mx[1])}</i><i>${mix(t.mx[2])}</i></span>`; }
     if(t&&t.s!==undefined) return t.b+(t.s==='?'?(fill?`<sub><b>${A}</b></sub>`:'□'):t.s);
@@ -7838,7 +7857,7 @@ function qFigOf(f){
 /* 식이 길면 글씨를 줄입니다 (휴대폰에서 두 줄로 꺾이지 않게) */
 function eqSize(f){
   const L=x=>x==='?'?3:x==='√?'?4:String(x).replace(/\?/g,'___').replace(/[가-힣]/g,'mm').length;   /* 한글은 숫자보다 넓게 */
-  const w=t=>t==='?'?3:t==='√?'?4:t&&t.u?1:t&&t.g?t.g.map(w).reduce((s,v)=>s+v,0)+t.g.length*.15:
+  const w=t=>t==='?'?3:t==='√?'?4:t&&t.u?1:t&&t.op?(t.op==='lim'?2.6:1.6):t&&t.g?t.g.map(w).reduce((s,v)=>s+v,0)+t.g.length*.15:
     t&&t.fr?Math.max(L(t.fr[0]),L(t.fr[1]))*.65+1:t&&t.mx?L(t.mx[0])+Math.max(L(t.mx[1]),L(t.mx[2]))*.65+1:t&&t.s!==undefined?L(t.b)+2:
     typeof t==='object'?(t.b==='?'?3:typeof t.b==='object'?w(t.b)+1.2:String(t.b).length)+String(t.e).length*.5+.5:L(t);
   if(f.k==='rt'){   /* 12.03 비례식의 : 와 = 는 좁아요 — 너무 일찍 글자를 줄이지 않게 (넘치면 fitEq 가 다시 줄여요) */
@@ -12527,7 +12546,8 @@ const SQ4_ITEMS=[
   ['등차 a₁=3, a₈=17 → S₈',80,'8 × (3 + 17) ÷ 2 = 80'],
   ['등차 a₁=5, a₆=25 → S₆',90,'6 × (5 + 25) ÷ 2 = 90']
 ];
-const sq4=i=>F({key:'MQS4_'+i, sk:'MQS4', t:'seq', k:'sq4', i, cond:SQ4_ITEMS[i][0], cb:true, eq:['?'], ans:SQ4_ITEMS[i][1]});
+const sq4=i=>{ const s=SQ4_ITEMS[i][0], m=s.match(/^Σ\(k=(\d+)\.\.(\d+)\) (.+)$/);   /* 12.12 Σ 는 위·아래첨자로 */
+  return F({key:'MQS4_'+i, sk:'MQS4', t:'seq', k:'sq4', i, ...(m?{eq:[{op:'sum',lo:`k=${m[1]}`,hi:m[2]},m[3],'=','?']}:{cond:s, cb:true, eq:['?']}), ans:SQ4_ITEMS[i][1]}); };
 function genSQ1(){
   if(Math.random()<.65) return sq1('a',ri(2,20),mmNz(-6,7),ri(2,4));
   const a=ri(1,5), r=pickOne([2,3]); return sq1('g',a,r,ri(2,3));
@@ -13395,7 +13415,7 @@ Object.assign(SK_EXT,{
   CR1:{t:'circ',n:'중심각과 원주각'}, CR2:{t:'circ',n:'지름과 원주각(90°)'}, CR3:{t:'circ',n:'내접사각형·접현각'}, CR4:{t:'circ',n:'원과 현의 길이'},
   DC1:{t:'disc',n:'판별식 D = b²−4ac'}, DC2:{t:'disc',n:'중근 조건 (D = 0)'}, DC3:{t:'disc',n:'이차부등식 정수해(인수분해)'}, DC4:{t:'disc',n:'이차부등식 정수해(전개형)'},
   AB1:{t:'abs',n:'절댓값 식의 값'}, AB2:{t:'abs',n:'절댓값 방정식 |ax+b|=c'}, AB3:{t:'abs',n:'절댓값 부등식의 해 (가장 큰·작은 정수)'}, AB4:{t:'abs',n:'절댓값 부등식 정수해의 개수'},
-  MT0:{t:'mat',n:'행렬의 성분 aᵢⱼ'}, MT1:{t:'mat',n:'행렬의 실수배·덧셈·뺄셈'}, MT2:{t:'mat',n:'2×2 행렬식 ad−bc'}, MT3:{t:'mat',n:'2×2 행렬곱 성분'}, MT4:{t:'mat',n:'단위행렬·거듭제곱'},
+  MT0:{t:'mat',n:'행렬의 성분 aᵢⱼ'}, MT1:{t:'mat',n:'행렬의 실수배·덧셈·뺄셈'}, MT3:{t:'mat',n:'2×2 행렬곱 성분'}, MT4:{t:'mat',n:'단위행렬·거듭제곱'},
   FN1:{t:'fn',n:'합성함수 (f∘g)(a)'}, FN2:{t:'fn',n:'역함수 f⁻¹(a)'}, FN3:{t:'fn',n:'합성·역함수 연계'}, FN4:{t:'fn',n:'유리·무리 함숫값'},
   LM1:{t:'lim',n:'∞/∞ 최고차항 계수비'}, LM2:{t:'lim',n:'0/0 인수분해 약분'}, LM3:{t:'lim',n:'x→0 약분 극한'}, LM4:{t:'lim',n:'0/0 수렴 미정계수'},
   DF1:{t:'diff',n:'거듭제곱 도함수 계수'}, DF2:{t:'diff',n:'미분계수 f′(a)'}, DF3:{t:'diff',n:'접선의 기울기'}, DF5:{t:'diff',n:'극값을 갖는 x'}, DF4:{t:'diff',n:'평균변화율 Δy/Δx'},
@@ -13448,7 +13468,7 @@ function solidSVG(f){
     g+=`<path d="M 56 30 V 96 A 44 13 0 0 0 144 96 V 30" fill="#eef2fe" fill-opacity=".65" stroke="#2f5bea" stroke-width="2"/>`;
     g+=`<ellipse cx="100" cy="96" rx="44" ry="13" fill="none" stroke="#2f5bea" stroke-width="1.6" stroke-dasharray="3 2"/>`;
     g+=`<line x1="100" y1="30" x2="144" y2="30" stroke="#e5484d" stroke-width="2"/>`;
-    g+=tx(122,25,`r=${f.r}`,'#e5484d',12)+tx(166,68,`h=${f.h}`,'#2f5bea',13)+tx(206,68,'부피 ?π','#12a05c',14);
+    g+=tx(122,12,`r=${f.r}`,'#e5484d',12)+tx(166,68,`h=${f.h}`,'#2f5bea',13)+tx(206,68,'부피 ?π','#12a05c',14);
   }else if(f.k==='sl3'){
     g+=`<ellipse cx="100" cy="96" rx="44" ry="13" fill="#d3f9d8" stroke="#12a05c" stroke-width="2"/>`;
     g+=`<path d="M 56 96 L 100 18 L 144 96" fill="#ebfbee" fill-opacity=".7" stroke="#12a05c" stroke-width="2" stroke-linejoin="round"/>`;
@@ -13586,10 +13606,6 @@ function mt1(k,op,A,B,rc){
   return F({key:`MT1_${k}_${op==='+'?'p':'m'}_${A.join('_')}_${B.join('_')}_${rc}`, sk:'MT1', t:'mat', k:'mt1', kk:k, op, A, B, rc, fig:true,
     cond:`${k}A ${op==='+'?'+':'−'} B 의 (${r+1}, ${c+1}) 성분`, cb:true, eq:['?'], ans});
 }
-function mt2(A){
-  return F({key:`MT2_${A.join('_')}`, sk:'MT2', t:'mat', k:'mt2', A, fig:true,
-    cond:'2×2 행렬식 ad − bc', cb:true, eq:['?'], ans:A[0]*A[3]-A[1]*A[2]});
-}
 function mt3(A,B,rc){
   const r=rc>>1, c=rc&1, ans=A[r*2]*B[c]+A[r*2+1]*B[2+c];
   return F({key:`MT3_${A.join('_')}_${B.join('_')}_${rc}`, sk:'MT3', t:'mat', k:'mt3', A, B, rc, fig:true,
@@ -13617,7 +13633,6 @@ function mt0(w,p,q,r,rc){
 const genMT0=()=>mt0(Math.random()<.72?'e':'s',pickOne([1,1,2,3]),pickOne([-2,-1,1,1,2,3]),pickOne([0,0,-1,1,-2,2,3]),ri(0,3));
 const rMat=(lo,hi)=>[ri(lo,hi),ri(lo,hi),ri(lo,hi),ri(lo,hi)];
 const genMT1=()=>mt1(pickOne([2,3]),Math.random()<.5?'+':'-',rMat(-5,7),rMat(-6,7),ri(0,3));
-const genMT2=()=>mt2(rMat(-5,8));
 const genMT3=()=>mt3(rMat(-4,6),rMat(-4,6),ri(0,3));
 function genMT4(){ const r=Math.random();
   if(r<.38) return mt4('e',rMat(-5,8),ri(2,9),Math.random()<.5?0:3);
@@ -13687,35 +13702,39 @@ function genFN4(){
 }
 
 /* ── 7. 함수의 극한 (lim, 미적분Ⅰ, neg:true) ── */
-function lm1(w,A,B,C,D){
+const LIM=a=>({op:'lim', lo:`x→${a}`});
+function lm1(w,A,B,C,D,K,E){
   if(w==='q') return F({key:`LM1q_${A}_${B}_${C}_${D}`, sk:'LM1', t:'lim', k:'lm1', w, A, B, C, D,
-    cond:'x → ∞ 일 때 극한값', cb:true, eq:[{fr:[poly([[A,'x²'],[B,'x']]),poly([[C,'x²'],[D,'']])]},'=','?'], ans:A/C});
-  return F({key:`LM1p_${A}_${B}_${C}_${D}`, sk:'LM1', t:'lim', k:'lm1', w, A, B, C, D,
-    cond:'x → ∞ 일 때 극한값', cb:true, eq:[{fr:[`(${poly([[A,'x'],[B,'']])})(${poly([[C,'x'],[D,'']])})`,'x² + 5']},'=','?'], ans:A*C});
+    eq:[LIM('∞'),{fr:[poly([[A,'x²'],[B,'x']]),poly([[C,'x²'],[D,'']])]},'=','?'], ans:A/C});
+  /* 12.12 곱 꼴 분모 — 늘 x² + 5 이던 것을 Kx² + E 로 (K 는 AC 의 약수) */
+  K=K||1; E=E==null?5:E;
+  return F({key:`LM1p_${A}_${B}_${C}_${D}`+(K!==1||E!==5?`_${K}_${E}`:''), sk:'LM1', t:'lim', k:'lm1', w, A, B, C, D, K, E,
+    eq:[LIM('∞'),{fr:[`(${poly([[A,'x'],[B,'']])})(${poly([[C,'x'],[D,'']])})`,poly([[K,'x²'],[E,'']])]},'=','?'], ans:A*C/K});
 }
 function lm2(w,p,q){
   if(w==='d') return F({key:`LM2d_${p}`, sk:'LM2', t:'lim', k:'lm2', w, p, q:-p,
-    cond:`x → ${p} 일 때 극한값`, cb:true, eq:[{fr:[`x² − ${p*p}`,`x − ${p}`]},'=','?'], ans:2*p});
+    eq:[LIM(p),{fr:[`x² − ${p*p}`,`x − ${p}`]},'=','?'], ans:2*p});
   return F({key:`LM2f_${p}_${q}`, sk:'LM2', t:'lim', k:'lm2', w, p, q,
-    cond:`x → ${MI(p)} 일 때 극한값`, cb:true, eq:[{fr:[poly([[1,'x²'],[-(p+q),'x'],[p*q,'']]),mhFactor(p)]},'=','?'], ans:p-q});
+    eq:[LIM(p),{fr:[poly([[1,'x²'],[-(p+q),'x'],[p*q,'']]),mhFactor(p)]},'=','?'], ans:p-q});
 }
 function lm3(deg,A,B,C){
   const num=deg===1?poly([[A,'x²'],[B,'x']]):poly([[A,'x³'],[B,'x²']]);
   const den=deg===1?poly([[C,'x']]):poly([[C,'x²']]);
   return F({key:`LM3_${deg}_${A}_${B}_${C}`, sk:'LM3', t:'lim', k:'lm3', deg, A, B, C,
-    cond:'x → 0 일 때 극한값', cb:true, eq:[{fr:[num,den]},'=','?'], ans:B/C});
+    eq:[LIM(0),{fr:[num,den]},'=','?'], ans:B/C});
 }
 function lm4(w,p,v){
   if(w==='c'){ const a=-(p*p+v*p);
     return F({key:`LM4c_${p}_${v}`, sk:'LM4', t:'lim', k:'lm4', w, p, v, ans:a,
-      cond:`x → ${MI(p)} 수렴 · (${poly([[1,'x²'],[v,'x']])} + a) / (${mhFactor(p)})`, cb:true, eq:['a','=','?']}); }
+      cond:`<span class="lmc">lim<sub>x→${MI(p)}</sub></span> (${poly([[1,'x²'],[v,'x']])} + a) / (${mhFactor(p)}) 의 값이 존재할 때`, cb:true, eq:['a','=','?']}); }
   const c=-(p*p+v*p);
   return F({key:`LM4m_${p}_${v}`, sk:'LM4', t:'lim', k:'lm4', w, p, v, c, ans:v,
-    cond:`x → ${MI(p)} 수렴 · (x² + ax ${c<0?'−':'+'} ${Math.abs(c)}) / (${mhFactor(p)})`, cb:true, eq:['a','=','?']});
+    cond:`<span class="lmc">lim<sub>x→${MI(p)}</sub></span> (x² + ax ${c<0?'−':'+'} ${Math.abs(c)}) / (${mhFactor(p)}) 의 값이 존재할 때`, cb:true, eq:['a','=','?']});
 }
 function genLM1(){
   if(Math.random()<.6){ const C=ri(1,4), k=mmNz(-9,10); return lm1('q',C*k,mmNz(-9,9),C,mmNz(-7,7)); }
-  return lm1('p',ri(2,6),mmNz(-5,5),ri(2,6),mmNz(-5,5));
+  const A=ri(2,6), C=ri(2,6), Ks=[1,2,3,4,6].filter(k=>(A*C)%k===0&&A*C/k>=2);
+  return lm1('p',A,mmNz(-5,5),C,mmNz(-5,5),pickOne(Ks),pickOne([-7,-5,-3,-2,-1,1,2,3,4,5,7,9]));
 }
 function genLM2(){
   if(Math.random()<.42) return lm2('d',ri(2,12),0);
@@ -13738,9 +13757,9 @@ function df3(w,a,b,c,k){
   if(w==='t') return F({key:`DF3t_${a}_${b}_${c}_${k}`, sk:'DF3', t:'diff', k:'df3', w, a, b, c, kk:k,
     cond:`y = ${poly([[a,'x³'],[b,'x²'],[c,'x']])} · x = ${MI(k)} 접선 기울기`, cb:true, eq:['?'], ans:3*a*k*k+2*b*k+c});
   if(w==='r') return F({key:`DF3r_${a}_${b}`, sk:'DF5', t:'diff', k:'df3', w, a, b,
-    cond:`y = ${poly([[1,'x³'],[-3*a*a,'x'],[b,'']])} · 양수 극값 x`, cb:true, eq:['x','=','?'], ans:a});
+    cond:`y = ${poly([[1,'x³'],[-3*a*a,'x'],[b,'']])} · 극값을 갖는 x의 값 (단, x > 0)`, cb:true, eq:['x','=','?'], ans:a});
   return F({key:`DF3z_${a}_${b}`, sk:'DF5', t:'diff', k:'df3', w, a, b,
-    cond:`y = ${poly([[1,'x³'],[-3*a,'x²'],[b,'']])} · 0 아닌 극값 x`, cb:true, eq:['x','=','?'], ans:2*a});
+    cond:`y = ${poly([[1,'x³'],[-3*a,'x²'],[b,'']])} · 극값을 갖는 x의 값 (단, x ≠ 0)`, cb:true, eq:['x','=','?'], ans:2*a});
 }
 const df4=(a,b,p,q)=>F({key:`DF4_${a}_${b}_${p}_${q}`, sk:'DF4', t:'diff', k:'df4', a, b, p, q,
   cond:`f(x) = ${poly([[a,'x²'],[b,'x']])} · [${MI(p)}, ${MI(q)}] 평균변화율`, cb:true, eq:['?'], ans:a*(p+q)+b});
@@ -13760,16 +13779,16 @@ function genDF4(){ const a=pickOne([1,1,2,3]), b=ri(-6,6), p=ri(-2,4), q=p+ri(1,
 const ig1=(k,n)=>F({key:`IG1_${k}_${n}`, sk:'IG1', t:'integ', k:'ig1', kk:k, n,
   eq:[`∫ ${poly([[k*(n+1),'x'+(n>1?sup(n):'')]])} dx`,'=','?',{b:'x',e:n+1},'+','C'], ans:k});
 const ig2=(p,q,r,a)=>F({key:`IG2_${p}_${q}_${r}_${a}`, sk:'IG2', t:'integ', k:'ig2', p, q, r, a,
-  cond:`구간 [0, ${a}] 정적분`, cb:true, eq:[`∫₀${sup(a)} (${poly([[3*p,'x²'],[2*q,'x'],[r,'']])}) dx`,'=','?'], ans:p*a*a*a+q*a*a+r*a});
+  eq:[{op:'int',lo:0,hi:a},`(${poly([[3*p,'x²'],[2*q,'x'],[r,'']])})`,'dx','=','?'], ans:p*a*a*a+q*a*a+r*a});
 const ig3=(u,p,v,r,a)=>F({key:`IG3_${u}_${p}_${v}_${r}_${a}`, sk:'IG3', t:'integ', k:'ig3', u, p, v, r, a,
-  cond:`대칭구간 [−${a}, ${a}] 정적분`, cb:true, eq:[`∫ (${poly([[u,'x³'],[3*p,'x²'],[v,'x'],[r,'']])}) dx`,'=','?'], ans:2*(p*a*a*a+r*a)});
+  eq:[{op:'int',lo:-a,hi:a},`(${poly([[u,'x³'],[3*p,'x²'],[v,'x'],[r,'']])})`,'dx','=','?'], ans:2*(p*a*a*a+r*a)});
 function ig4(w,a,b,m,k){
   if(w==='c') return F({key:`IG4c_${a}_${b}_${k}`, sk:'IG4', t:'integ', k:'ig4', w, a, b, kk:k,
-    cond:`구간 [${MI(a)}, ${MI(b)}] 상수 정적분`, cb:true, eq:[`∫ ${MI(k)} dx`,'=','?'], ans:k*(b-a)});
+    eq:[{op:'int',lo:a,hi:b},`${MI(k)} dx`,'=','?'], ans:k*(b-a)});
   return F({key:`IG4j_${a}_${m}_${b}_${k}`, sk:'IG5', t:'integ', k:'ig4', w, a, m, b, kk:k,
-    cond:`[${a}, ${m}] + [${m}, ${b}] 정적분 합`, cb:true, eq:[`∫ ${poly([[2*k,'x']])} dx`,'=','?'], ans:k*(b*b-a*a)});
+    eq:[{op:'int',lo:a,hi:m},`${poly([[2*k,'x']])} dx`,'+',{op:'int',lo:m,hi:b},`${poly([[2*k,'x']])} dx`,'=','?'], ans:k*(b*b-a*a)});
 }
-const genIG1=()=>ig1(mmNz(-14,16),ri(1,5));
+const genIG1=()=>{ let k; do k=mmNz(-14,16); while(Math.abs(k)===1); return ig1(k,ri(1,5)); };
 /* 두 항만 (x²·x·상수 중 두 개) · 구간 [0, 1~3] · 답 30 이하 — 암산으로 F(a) 한 번 */
 function genIG2(){ for(let g=0;g<60;g++){ const a=pickOne([1,2,2,3]), drop=ri(0,2);
   let p=mmNz(-2,2), q=mmNz(-3,3), r=mmNz(-4,4); if(drop===0) p=0; else if(drop===1) q=0; else r=0;
@@ -13808,7 +13827,6 @@ function mh9Fact(key){ let m; const R=p=>key.match(new RegExp('^'+p+'$'));
   if(m=R('AB3([ocmM])_(-?\\d+)_(\\d+)')) return ab3(m[1],+m[2],+m[3]);
   if(m=R('MT1_(\\d+)_([pm])_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(\\d)'))
     return mt1(+m[1],m[2]==='p'?'+':'-',[+m[3],+m[4],+m[5],+m[6]],[+m[7],+m[8],+m[9],+m[10]],+m[11]);
-  if(m=R('MT2_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)')) return mt2([+m[1],+m[2],+m[3],+m[4]]);
   if(m=R('MT0e_(-?\\d+)_(-?\\d+)_(-?\\d+)_(\\d)')) return mt0('e',+m[1],+m[2],+m[3],+m[4]);
   if(m=R('MT0s_(-?\\d+)_(-?\\d+)_(-?\\d+)')) return mt0('s',+m[1],+m[2],+m[3],0);
   if(m=R('MT3_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(\\d)'))
@@ -13820,7 +13838,7 @@ function mh9Fact(key){ let m; const R=p=>key.match(new RegExp('^'+p+'$'));
   if(m=R('FN2_(-?\\d+)_(-?\\d+)_(-?\\d+)')) return fn2(+m[1],+m[2],+m[3]);
   if(m=R('FN3([ij])_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)')) return fn3(m[1],+m[2],+m[3],+m[4],+m[5],+m[6]);
   if(m=R('FN4([rq])_(-?\\d+)_(-?\\d+)_(-?\\d+)_([01])')) return fn4(m[1],+m[2],+m[3],+m[4],+m[5]);
-  if(m=R('LM1([qp])_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)')) return lm1(m[1],+m[2],+m[3],+m[4],+m[5]);
+  if(m=R('LM1([qp])_(-?\\d+)_(-?\\d+)_(-?\\d+)_(-?\\d+)(?:_(\\d+)_(-?\\d+))?')) return lm1(m[1],+m[2],+m[3],+m[4],+m[5],m[6]?+m[6]:1,m[7]!=null?+m[7]:5);
   if(m=R('LM2d_(\\d+)')) return lm2('d',+m[1],0);
   if(m=R('LM2f_(-?\\d+)_(-?\\d+)')) return lm2('f',+m[1],+m[2]);
   if(m=R('LM3_([12])_(-?\\d+)_(-?\\d+)_(-?\\d+)')) return lm3(+m[1],+m[2],+m[3],+m[4]);
@@ -13861,7 +13879,6 @@ function mh9Hint(f){
     case 'ab2': return {t:'|A| = c ⇔ A = c 또는 A = −c', lines:[`두 근: ${MI(f.r1)}, ${MI(f.r2)}`, `답 = ${mhB(f.ans)}`]};
     case 'ab3': return {t:'|x − a| < b ⇔ a − b < x < a + b', lines:[`범위: ${MI(f.a-f.b)} ${f.w==='o'||f.w==='M'?'<':'≤'} x ${f.w==='o'||f.w==='M'?'<':'≤'} ${MI(f.a+f.b)}`, `답 = ${mhB(f.ans)}`]};
     case 'mt1': return {t:'같은 위치 성분끼리 계산해요', lines:[`${f.kk} × ${PV(f.A[f.rc])} ${f.op==='+'?'+':'−'} ${PV(f.B[f.rc])} = ${mhB(f.ans)}`]};
-    case 'mt2': return {t:'행렬식 = (주대각 곱) − (부대각 곱)', lines:[`${PV(f.A[0])} × ${PV(f.A[3])} − ${PV(f.A[1])} × ${PV(f.A[2])}`, `= ${MI(f.A[0]*f.A[3])} − ${PV(f.A[1]*f.A[2])} = ${mhB(f.ans)}`]};
     case 'mt0':{ const ent=(i,j)=>f.p*i+f.q*j+f.r, sub=(i,j)=>{ const a=f.p*i, b=f.q*j;
         return `${MI(a)} ${b<0?'−':'+'} ${Math.abs(b)}${f.r?` ${f.r<0?'−':'+'} ${Math.abs(f.r)}`:''}`; };
       if(f.w==='s') return {t:'i(행)와 j(열)에 1, 2를 넣어 네 성분을 모두 구해 더해요',
@@ -13880,9 +13897,9 @@ function mh9Hint(f){
     case 'fn4': return f.w==='r'?{t:'분모에 대입하거나 거꾸로 풀어요', lines:[f.inv?`${f.N}/(${mhFactor(f.p)}) = ${MI(f.y)} → x = ${mhB(f.ans)}`:`${f.N} ÷ (${MI(f.x0)} − ${PV(f.p)}) = ${mhB(f.ans)}`]}
       :{t:'근호 안을 제곱수로 계산해요', lines:[f.inv?`√(${poly([[f.N,'x'],[f.b,'']])}) = ${f.d} → ${poly([[f.N,'x'],[f.b,'']])} = ${f.d*f.d} → x = ${mhB(f.ans)}`:`√${f.d*f.d} = ${mhB(f.ans)}`]};
     case 'lm1': return f.w==='q'?{t:'∞/∞ 꼴은 최고차항 계수의 비', lines:[`x² 계수비: ${MI(f.A)} ÷ ${f.C} = ${mhB(f.ans)}`]}
-      :{t:'분자 전개 시 최고차항은 ax·cx = acx²', lines:[`최고차항 계수: ${f.A} × ${f.C} = ${mhB(f.ans)}`]};
+      :{t:'분자 전개 시 최고차항은 ax·cx = acx² — 분모 최고차항 계수로 나눠요', lines:[(f.K||1)>1?`최고차항 계수비: (${f.A} × ${f.C}) ÷ ${f.K} = ${mhB(f.ans)}`:`최고차항 계수: ${f.A} × ${f.C} = ${mhB(f.ans)}`]};
     case 'lm2': return f.w==='d'?{t:'합차 공식으로 약분 후 대입', lines:[`(x − ${f.p})(x + ${f.p}) ÷ (x − ${f.p}) = x + ${f.p}`, `x = ${f.p} 대입 → ${mhB(f.ans)}`]}
-      :{t:'분자를 인수분해해 약분해요', lines:[`약분 후 남는 식: ${mhFactor(f.q)}`, `x = ${MI(f.p)} 대입 → ${MI(f.p)} − ${PV(f.q)} = ${mhB(f.ans)}`]};
+      :{t:'분자를 인수분해해 약분해요', lines:[`약분 후 남는 식: ${mhFactor(f.q)}`, `x = ${MI(f.p)} 대입 → ${MI(f.p)} ${f.q<0?'+':'−'} ${Math.abs(f.q)} = ${mhB(f.ans)}`]};
     case 'lm3': return {t:'x (또는 x²)으로 약분한 뒤 x = 0 대입', lines:[`최저차항 계수비: ${MI(f.B)} ÷ ${f.C} = ${mhB(f.ans)}`]};
     case 'lm4': return {t:'분모 → 0 이고 수렴하면 분자도 → 0', lines:[`분자에 x = ${MI(f.p)} 대입 = 0`, `a = ${mhB(f.ans)}`]};
     case 'df1': return {t:'(axⁿ)′ = anxⁿ⁻¹ (지수 내려 곱하고 차수 −1)', lines:[`계수: ${MI(f.a)} × ${f.n} = ${mhB(f.ans)}`]};
@@ -13903,7 +13920,7 @@ function mh9Hint(f){
 const mh9Variant=f=>{
   const map={sl1:genSL1,sl2:genSL2,sl3:genSL3,sl4:genSL4,cr1:genCR1,cr2:genCR2,cr3:genCR3,cr4:genCR4,
     dc1:genDC1,dc2:genDC2,dc3:genDC3,dc4:genDC4,ab1:genAB1,ab2:genAB2,ab3:genAB3,
-    mt1:genMT1,mt2:genMT2,mt3:genMT3,mt4:genMT4,fn1:genFN1,fn2:genFN2,fn3:genFN3,fn4:genFN4,
+    mt1:genMT1,mt3:genMT3,mt4:genMT4,fn1:genFN1,fn2:genFN2,fn3:genFN3,fn4:genFN4,
     lm1:genLM1,lm2:genLM2,lm3:genLM3,lm4:genLM4,df1:genDF1,df2:genDF2,df3:genDF3,df4:genDF4,
     ig1:genIG1,ig2:genIG2,ig3:genIG3,ig4:genIG4};
   if(f.k==='ab3') return /[oc]/.test(f.w)?genAB3n():genAB3b();
