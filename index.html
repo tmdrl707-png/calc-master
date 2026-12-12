@@ -3164,7 +3164,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VER='12.12 23:30';
+const APP_VER='12.13 02:40';
 /* ═══════════════════════════════════════════════════════════════════
    Firebase 설정  —  콘솔의 웹 앱 설정을 그대로 붙여 넣으세요.
 
@@ -7090,6 +7090,9 @@ function sameKind(f){
     if(st.facts){ let L=[]; try{ L=st.facts()||[]; }catch(e){} L.forEach(x=>{ if(same(x)) C.push(x); }); }
     else if(st.gen){ for(let i=0;i<8;i++){ let x=null; try{ x=st.gen(); }catch(e){} if(same(x)) C.push(x); } }
   }
+  if(!C.length&&f.w!=null){   /* 같은 모양(w)이 하나뿐이면 같은 유형의 다른 모양으로 */
+    for(const st of S){ if(st.facts){ let L=[]; try{ L=st.facts()||[]; }catch(e){} L.forEach(x=>{ if(x&&x.k===f.k&&x.key!==f.key) C.push(x); }); }
+      else if(st.gen){ for(let i=0;i<8;i++){ let x=null; try{ x=st.gen(); }catch(e){} if(x&&x.k===f.k&&x.key!==f.key) C.push(x); } } } }
   const D=C.filter(x=>x.ans!==f.ans);
   return D.length?pickOne(D):C.length?pickOne(C):f;
 }
@@ -14206,7 +14209,7 @@ function rvMake(o){
     return F({key, sk:o.sk, t:'lineq', k:'rvQ', o, L:L[0], cond:`x = ${MI(o.x)} 일 때 ${L[0]} 의 값`, cb:true, eq:['?'], ans:L[1]}); }
   return null;
 }
-function rvHint(f){ const o=f.o, B=v=>`<b>${MI(v)}</b>`;
+function rv12Hint(f){ const o=f.o, B=v=>`<b>${MI(v)}</b>`;
   if(f.k==='rvL') return {t:'로그와 지수는 같은 관계를 두 가지로 써요', lines:[`${logS(o.b,o.arg)} = ${o.e} ⇔ ${o.b}${sup(o.e)} = ${o.arg}`, `□ = ${B(o.e)}`]};
   if(f.k==='rvF') return {t:'f(□) = 값 → 일차방정식으로 풀어요', lines:[`${lfL(o.a,o.b)} = ${MI(o.ans)}`, `x = ${B(o.c)}`]};
   if(f.k==='rvQ') return {t:'x 자리에 수를 넣어 계산해요', lines:[`${f.L} 에 x = ${MI(o.x)} 을 넣어요`, `= ${B(f.ans)}`, `<span class="tip">그래서 이 식의 해가 x = ${MI(o.x)} 예요</span>`]};
@@ -14222,8 +14225,469 @@ function rvHint(f){ const o=f.o, B=v=>`<b>${MI(v)}</b>`;
     if(f.k==='pfc'){ const P=(f.fs||[]).filter(([,e])=>e>=2); if(P.length) return pf1(f.n,pickOne(P)[0]); }
     return rvMake(f)||v0(f);
   };
-  extHint=f=>/^rv/.test(f.k)?Object.assign({svg:''},rvHint(f)):h0(f);
+  extHint=f=>/^rv/.test(f.k)?Object.assign({svg:''},rv12Hint(f)):h0(f);
 }
+
+/* ═══════════════════ 12.12 새 주제 6개 (보고서 3차) ═══════════════════
+   중학교: rdec 유리수와 순환소수(2-1) · prob 경우의 수와 확률(2-2) · qfn 이차함수(3-1) · stat 대푯값(1-2)
+   고등학교: coord 도형의 방정식 · sett 집합과 명제 (공통수학2)
+   모든 문항은 숫자판 한 칸(또는 보기 단추)으로 푸는 암산 문항이에요.                                  */
+const R12_T=['rdec','prob','qfn','stat','coord','sett'];
+const R12_B=v=>`<b>${MI(v)}</b>`, R12_tip=s=>`<span class="tip">${s}</span>`;
+
+/* ── 유리수와 순환소수 — 예전 문항 함수(rd · rdF)를 그대로 쓰고 단계 문항만 다시 만들어요 ── */
+function genRD1(){ const fin=Math.random()<.5, trap=Math.random()<.5;
+  for(let t=0;t<300;t++){ const b=ri(6,80), a=ri(1,b-1), r=b/gcd(a,b);
+    if(r===1||only25(r)!==fin) continue;
+    if(fin&&trap&&only25(b)) continue;          /* 함정: 분모에 3, 7 … 이 있어도 약분하면 유한소수 */
+    if(!fin&&gcd(a,b)===1&&trap) continue;      /* 함정: 약분해도 2, 5 말고 다른 소인수가 남는 것 */
+    return rdF(a,b); } return rdF(21,84); }
+const rdOK=(nr,rp)=>!/^0+$/.test(rp)&&!/^9+$/.test(rp)&&!(rp.length>1&&/^(\d)\1+$/.test(rp))&&!(nr&&nr.slice(-1)===rp.slice(-1));
+function genRD2(){ return rd(2,pickOne([0,0,0,1,2,3]),'',String(ri(1,8))); }
+function genRD3(){ for(let t=0;t<60;t++){ const rp=Math.random()<.7?String(ri(1,98)).padStart(2,'0'):String(ri(12,987)).padStart(3,'0');
+  if(rdOK('',rp)) return rd(3,Math.random()<.2?ri(1,2):0,'',rp); } return rd(3,0,'','27'); }
+function genRD4(){ for(let t=0;t<60;t++){ const nr=String(ri(0,9)), rp=Math.random()<.65?String(ri(1,8)):String(ri(10,98));
+  if(rdOK(nr,rp)) return rd(4,Math.random()<.25?ri(1,2):0,nr,rp); } return rd(4,0,'1','3'); }
+function genRD5(){ for(let t=0;t<120;t++){ const f=pickOne([genRD2,genRD3,genRD4,genRD4])(), g=f.g;
+  if(g>1&&f.n/g<=60&&f.q/g>=3) return rd(5,f.I,f.nr,f.rp); } return rd(5,0,'','3'); }
+/* 유한소수가 되도록 곱할 가장 작은 자연수 — a/b × □ 가 유한소수 (교과서 '유한소수가 되는 조건') */
+function rdM(a,b){ const g=gcd(a,b), r=b/g; let k=1; for(const [p,e] of factorize(r)) if(p!==2&&p!==5) k*=Math.pow(p,e);
+  return F({key:`RD6_${a}_${b}`, sk:'RD1', t:'rdec', k:'rdm', a, b, g, r, cond:`${a}/${b} × □ 가 유한소수가 되게 하는 가장 작은 자연수`, cb:true, eq:['□','=','?'], ans:k}); }
+function genRD6(){ for(let t=0;t<200;t++){ const b=ri(12,90), a=ri(1,b-1), r=b/gcd(a,b); const other=factorize(r).filter(([p])=>p!==2&&p!==5);
+  if(!other.length||!factorize(r).some(([p])=>p===2||p===5)) continue; const f=rdM(a,b); if(f.ans>=3&&f.ans<=21) return f; } return rdM(7,60); }
+
+/* ── 경우의 수와 확률 ── */
+const pb1Ok=(N,e)=>{ const c=range(1,N).filter(PB_EV[e][1]).length; return c>0&&c<N&&!(N===6&&e>=5&&e<=6)&&!(N!==6&&e===4); };
+function genPB1(){ for(let g=0;g<40;g++){ const N=pickOne([6,6,10,12,15,18,20,24,25,30]), e=ri(0,PB_EV.length-1); if(N===6&&e>=5&&e<=6) continue; if(pb1Ok(N,e)) return pb1(N,e); } return pb1(6,0); }
+function genPBbag(){ for(let g=0;g<60;g++){ const r=ri(1,8), s=ri(1,8), y=Math.random()<.4?ri(1,6):0, c=y?ri(0,2):ri(0,1), L=[r,s,y];
+  if(L[c]&&gcd(L[c],r+s+y)>1&&r+s+y<=20) return pb4(r,s,y,c); } return pb4(2,4,0,0); }
+function genPB2(){ const r=Math.random();
+  if(r<.28) return pb2('c',pickOne(['21','20','31','32','30','33','41','42','43','40','44']));
+  if(r<.6) return pb2('s',ri(2,12)); if(r<.78) return pb2('d',ri(1,5)); if(r<.92) return pb2('m',pickOne([4,6,12])); return pb2('e',0); }
+function genPB3(){ const r=Math.random(); if(r<.25) return pb3('a',ri(2,5)); if(r<.33) return pb3('d'); if(r<.58) return pb3('n',ri(2,12));
+  for(let g=0;g<40;g++){ const b=ri(4,25), a=ri(1,b-1); if(gcd(a,b)===1) return pb3('p',a,b); } return pb3('p',2,7); }
+function genPB4(){
+  if(Math.random()<.55){ for(let g=0;g<60;g++){ const N=pickOne([12,15,20,24,30,36,40]), a=ri(3,9), b=ri(3,9);
+      if(a<b&&lcmN(a,b)>N&&Math.floor(N/a)&&Math.floor(N/b)) return pbO('c',a,b,N); } return pbO('c',4,5,12); }
+  const a=ri(2,11); let b=ri(2,12); while(b===a) b=ri(2,12); return pbO('s',Math.min(a,b),Math.max(a,b)); }
+function genPB5(){ if(Math.random()<.3){ let e; do{ e=ri(0,9); }while(e===4||e===5||e===6); return pbA('c',e); }
+  return pbA('b',ri(1,6),ri(1,6),ri(1,6),ri(1,6)); }
+/* 경우의 수 — c 동전 n개 · d 주사위 n개 · x 동전 a개와 주사위 1개 · p 합의 법칙 · m 곱의 법칙 · s 두 주사위 합 · o 순서 있게 두 명 · u 순서 없이 두 명 · k 카드 두 자리 수 */
+const PB0_P=[['버스',['기차','배']],['떡볶이',['김밥']],['소설책',['만화책','잡지']]];
+function pb0(w,a,b){
+  const key=`PB0${w}_${a}_${b||0}`, o={key, sk:'PB0', t:'prob', k:'pb0', w, a, b:b||0, cb:true, eq:['?',{u:'가지'}]};
+  if(w==='c') return F(Object.assign(o,{cond:`서로 다른 동전 ${a}개를 동시에 던질 때 나오는 모든 경우의 수`, ans:Math.pow(2,a)}));
+  if(w==='d') return F(Object.assign(o,{cond:`서로 다른 주사위 ${a}개를 동시에 던질 때 나오는 모든 경우의 수`, ans:Math.pow(6,a)}));
+  if(w==='x') return F(Object.assign(o,{cond:`서로 다른 동전 ${a}개와 주사위 1개를 동시에 던질 때 나오는 모든 경우의 수`, ans:Math.pow(2,a)*6}));
+  if(w==='p') return F(Object.assign(o,{cond:`학교에서 박물관까지 가는 버스가 ${a}가지, 지하철이 ${b}가지 있을 때 버스 또는 지하철로 가는 경우의 수`, ans:a+b}));
+  if(w==='m') return F(Object.assign(o,{cond:`티셔츠 ${a}벌과 바지 ${b}벌 중에서 각각 하나씩 골라 입는 경우의 수`, ans:a*b}));
+  if(w==='r') return F(Object.assign(o,{cond:`A 마을에서 B 마을로 가는 길이 ${a}가지, B 마을에서 C 마을로 가는 길이 ${b}가지일 때 A에서 B를 거쳐 C로 가는 경우의 수`, ans:a*b}));
+  if(w==='s'){ const c=D2().filter(([x,y])=>x+y===a).length; return F(Object.assign(o,{cond:`서로 다른 주사위 2개를 동시에 던질 때 두 눈의 수의 합이 ${a}인 경우의 수`, ans:c})); }
+  if(w==='o') return F(Object.assign(o,{cond:`${a}명 중에서 회장 1명, 부회장 1명을 뽑는 경우의 수`, ans:a*(a-1)}));
+  if(w==='u') return F(Object.assign(o,{cond:`${a}명 중에서 대표 2명을 뽑는 경우의 수`, ans:a*(a-1)/2}));
+  return F(Object.assign(o,{cond:`1부터 ${a}까지의 숫자가 하나씩 적힌 카드 ${a}장 중 2장을 뽑아 만들 수 있는 두 자리 자연수의 개수`, ans:a*(a-1)}));
+}
+function genPB0(){ const r=Math.random();
+  if(r<.14) return pb0('c',ri(2,5)); if(r<.22) return pb0('d',ri(1,2)); if(r<.3) return pb0('x',ri(1,3));
+  if(r<.42) return pb0('p',ri(2,9),ri(2,9)); if(r<.56) return pb0('m',ri(2,7),ri(2,6)); if(r<.66) return pb0('r',ri(2,5),ri(2,5));
+  if(r<.78) return pb0('s',ri(2,12)); if(r<.86) return pb0('o',ri(3,9)); if(r<.94) return pb0('u',ri(3,10)); return pb0('k',ri(3,9)); }
+
+/* ── 이차함수 (중3) ── */
+const qfC=a=>a===1?'':a===-1?'−':String(a).replace('-','−');
+const qfV=(a,p,q)=>`y = ${qfC(a)}${p===0?'x²':`(x ${p<0?'+':'−'} ${Math.abs(p)})²`}${q===0?'':` ${q<0?'−':'+'} ${Math.abs(q)}`}`;
+const qfG=(a,h,k)=>`y = ${poly([[a,'x²'],[-2*a*h,'x'],[a*h*h+k,'']])}`;
+function qf1(w,a,x,y){
+  if(w==='v') return F({key:`QF1v_${a}_${x}`, sk:'QF1', t:'qfn', k:'qf1', w, a, x, cond:`y = ${qfC(a)}x² 에서 x = ${MI(x)} 일 때`, cb:true, eq:['y','=','?'], ans:a*x*x});
+  return F({key:`QF1a_${a}_${x}`, sk:'QF1', t:'qfn', k:'qf1', w, a, x, cond:`y = ax² 의 그래프가 점 (${MI(x)}, ${MI(a*x*x)})을 지날 때`, cb:true, eq:['a','=','?'], ans:a});
+}
+function qf2(w,a,p,q){
+  const nm={x:'꼭짓점의 x좌표',y:'꼭짓점의 y좌표',s:'축의 방정식 x = □'}[w];
+  return F({key:`QF2${w}_${a}_${p}_${q}`, sk:'QF2', t:'qfn', k:'qf2', w, a, p, q, cond:`${qfV(a,p,q)} 의 ${nm}`, cb:true, eq:w==='s'?['x','=','?']:['?'], ans:w==='y'?q:p});
+}
+function qf3(w,a,p,q){
+  return F({key:`QF3${w}_${a}_${p}_${q}`, sk:'QF3', t:'qfn', k:'qf3', w, a, p, q,
+    cond:`y = ${qfC(a)}x² 의 그래프를 x축 방향으로 ${MI(p)}만큼, y축 방향으로 ${MI(q)}만큼 평행이동한 그래프의 꼭짓점의 ${w}좌표`, cb:true, eq:['?'], ans:w==='x'?p:q});
+}
+function qf4(w,a,h,k){
+  return F({key:`QF4${w}_${a}_${h}_${k}`, sk:'QF4', t:'qfn', k:'qf4', w, a, h, kk:k, cond:`${qfG(a,h,k)} 의 꼭짓점의 ${w}좌표`, cb:true, eq:['?'], ans:w==='x'?h:k});
+}
+function qf5(w,a,h,k){
+  const nm=a>0?'최솟값':'최댓값';
+  return F({key:`QF5${w}_${a}_${h}_${k}`, sk:'QF5', t:'qfn', k:'qf5', w, a, h, kk:k, cond:`${w==='v'?qfV(a,h,k):qfG(a,h,k)} 의 ${nm}`, cb:true, eq:['?'], ans:k});
+}
+const qfA=()=>pickOne([1,1,2,-1,-2,3,-3]);
+function genQF1(){ if(Math.random()<.55){ const a=pickOne([1,2,3,-1,-2,-3,4]), x=mmNz(-4,4); return qf1('v',a,x); }
+  return qf1('a',pickOne([1,2,3,-1,-2,-3,4,5]),mmNz(-3,3)); }
+const genQF2=()=>{ const x=Math.random(); return qf2(x<.4?'x':x<.8?'y':'s',qfA(),mmNz(-6,6),ri(-9,9)); };
+const genQF3=()=>qf3(Math.random()<.5?'x':'y',qfA(),mmNz(-6,6),mmNz(-8,8));
+function genQF4(){ for(let g=0;g<40;g++){ const a=pickOne([1,1,1,-1,2,-2]), h=mmNz(-5,5), k=ri(-9,9); if(Math.abs(a*h*h+k)<=40) return qf4(Math.random()<.5?'x':'y',a,h,k); } return qf4('x',1,3,-4); }
+function genQF5(){ for(let g=0;g<40;g++){ const a=pickOne([1,1,-1,-1,2,-2]), h=mmNz(-4,4), k=ri(-9,9); if(Math.abs(a*h*h+k)<=40) return qf5(Math.random()<.4?'v':'g',a,h,k); } return qf5('g',1,2,-3); }
+
+/* ── 대푯값 (중1) — 자료는 열쇠에 '.'으로 이어 적어요 ── */
+const stL=s=>String(s).split('.').map(Number), stS=L=>L.join(', ');
+const stMed=L=>{ const S=L.slice().sort((a,b)=>a-b), n=S.length; return n%2?S[(n-1)/2]:(S[n/2-1]+S[n/2])/2; };
+const stMode=L=>{ const c={}; L.forEach(x=>c[x]=(c[x]||0)+1); const mx=Math.max(...Object.values(c)), M=Object.keys(c).filter(k=>c[k]===mx).map(Number); return M.length===1?M[0]:null; };
+const st1=L=>F({key:'ST1_'+L.join('.'), sk:'ST1', t:'stat', k:'st1', L, cond:`자료 ${stS(L)} 의 평균`, cb:true, eq:['?'], ans:L.reduce((a,b)=>a+b,0)/L.length});
+const st2=L=>F({key:'ST2_'+L.join('.'), sk:'ST2', t:'stat', k:'st2', L, cond:`자료 ${stS(L)} 의 중앙값`, cb:true, eq:['?'], ans:stMed(L)});
+const st3=L=>F({key:'ST3_'+L.join('.'), sk:'ST3', t:'stat', k:'st3', L, cond:`자료 ${stS(L)} 의 최빈값`, cb:true, eq:['?'], ans:stMode(L)});
+const st4=(L,m)=>F({key:`ST4_${m}_`+L.join('.'), sk:'ST4', t:'stat', k:'st4', L, m, cond:`자료 ${stS(L)}, x 의 평균이 ${m}일 때`, cb:true, eq:['x','=','?'], ans:m*(L.length+1)-L.reduce((a,b)=>a+b,0)});
+function genST1(){ for(let g=0;g<80;g++){ const n=ri(4,6), L=range(1,n).map(()=>ri(1,20)), s=L.reduce((a,b)=>a+b,0); if(s%n===0) return st1(L); } return st1([3,5,7,9]); }
+function genST2(){ for(let g=0;g<80;g++){ const n=pickOne([5,5,6,7]), L=range(1,n).map(()=>ri(1,30)); const m=stMed(L); if(Number.isInteger(m)&&new Set(L).size>=n-1) return st2(L); } return st2([7,3,9,1,5]); }
+function genST3(){ for(let g=0;g<80;g++){ const n=ri(7,9), base=ri(1,9), L=range(1,n).map(()=>base+ri(0,6)); if(stMode(L)!=null&&L.filter(x=>x===stMode(L)).length>=2) return st3(L); } return st3([2,3,3,5,6,3,8]); }
+function genST4(){ for(let g=0;g<80;g++){ const n=ri(3,5), m=ri(4,18), L=range(1,n).map(()=>ri(1,25)); const x=m*(n+1)-L.reduce((a,b)=>a+b,0); if(x>=1&&x<=30) return st4(L,m); } return st4([4,6,8],7); }
+
+/* ── 도형의 방정식 (공통수학2) ── */
+const CO_TR=[[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13],[12,5,13],[0,5,5],[7,0,7],[9,12,15],[12,9,15],[8,15,17]];
+const coP=(x,y)=>`(${MI(x)}, ${MI(y)})`;
+const co1=(x1,y1,x2,y2)=>F({key:`CO1_${x1}_${y1}_${x2}_${y2}`, sk:'CO1', t:'coord', k:'co1', x1, y1, x2, y2,
+  cond:`두 점 A${coP(x1,y1)}, B${coP(x2,y2)} 사이의 거리`, cb:true, eq:['AB','=','?'], ans:Math.round(Math.hypot(x2-x1,y2-y1))});
+function co2(c,x1,y1,x2,y2,m,n){   /* m:n 내분점 (m = n 이면 중점) */
+  const X=(m*x2+n*x1)/(m+n), Y=(m*y2+n*y1)/(m+n);
+  return F({key:`CO2${c}_${x1}_${y1}_${x2}_${y2}_${m}_${n}`, sk:'CO2', t:'coord', k:'co2', c, x1, y1, x2, y2, m, n,
+    cond:`두 점 A${coP(x1,y1)}, B${coP(x2,y2)}${m===n?'의 중점':`를 ${m} : ${n}으로 내분하는 점`}의 ${c}좌표`, cb:true, eq:['?'], ans:c==='x'?X:Y});
+}
+const CO_L=[[3,4],[4,3],[3,-4],[4,-3],[5,12],[12,5],[6,8],[8,6],[1,0],[0,1]];
+function co3(a,b,c,x0,y0){ const L=Math.round(Math.hypot(a,b));
+  return F({key:`CO3_${a}_${b}_${c}_${x0}_${y0}`, sk:'CO3', t:'coord', k:'co3', a, b, c, x0, y0, L,
+    cond:`점 ${coP(x0,y0)}과 직선 ${poly([[a,'x'],[b,'y'],[c,'']])} = 0 사이의 거리`, cb:true, eq:['?'], ans:Math.abs(a*x0+b*y0+c)/L}); }
+function co4(w,a,b,r){   /* (x − a)² + (y − b)² = r² · w: x·y 중심 좌표, r 반지름, g 일반형에서 반지름 */
+  const sq=(v,s)=>v===0?`${s}²`:`(${s} ${v<0?'+':'−'} ${Math.abs(v)})²`;
+  const cond=w==='g'?`원 ${poly([[1,'x²'],[1,'y²'],[-2*a,'x'],[-2*b,'y'],[a*a+b*b-r*r,'']])} = 0 의 반지름`
+    :`원 ${sq(a,'x')} + ${sq(b,'y')} = ${r*r} 의 ${w==='r'?'반지름':`중심의 ${w}좌표`}`;
+  return F({key:`CO4${w}_${a}_${b}_${r}`, sk:'CO4', t:'coord', k:'co4', w, a, b, r, cond, cb:true, eq:['?'], ans:w==='x'?a:w==='y'?b:r});
+}
+function co5(w,c,a,b,p,q){   /* p 평행이동 · x x축 대칭 · y y축 대칭 · o 원점 대칭 · l 직선 y = x 대칭 */
+  const X=w==='p'?a+p:w==='y'||w==='o'?-a:w==='l'?b:a, Y=w==='p'?b+q:w==='x'||w==='o'?-b:w==='l'?a:b;
+  const how=w==='p'?`x축 방향으로 ${MI(p)}만큼, y축 방향으로 ${MI(q)}만큼 평행이동한`:w==='x'?'x축에 대하여 대칭이동한':w==='y'?'y축에 대하여 대칭이동한':w==='o'?'원점에 대하여 대칭이동한':'직선 y = x 에 대하여 대칭이동한';
+  return F({key:`CO5${w}${c}_${a}_${b}_${p||0}_${q||0}`, sk:'CO5', t:'coord', k:'co5', w, c, a, b, p:p||0, q:q||0,
+    cond:`점 ${coP(a,b)}을 ${how} 점의 ${c}좌표`, cb:true, eq:['?'], ans:c==='x'?X:Y});
+}
+function genCO1(){ const [dx,dy]=pickOne(CO_TR), x1=ri(-5,5), y1=ri(-5,5), sx=Math.random()<.5?1:-1, sy=Math.random()<.5?1:-1; return co1(x1,y1,x1+sx*dx,y1+sy*dy); }
+function genCO2(){ for(let g=0;g<60;g++){ const mid=Math.random()<.45, m=mid?1:ri(1,3), n=mid?1:ri(1,3); if(!mid&&m===n) continue;
+    const x1=ri(-6,6), y1=ri(-6,6), x2=x1+(m+n)*mmNz(-3,3), y2=y1+(m+n)*mmNz(-3,3);
+    return co2(Math.random()<.5?'x':'y',x1,y1,x2,y2,m,n); } return co2('x',2,6,8,2,1,1); }
+function genCO3(){ for(let g=0;g<80;g++){ const [a,b]=pickOne(CO_L), L=Math.round(Math.hypot(a,b)), x0=ri(-4,4), y0=ri(-4,4), d=ri(1,6), c=(Math.random()<.5?1:-1)*d*L-a*x0-b*y0;
+    if(Math.abs(c)<=40) return co3(a,b,c,x0,y0); } return co3(3,4,-5,0,0); }
+function genCO4(){ const x=Math.random(), a=ri(-6,6), b=ri(-6,6), r=ri(1,7); return co4(x<.3?'x':x<.5?'y':x<.75?'r':'g',a,b,r); }
+function genCO5(){ const w=pickOne(['p','p','x','y','o','l']), a=mmNz(-7,7), b=mmNz(-7,7); return co5(w,Math.random()<.5?'x':'y',a,b,w==='p'?mmNz(-6,6):0,w==='p'?mmNz(-6,6):0); }
+
+/* ── 집합과 명제 (공통수학2) ── */
+const seSet=n=>`{${range(1,n).join(', ')}}`;
+function se1(w,a,b){
+  if(w==='d') return F({key:`SE1d_${a}`, sk:'SE1', t:'sett', k:'se1', w, a, cond:`A = {x | x는 ${a}의 약수} 일 때`, cb:true, eq:['n(A)','=','?'], ans:range(1,a).filter(x=>a%x===0).length});
+  return F({key:`SE1m_${a}_${b}`, sk:'SE1', t:'sett', k:'se1', w, a, b, cond:`A = {x | x는 ${a} 이하의 ${b}의 배수} 일 때`, cb:true, eq:['n(A)','=','?'], ans:Math.floor(a/b)});
+}
+function se2(w,n,k){
+  const S=seSet(n), nm={a:'부분집합의 개수',p:'진부분집합의 개수',k:`1${k>1?`, ${range(2,k).join(', ')}`:''}을 반드시 원소로 갖는 부분집합의 개수`,
+    e:`${n}${k>1?`, ${range(n-k+1,n-1).reverse().join(', ')}`:''}을 원소로 갖지 않는 부분집합의 개수`}[w];
+  return F({key:`SE2${w}_${n}_${k||0}`, sk:'SE2', t:'sett', k:'se2', w, n, kk:k||0, cond:`집합 ${S} 의 ${nm}`, cb:true, eq:['?'], ans:w==='a'?Math.pow(2,n):w==='p'?Math.pow(2,n)-1:Math.pow(2,n-k)});
+}
+function se3(w,a,b,c){
+  const u=a+b-c;
+  const cond=w==='u'?`n(A) = ${a}, n(B) = ${b}, n(A ∩ B) = ${c} 일 때`:w==='i'?`n(A) = ${a}, n(B) = ${b}, n(A ∪ B) = ${u} 일 때`:`n(A) = ${a}, n(A ∩ B) = ${c}, n(A ∪ B) = ${u} 일 때`;
+  return F({key:`SE3${w}_${a}_${b}_${c}`, sk:'SE3', t:'sett', k:'se3', w, a, b, c, u, cond, cb:true, eq:[w==='u'?'n(A ∪ B)':w==='i'?'n(A ∩ B)':'n(B)','=','?'], ans:w==='u'?u:w==='i'?c:b});
+}
+function se4(w,U,a,c){   /* c 여집합 n(Aᶜ) · d 차집합 n(A − B) · n 드모르간 n(Aᶜ ∩ Bᶜ) */
+  if(w==='c') return F({key:`SE4c_${U}_${a}`, sk:'SE4', t:'sett', k:'se4', w, U, a, cond:`n(U) = ${U}, n(A) = ${a} 일 때`, cb:true, eq:['n(Aᶜ)','=','?'], ans:U-a});
+  if(w==='d') return F({key:`SE4d_${a}_${c}`, sk:'SE4', t:'sett', k:'se4', w, a, c, cond:`n(A) = ${a}, n(A ∩ B) = ${c} 일 때`, cb:true, eq:['n(A − B)','=','?'], ans:a-c});
+  return F({key:`SE4n_${U}_${a}`, sk:'SE4', t:'sett', k:'se4', w, U, a, cond:`n(U) = ${U}, n(A ∪ B) = ${a} 일 때`, cb:true, eq:['n(Aᶜ ∩ Bᶜ)','=','?'], ans:U-a});
+}
+function se5(w,N,k,l){   /* 전체집합 U = {1, 2, …, N} 에서 조건의 진리집합 원소 개수 — p · ~p · and(k의 배수이고 l의 배수) */
+  const cnd=w==='p'?`p: x는 ${k}의 배수`:w==='n'?`~p (p: x는 ${k}의 배수)`:`x는 ${k}의 배수이고 ${l}의 배수`;
+  const ans=w==='p'?Math.floor(N/k):w==='n'?N-Math.floor(N/k):Math.floor(N/lcmN(k,l));
+  return F({key:`SE5${w}_${N}_${k}_${l||0}`, sk:'SE5', t:'sett', k:'se5', w, N, kk:k, l:l||0, cond:`전체집합 U = {1, 2, …, ${N}} 에서 조건 '${cnd}' 의 진리집합의 원소의 개수`, cb:true, eq:['?'], ans});
+}
+const genSE1=()=>Math.random()<.5?se1('d',pickOne([12,16,18,20,24,28,30,36,40,42,45,48,50,60])):se1('m',ri(20,60),ri(3,9));
+function genSE2(){ const w=pickOne(['a','a','p','k','e']), n=ri(3,7), k=w==='k'||w==='e'?ri(1,Math.min(3,n-2)):0; return se2(w,n,k); }
+function genSE3(){ for(let g=0;g<40;g++){ const a=ri(5,20), b=ri(5,20), c=ri(1,Math.min(a,b)-1); if(c>0) return se3(pickOne(['u','u','i','b']),a,b,c); } return se3('u',8,6,3); }
+function genSE4(){ const w=pickOne(['c','d','n']); if(w==='c'){ const U=ri(15,40); return se4('c',U,ri(3,U-2)); }
+  if(w==='d'){ const a=ri(6,20); return se4('d',0,a,ri(1,a-1)); } const U=ri(15,40); return se4('n',U,ri(5,U-2)); }
+function genSE5(){ const w=pickOne(['p','n','a']), N=pickOne([10,12,15,20,24,30]);
+  if(w==='a'){ const [k,l]=pickOne([[2,3],[2,5],[3,4],[2,7],[3,5]]); return se5('a',N,k,l); } return se5(w,N,ri(2,6)); }
+
+/* ── 풀이 ── */
+function r12Hint(f){
+  const B=R12_B, tip=R12_tip;
+  switch(f.k){
+    case 'rdm': { const other=factorize(f.r).filter(([p])=>p!==2&&p!==5).map(([p,e])=>e>1?`${p}${sup(e)}`:p);
+      return {t:'기약분수로 고친 뒤 분모에 2, 5 말고 남은 소인수를 없애요', lines:[`${f.a}/${f.b} = ${f.a/f.g}/${f.r} · ${f.r} = ${pfHTML(factorize(f.r))}`, `2, 5 말고 남은 소인수 ${other.join(' × ')} 를 곱해서 없애요`, `□ = ${B(f.ans)}`]}; }
+    case 'pb0': { const L={c:[`동전 하나는 앞·뒤 2가지`,`2${sup(f.a)} = ${B(f.ans)}`],d:[`주사위 하나는 6가지`,`6${sup(f.a)} = ${B(f.ans)}`],x:[`동전 2${sup(f.a)} = ${Math.pow(2,f.a)}가지, 주사위 6가지`,`${Math.pow(2,f.a)} × 6 = ${B(f.ans)}`],
+        p:[`동시에 일어나지 않는 두 사건 → 합의 법칙`,`${f.a} + ${f.b} = ${B(f.ans)}`],m:[`동시에 일어나는 두 사건 → 곱의 법칙`,`${f.a} × ${f.b} = ${B(f.ans)}`],r:[`A→B 다음 B→C (이어서 일어나요) → 곱의 법칙`,`${f.a} × ${f.b} = ${B(f.ans)}`],
+        s:[`합이 ${f.a}인 순서쌍: ${D2().filter(([x,y])=>x+y===f.a).map(([x,y])=>`(${x}, ${y})`).join(' ')}`,`${B(f.ans)}가지`],o:[`회장 ${f.a}가지, 남은 사람 중 부회장 ${f.a-1}가지`,`${f.a} × ${f.a-1} = ${B(f.ans)}`],
+        u:[`순서대로 뽑으면 ${f.a} × ${f.a-1}가지, 두 명의 순서는 상관없으니 ÷ 2`,`${f.a*(f.a-1)} ÷ 2 = ${B(f.ans)}`],k:[`십의 자리 ${f.a}가지, 일의 자리 남은 ${f.a-1}가지`,`${f.a} × ${f.a-1} = ${B(f.ans)}`]}[f.w];
+      return {t:{p:'합의 법칙 — 또는',m:'곱의 법칙 — 동시에',r:'곱의 법칙 — 이어서',u:'순서가 없으면 2로 나눠요'}[f.w]||'모든 경우를 빠짐없이 세어요', lines:L}; }
+    case 'qf1': return f.w==='v'?{t:'x 자리에 수를 넣어요', lines:[`${qfC(f.a)}(${MI(f.x)})² = ${f.a} × ${f.x*f.x}`, `y = ${B(f.ans)}`, tip('음수를 넣을 때는 괄호를 씌워 제곱해요')]}
+      :{t:'지나는 점의 좌표를 넣어 a를 구해요', lines:[`${MI(f.a*f.x*f.x)} = a × (${MI(f.x)})² = a × ${f.x*f.x}`, `a = ${B(f.ans)}`]};
+    case 'qf2': return {t:'y = a(x − p)² + q 의 꼭짓점은 (p, q), 축은 x = p', lines:[`${qfV(f.a,f.p,f.q)} → 꼭짓점 (${MI(f.p)}, ${MI(f.q)})`, `${f.w==='y'?'y좌표':f.w==='x'?'x좌표':'축 x'} = ${B(f.ans)}`, tip('괄호 안이 x + 3 이면 p = −3 이에요 — 부호가 반대!')]};
+    case 'qf3': return {t:'y = ax² 의 꼭짓점 (0, 0)이 그대로 옮겨 가요', lines:[`(0, 0) → (0 ${f.p<0?'−':'+'} ${Math.abs(f.p)}, 0 ${f.q<0?'−':'+'} ${Math.abs(f.q)}) = (${MI(f.p)}, ${MI(f.q)})`, `${qfV(f.a,f.p,f.q)}`, `${f.w}좌표 = ${B(f.ans)}`]};
+    case 'qf4': return {t:'꼭짓점의 x좌표 = −b ÷ 2a, 그 x를 넣으면 y좌표', lines:[`x = −(${MI(-2*f.a*f.h)}) ÷ (2 × ${MI(f.a)}) = ${MI(f.h)}`, `y = ${MI(f.a)}×(${MI(f.h)})² ${-2*f.a*f.h<0?'−':'+'} ${Math.abs(2*f.a*f.h)}×(${MI(f.h)}) ${f.a*f.h*f.h+f.kk<0?'−':'+'} ${Math.abs(f.a*f.h*f.h+f.kk)} = ${MI(f.kk)}`, `${f.w}좌표 = ${B(f.ans)}`, tip(`${qfV(f.a,f.h,f.kk)} 꼴로 바꿔도 돼요`)]};
+    case 'qf5': return {t:f.a>0?'아래로 볼록 → 꼭짓점에서 최솟값':'위로 볼록 → 꼭짓점에서 최댓값', lines:[f.w==='v'?`꼭짓점 (${MI(f.h)}, ${MI(f.kk)})`:`${qfG(f.a,f.h,f.kk)} = ${qfV(f.a,f.h,f.kk).slice(4)}`, `${f.a>0?'최솟값':'최댓값'} = ${B(f.ans)} (x = ${MI(f.h)} 일 때)`]};
+    case 'st1': { const s=f.L.reduce((a,b)=>a+b,0); return {t:'평균 = (자료의 합) ÷ (자료의 개수)', lines:[`합: ${f.L.join(' + ')} = ${s}`, `${s} ÷ ${f.L.length} = ${B(f.ans)}`]}; }
+    case 'st2': { const S=f.L.slice().sort((a,b)=>a-b), n=S.length;
+      return {t:'작은 값부터 크기순으로 늘어놓고 한가운데 값', lines:[`${S.join(', ')}`, n%2?`${n}개 → ${(n+1)/2}번째 값 = ${B(f.ans)}`:`${n}개 → ${n/2}번째와 ${n/2+1}번째의 평균: (${S[n/2-1]} + ${S[n/2]}) ÷ 2 = ${B(f.ans)}`, tip('크기순으로 늘어놓지 않으면 틀려요')]}; }
+    case 'st3': { const c={}; f.L.forEach(x=>c[x]=(c[x]||0)+1); return {t:'가장 많이 나타나는 값', lines:[Object.keys(c).sort((a,b)=>a-b).map(k=>`${k}: ${c[k]}번`).join(' · '), `최빈값 = ${B(f.ans)}`]}; }
+    case 'st4': { const s=f.L.reduce((a,b)=>a+b,0), n=f.L.length+1; return {t:'(평균) × (개수) = (합)', lines:[`합 = ${f.m} × ${n} = ${f.m*n}`, `x = ${f.m*n} − (${f.L.join(' + ')}) = ${f.m*n} − ${s} = ${B(f.ans)}`]}; }
+    case 'co1': { const dx=f.x2-f.x1, dy=f.y2-f.y1; return {t:'AB = √((x₂ − x₁)² + (y₂ − y₁)²)', lines:[`x 차 ${MI(dx)}, y 차 ${MI(dy)}`, `√(${dx*dx} + ${dy*dy}) = √${dx*dx+dy*dy} = ${B(f.ans)}`, tip('3, 4, 5 · 5, 12, 13 · 8, 15, 17 직각삼각형을 기억해요')]}; }
+    case 'co2': { const v1=f.c==='x'?f.x1:f.y1, v2=f.c==='x'?f.x2:f.y2;
+      return f.m===f.n?{t:'중점 = 두 좌표의 평균', lines:[`(${MI(v1)} + ${MI(v2)}) ÷ 2 = ${B(f.ans)}`]}
+        :{t:'m : n 내분점 = (m × 뒤 + n × 앞) ÷ (m + n)', lines:[`(${f.m} × ${PV(v2)} + ${f.n} × ${PV(v1)}) ÷ ${f.m+f.n}`, `= ${MI(f.m*v2+f.n*v1)} ÷ ${f.m+f.n} = ${B(f.ans)}`]}; }
+    case 'co3': return {t:'점과 직선 사이의 거리 = |ax₀ + by₀ + c| ÷ √(a² + b²)', lines:[`|${f.a}×${PV(f.x0)} + ${f.b}×${PV(f.y0)} ${f.c<0?'−':'+'} ${Math.abs(f.c)}| = ${Math.abs(f.a*f.x0+f.b*f.y0+f.c)}`, `√(${f.a*f.a} + ${f.b*f.b}) = ${f.L}`, `${Math.abs(f.a*f.x0+f.b*f.y0+f.c)} ÷ ${f.L} = ${B(f.ans)}`]};
+    case 'co4': return f.w==='g'?{t:'완전제곱식으로 묶어 (x − a)² + (y − b)² = r² 꼴로', lines:[`(x ${f.a<0?'+':'−'} ${Math.abs(f.a)})² + (y ${f.b<0?'+':'−'} ${Math.abs(f.b)})² = ${f.r*f.r}`, `반지름 = √${f.r*f.r} = ${B(f.ans)}`]}
+      :{t:'(x − a)² + (y − b)² = r² → 중심 (a, b), 반지름 r', lines:[`중심 (${MI(f.a)}, ${MI(f.b)}), 반지름 √${f.r*f.r} = ${f.r}`, `${f.w==='r'?'반지름':f.w+'좌표'} = ${B(f.ans)}`, tip('괄호 안이 x + 3 이면 중심의 x좌표는 −3')]};
+    case 'co5': { const r={p:`(x + ${PV(f.p)}, y + ${PV(f.q)})`,x:'(x, −y) — y좌표 부호만 바뀌어요',y:'(−x, y) — x좌표 부호만 바뀌어요',o:'(−x, −y) — 둘 다 부호가 바뀌어요',l:'(y, x) — 두 좌표를 바꿔요'}[f.w];
+      return {t:'도형의 이동 규칙', lines:[`(x, y) → ${r}`, `${coP(f.a,f.b)} → ${f.c}좌표 ${B(f.ans)}`]}; }
+    case 'se1': return f.w==='d'?{t:'약수를 빠짐없이 짝지어 세어요', lines:[`A = {${range(1,f.a).filter(x=>f.a%x===0).join(', ')}}`, `n(A) = ${B(f.ans)}`]}
+      :{t:`${f.a} 이하의 ${f.b}의 배수 = ${f.a} ÷ ${f.b} 의 몫`, lines:[`${f.b}, ${2*f.b}, …, ${f.b*f.ans}`, `n(A) = ${B(f.ans)}`]};
+    case 'se2': return {t:{a:'원소가 n개면 부분집합은 2ⁿ개',p:'진부분집합 = 2ⁿ − 1 (자기 자신 빼기)',k:'반드시 넣는 원소는 빼고 나머지로 2ⁿ⁻ᵏ',e:'넣지 않는 원소는 빼고 나머지로 2ⁿ⁻ᵏ'}[f.w],
+      lines:[f.w==='a'||f.w==='p'?`원소 ${f.n}개 → 2${sup(f.n)} = ${Math.pow(2,f.n)}`:`남은 원소 ${f.n} − ${f.kk} = ${f.n-f.kk}개 → 2${sup(f.n-f.kk)}`, `= ${B(f.ans)}`]};
+    case 'se3': return {t:'n(A ∪ B) = n(A) + n(B) − n(A ∩ B)', lines:[f.w==='u'?`${f.a} + ${f.b} − ${f.c} = ${B(f.ans)}`:f.w==='i'?`${f.u} = ${f.a} + ${f.b} − □ → □ = ${B(f.ans)}`:`${f.u} = ${f.a} + □ − ${f.c} → □ = ${B(f.ans)}`, tip('겹친 부분을 두 번 세지 않게 한 번 빼요')]};
+    case 'se4': return f.w==='c'?{t:'n(Aᶜ) = n(U) − n(A)', lines:[`${f.U} − ${f.a} = ${B(f.ans)}`]}:f.w==='d'?{t:'n(A − B) = n(A) − n(A ∩ B)', lines:[`${f.a} − ${f.c} = ${B(f.ans)}`]}
+      :{t:'드모르간: Aᶜ ∩ Bᶜ = (A ∪ B)ᶜ', lines:[`n((A ∪ B)ᶜ) = ${f.U} − ${f.a} = ${B(f.ans)}`]};
+    case 'se5': return f.w==='p'?{t:'진리집합 = 조건을 참이 되게 하는 원소의 집합', lines:[`${f.N} ÷ ${f.kk} 의 몫 = ${B(f.ans)}`]}:f.w==='n'?{t:'~p 의 진리집합 = Pᶜ', lines:[`P 의 원소 ${Math.floor(f.N/f.kk)}개 → ${f.N} − ${Math.floor(f.N/f.kk)} = ${B(f.ans)}`]}
+      :{t:`${f.kk}의 배수이고 ${f.l}의 배수 = ${lcmN(f.kk,f.l)}의 배수`, lines:[`${f.N} ÷ ${lcmN(f.kk,f.l)} 의 몫 = ${B(f.ans)}`]};
+  }
+  return null;
+}
+/* 열쇠 → 문항 */
+function r12Fact(key){ let m; const N='(-?\\d+)', R=p=>key.match(new RegExp('^'+p+'$'));
+  if(m=R('RD6_(\\d+)_(\\d+)')) return rdM(+m[1],+m[2]);
+  if(m=R('PB0([cdxpmrsouk])_(\\d+)_(\\d+)')) return pb0(m[1],+m[2],+m[3]);
+  if(m=R('QF1([va])_'+N+'_'+N)) return qf1(m[1],+m[2],+m[3]);
+  if(m=R('QF2([xys])_'+N+'_'+N+'_'+N)) return qf2(m[1],+m[2],+m[3],+m[4]);
+  if(m=R('QF3([xy])_'+N+'_'+N+'_'+N)) return qf3(m[1],+m[2],+m[3],+m[4]);
+  if(m=R('QF4([xy])_'+N+'_'+N+'_'+N)) return qf4(m[1],+m[2],+m[3],+m[4]);
+  if(m=R('QF5([vg])_'+N+'_'+N+'_'+N)) return qf5(m[1],+m[2],+m[3],+m[4]);
+  if(m=R('ST([123])_([\\d.]+)')){ const L=stL(m[2]); return [st1,st2,st3][+m[1]-1](L); }
+  if(m=R('ST4_(\\d+)_([\\d.]+)')) return st4(stL(m[2]),+m[1]);
+  if(m=R('CO1_'+N+'_'+N+'_'+N+'_'+N)) return co1(+m[1],+m[2],+m[3],+m[4]);
+  if(m=R('CO2([xy])_'+N+'_'+N+'_'+N+'_'+N+'_(\\d+)_(\\d+)')) return co2(m[1],+m[2],+m[3],+m[4],+m[5],+m[6],+m[7]);
+  if(m=R('CO3_'+N+'_'+N+'_'+N+'_'+N+'_'+N)) return co3(+m[1],+m[2],+m[3],+m[4],+m[5]);
+  if(m=R('CO4([xyrg])_'+N+'_'+N+'_(\\d+)')) return co4(m[1],+m[2],+m[3],+m[4]);
+  if(m=R('CO5([pxyol])([xy])_'+N+'_'+N+'_'+N+'_'+N)) return co5(m[1],m[2],+m[3],+m[4],+m[5],+m[6]);
+  if(m=R('SE1d_(\\d+)')) return se1('d',+m[1]);
+  if(m=R('SE1m_(\\d+)_(\\d+)')) return se1('m',+m[1],+m[2]);
+  if(m=R('SE2([apke])_(\\d+)_(\\d+)')) return se2(m[1],+m[2],+m[3]);
+  if(m=R('SE3([uib])_(\\d+)_(\\d+)_(\\d+)')) return se3(m[1],+m[2],+m[3],+m[4]);
+  if(m=R('SE4([cn])_(\\d+)_(\\d+)')) return se4(m[1],+m[2],+m[3]);
+  if(m=R('SE4d_(\\d+)_(\\d+)')) return se4('d',0,+m[1],+m[2]);
+  if(m=R('SE5([pna])_(\\d+)_(\\d+)_(\\d+)')) return se5(m[1],+m[2],+m[3],+m[4]);
+  return null;
+}
+/* 미리보기 */
+function r12Preview(t,n){
+  const H=(f,tip,extra)=>{ const h=hintOf(f); return Object.assign({tip, lines:h.lines, svg:h.svg||''},extra||{}); };
+  const neg='<div class="hl" style="font-size:14px;margin-top:10px;color:var(--dim)">음수 답은 숫자판의 <b>−</b> 단추를 눌러요.</div>';
+  const P={
+    rdec:[()=>H(rdF(7,12),'기약분수로 나타낸 뒤 분모를 소인수분해해요. 소인수가 2, 5뿐이면 유한소수, 다른 소인수가 있으면 순환소수예요. 답은 단추로 골라요.'),
+          ()=>H(rdM(7,60),'기약분수로 고친 뒤 분모에서 2와 5 말고 남은 소인수를 곱해서 없애면 유한소수가 돼요.'),
+          ()=>H(rd(2,0,'','7'),'x = 0.7̇ 이라 하고 10x − x 를 계산하면 소수점 아래가 사라져요. 순환마디가 한 자리면 분모는 9예요.'),
+          ()=>H(rd(3,0,'','42'),'순환마디가 두 자리면 100x − x, 세 자리면 1000x − x. 분모는 99, 999예요.'),
+          ()=>H(rd(4,0,'7','3'),'순환하지 않는 숫자가 있으면 10의 거듭제곱 두 개를 곱해 빼요. 분모는 90, 990 …'),
+          ()=>H(rd(5,0,'','42'),'분수로 바꾼 뒤 분자와 분모를 최대공약수로 나눠 기약분수로 만들어요.')],
+    prob:[()=>H(pb0('m',3,4),'동시에 일어나면 곱하고(곱의 법칙), 둘 중 하나만 일어나면 더해요(합의 법칙).'),
+          ()=>H(pb1(6,0),'확률 = (일어나는 경우의 수) ÷ (모든 경우의 수). 답은 기약분수로 — 보이는 분자나 분모에 맞춰 □를 채워요.'),
+          ()=>H(pb2('s',7),'서로 다른 주사위 두 개는 6 × 6 = 36가지, 동전 n개는 2ⁿ가지. 순서쌍으로 빠짐없이 세요.'),
+          ()=>H(pb3('a',2),'일어나지 않을 확률 = 1 − (일어날 확률). “적어도”가 나오면 이 방법이 빨라요.'),
+          ()=>H(pbA('c',3),'두 사건이 동시에 일어나지 않으면 확률을 더하고, 서로 영향을 끼치지 않으면 곱해요.')],
+    qfn:[()=>H(qf1('v',2,-3),'x에 수를 넣어 y를 구해요. 지나는 점이 주어지면 그 좌표를 넣어 a를 구해요.',{body:neg}),
+         ()=>H(qf2('x',2,-3,1),'y = a(x − p)² + q 의 꼭짓점은 (p, q). 괄호 안 부호와 반대인 점에 주의해요.',{body:neg}),
+         ()=>H(qf3('x',2,3,-4),'y = ax² 의 꼭짓점 (0, 0)이 평행이동한 만큼 그대로 움직여요.',{body:neg}),
+         ()=>H(qf4('x',1,3,-4),'y = ax² + bx + c 의 꼭짓점 x좌표는 −b ÷ 2a. 그 값을 넣으면 y좌표예요.',{body:neg}),
+         ()=>H(qf5('g',1,2,-3),'아래로 볼록(a > 0)이면 꼭짓점의 y좌표가 최솟값, 위로 볼록(a < 0)이면 최댓값이에요.',{body:neg})],
+    stat:[()=>H(st1([4,7,9,8]),'자료를 모두 더해서 개수로 나눠요.'),
+          ()=>H(st2([9,2,7,4,5]),'크기순으로 늘어놓은 뒤 한가운데 값. 짝수 개면 가운데 두 값의 평균이에요.'),
+          ()=>H(st3([3,5,5,6,8,5,2]),'가장 많이 나타난 값이 최빈값이에요.'),
+          ()=>H(st4([6,8,10],9),'평균 × 개수 = 합. 합에서 아는 값들을 빼면 x 가 나와요.')],
+    coord:[()=>H(co1(1,2,4,6),'두 점의 x 차와 y 차로 직각삼각형을 만들어 피타고라스 정리를 써요.',{body:neg}),
+           ()=>H(co2('x',2,6,8,2,1,1),'중점은 평균, m : n 내분점은 (m × 뒤 + n × 앞) ÷ (m + n).',{body:neg}),
+           ()=>H(co3(3,4,-5,0,0),'점의 좌표를 식에 넣은 절댓값을 √(a² + b²)로 나눠요.',{body:neg}),
+           ()=>H(co4('r',2,-3,4),'(x − a)² + (y − b)² = r² 이면 중심 (a, b), 반지름 r.',{body:neg}),
+           ()=>H(co5('x','y',3,-2,0,0),'x축 대칭은 y 부호, y축 대칭은 x 부호, 원점 대칭은 둘 다, y = x 대칭은 두 좌표를 바꿔요.',{body:neg})],
+    sett:[()=>H(se1('d',12),'원소를 빠짐없이 늘어놓고 세요.'),
+          ()=>H(se2('a',4),'원소가 n개인 집합의 부분집합은 2ⁿ개, 진부분집합은 2ⁿ − 1개.'),
+          ()=>H(se3('u',8,6,3),'n(A ∪ B) = n(A) + n(B) − n(A ∩ B) — 겹친 부분을 한 번 빼요.'),
+          ()=>H(se4('c',20,8),'여집합은 전체에서 빼고, 차집합은 겹친 부분을 빼요.'),
+          ()=>H(se5('p',20,3),'조건을 참이 되게 하는 원소를 모은 것이 진리집합이에요.')]};
+  return (P[t]&&(P[t][n-1]||P[t][0]))();
+}
+/* 정리 노트 */
+function r12Note(t,fh){
+  const tb=rows=>`<table class="kct"><tbody>${rows.map(r=>`<tr><td style="width:auto;text-align:left">${r}</td></tr>`).join('')}</tbody></table>`;
+  const fromHint=fh;
+  const N={
+    rdec:{sub:'유한소수와 순환소수 · 순환소수를 분수로 · 유리수와 순환소수',
+      memo:[{h:'유한소수? 순환소수?', html:`<div class="kcp">정수가 아닌 유리수를 <b>기약분수</b>로 나타냈을 때 분모의 소인수가 <b>2 또는 5뿐</b>이면 유한소수, 그 밖의 소인수가 있으면 순환소수예요.</div>`},
+        {h:'순환소수', html:`<div class="kcp">소수점 아래 어떤 자리부터 한 숫자 또는 몇 개 숫자의 배열이 끝없이 되풀이되는 무한소수. 되풀이되는 가장 짧은 부분이 <b>순환마디</b>이고, 처음과 끝 숫자 위에 점을 찍어요.</div>
+          ${chipList([`0.777… = ${rdHTML('','7')}`,`0.4242… = ${rdHTML('','42')}`,`0.7333… = ${rdHTML('7','3')}`,`0.264264… = ${rdHTML('','264')}`])}`},
+        {h:'분수로 바꾸는 방법', html:tb(['x = (순환소수)로 놓고 10의 거듭제곱을 곱해 소수점 아래가 같은 두 식을 만든 뒤 빼요',
+          `${rdHTML('','7')} : 10x − x = 7 → <b>7/9</b>`,`${rdHTML('','42')} : 100x − x = 42 → <b>42/99 = 14/33</b>`,`${rdHTML('7','3')} : 100x − 10x = 73 − 7 → <b>66/90 = 11/15</b>`,
+          '<small>분모: 순환마디의 숫자 개수만큼 9, 이어서 순환하지 않는 소수 부분의 숫자 개수만큼 0</small>'])}],
+      ways:[fromHint('유한소수 판별','21/84',rdF(21,84)),fromHint('순환마디 한 자리','0.7̇',rd(2,0,'','7')),fromHint('순환마디 두 자리','0.4̇2̇',rd(3,0,'','42')),
+            fromHint('순환하지 않는 부분이 있을 때','0.73̇',rd(4,0,'7','3')),fromHint('정수 부분이 있을 때','2.3̇',rd(2,2,'','3'))],
+      miss:[{w:'7/14 는 분모에 7이 있으니 순환소수', r:'유한소수', y:'먼저 기약분수로! 7/14 = 1/2 → 분모가 2뿐이라 유한소수.'},
+            {w:'0.73̇ = 73/99', r:'66/90', y:'7은 순환하지 않아요. 100x − 10x = 73 − 7 = 66, 분모 90.'},
+            {w:'0.7̇ = 7/10', r:'7/9', y:'7/10 은 0.7(유한소수)예요. 순환마디 한 자리는 분모 9.'}]},
+    prob:{sub:'경우의 수 · 확률의 뜻 · 확률의 성질 · 확률의 덧셈과 곱셈',
+      memo:[{h:'경우의 수', html:tb(['사건 A 또는 B (동시에 일어나지 않을 때) — <b>m + n</b> (합의 법칙)','사건 A와 B가 동시에 (이어서) — <b>m × n</b> (곱의 법칙)',
+        '동전 n개: <b>2ⁿ</b>가지 · 주사위 n개: <b>6ⁿ</b>가지','n명 중 자격이 다른 2명: <b>n × (n − 1)</b> · 자격이 같은 2명: <b>n × (n − 1) ÷ 2</b>'])},
+        {h:'확률', html:`<div class="kcp">(사건 A가 일어날 확률) = (사건 A가 일어나는 경우의 수) ÷ (모든 경우의 수)</div>`+tb(['0 ≤ p ≤ 1 — 절대로 일어나지 않으면 0, 반드시 일어나면 1',
+        '(A가 일어나지 않을 확률) = 1 − p · “적어도”는 1 − (모두 아닐 확률)'])},
+        {h:'확률의 계산', html:tb(['두 사건이 <b>동시에 일어나지 않을</b> 때 — (A 또는 B) = <b>p + q</b>','두 사건이 <b>서로 영향을 끼치지 않을</b> 때 — (A와 B가 동시에) = <b>p × q</b>'])}],
+      ways:[fromHint('곱의 법칙','티셔츠 3벌, 바지 4벌',pb0('m',3,4)),fromHint('주사위 한 개','짝수의 눈',pb1(6,0)),fromHint('주사위 두 개','합이 7',pb2('s',7)),fromHint('적어도 한 번','동전 2개',pb3('a',2)),
+            fromHint('확률의 덧셈','4의 배수 또는 5의 배수',pbO('c',4,5,12)),fromHint('확률의 곱셈','동전 뒷면, 주사위 소수의 눈',pbA('c',3))],
+      miss:[{w:'5명 중 대표 2명 = 5 × 4 = 20가지', r:'10가지', y:'대표 2명은 순서가 없어요. (가, 나)와 (나, 가)는 같은 경우라 2로 나눠요.'},
+            {w:'두 주사위의 합이 7: (1, 6) (2, 5) (3, 4) → 3/36', r:'6/36', y:'(6, 1) (5, 2) (4, 3)도 있어요. 두 주사위는 서로 다른 것으로 세요.'},
+            {w:'적어도 한 번 앞면(동전 2번) = 1/4', r:'3/4', y:'1/4은 두 번 모두 뒷면일 확률이에요. 1에서 빼요.'}]},
+    qfn:{sub:'y = ax² · 꼭짓점과 축 · 평행이동 · y = ax² + bx + c · 최댓값과 최솟값',
+      memo:[{h:'이차함수의 그래프', html:tb(['y = ax² — 꼭짓점 (0, 0), 축 x = 0 · a > 0 아래로 볼록, a < 0 위로 볼록','y = a(x − p)² + q — 꼭짓점 <b>(p, q)</b>, 축 <b>x = p</b>',
+        'y = ax² 를 x축 방향으로 p, y축 방향으로 q 평행이동 → y = a(x − p)² + q','y = ax² + bx + c 의 꼭짓점 x좌표 = <b>−b ÷ 2a</b>'])},
+        {h:'최댓값과 최솟값', html:tb(['a > 0 → 꼭짓점의 y좌표가 <b>최솟값</b> (최댓값 없음)','a < 0 → 꼭짓점의 y좌표가 <b>최댓값</b> (최솟값 없음)'])}],
+      ways:[fromHint('함숫값','y = 2x², x = −3',qf1('v',2,-3)),fromHint('꼭짓점','y = 2(x + 3)² + 1',qf2('x',2,-3,1)),fromHint('평행이동','y = 2x², (3, −4)',qf3('x',2,3,-4)),
+            fromHint('일반형의 꼭짓점','y = x² − 6x + 5',qf4('x',1,3,-4)),fromHint('최솟값','y = x² − 4x + 1',qf5('g',1,2,-3))],
+      miss:[{w:'y = 2(x + 3)² + 1 의 꼭짓점 (3, 1)', r:'(−3, 1)', y:'x − p 꼴로 읽어야 해요. x + 3 = x − (−3) 이라 p = −3.'},
+            {w:'y = −x² + 4x 의 최솟값 = 4', r:'최댓값 4 (최솟값은 없음)', y:'a < 0 이면 위로 볼록이라 꼭짓점이 가장 높은 점이에요.'}]},
+    stat:{sub:'평균 · 중앙값 · 최빈값 · 평균에서 모르는 값 구하기',
+      memo:[{h:'대푯값', html:tb(['<b>평균</b> = (자료의 합) ÷ (자료의 개수)','<b>중앙값</b> — 크기순으로 늘어놓았을 때 한가운데 값 (짝수 개면 가운데 두 값의 평균)','<b>최빈값</b> — 가장 많이 나타나는 값'])}],
+      ways:[fromHint('평균','4, 7, 9, 8',st1([4,7,9,8])),fromHint('중앙값','9, 2, 7, 4, 5',st2([9,2,7,4,5])),fromHint('최빈값','3, 5, 5, 6, 8, 5, 2',st3([3,5,5,6,8,5,2])),fromHint('평균에서 x','6, 8, 10, x 평균 9',st4([6,8,10],9))],
+      miss:[{w:'9, 2, 7, 4, 5 의 중앙값 = 7', r:'5', y:'크기순 2, 4, 5, 7, 9 로 늘어놓은 뒤 가운데 값이에요.'},
+            {w:'2, 4, 6, 8 의 중앙값 = 4', r:'5', y:'자료가 짝수 개면 가운데 두 값 4와 6의 평균이에요.'}]},
+    coord:{sub:'두 점 사이의 거리 · 내분점 · 점과 직선 사이의 거리 · 원의 방정식 · 도형의 이동',
+      memo:[{h:'핵심 공식', html:tb(['AB = <b>√((x₂ − x₁)² + (y₂ − y₁)²)</b>','m : n 내분점 = <b>((mx₂ + nx₁)/(m + n), (my₂ + ny₁)/(m + n))</b> · 중점은 평균',
+        '점 (x₀, y₀)과 ax + by + c = 0 사이 거리 = <b>|ax₀ + by₀ + c| ÷ √(a² + b²)</b>','원 (x − a)² + (y − b)² = r² — 중심 (a, b), 반지름 r'])},
+        {h:'도형의 이동', html:chipList(['평행이동 (x + p, y + q)','x축 대칭 (x, −y)','y축 대칭 (−x, y)','원점 대칭 (−x, −y)','y = x 대칭 (y, x)'])}],
+      ways:[fromHint('거리','(1, 2), (4, 6)',co1(1,2,4,6)),fromHint('중점','(2, 6), (8, 2)',co2('x',2,6,8,2,1,1)),fromHint('점과 직선','(0, 0), 3x + 4y − 5 = 0',co3(3,4,-5,0,0)),
+            fromHint('원의 반지름','x² + y² − 4x + 6y − 3 = 0',co4('g',2,-3,4)),fromHint('대칭이동','(3, −2), x축',co5('x','y',3,-2,0,0))],
+      miss:[{w:'(x − 2)² + (y + 3)² = 16 의 반지름 16', r:'4', y:'오른쪽은 r²이에요. √16 = 4.'},
+            {w:'(3, −2)를 x축 대칭 → (−3, −2)', r:'(3, 2)', y:'x축에 대하여 대칭이면 y좌표의 부호만 바뀌어요.'}]},
+    sett:{sub:'원소의 개수 · 부분집합의 개수 · 합집합·교집합 · 여집합·차집합 · 진리집합',
+      memo:[{h:'외워 둘 것', html:tb(['원소 n개 → 부분집합 <b>2ⁿ</b>개, 진부분집합 <b>2ⁿ − 1</b>개','특정 원소 k개를 반드시 넣거나 빼는 부분집합 → <b>2ⁿ⁻ᵏ</b>개',
+        'n(A ∪ B) = n(A) + n(B) − n(A ∩ B)','n(Aᶜ) = n(U) − n(A) · n(A − B) = n(A) − n(A ∩ B) · Aᶜ ∩ Bᶜ = (A ∪ B)ᶜ'])}],
+      ways:[fromHint('원소의 개수','12의 약수',se1('d',12)),fromHint('부분집합','{1, 2, 3, 4}',se2('a',4)),fromHint('합집합','8, 6, 3',se3('u',8,6,3)),fromHint('여집합','n(U) = 20, n(A) = 8',se4('c',20,8)),fromHint('진리집합','20 이하 3의 배수',se5('p',20,3))],
+      miss:[{w:'n(A) = 8, n(B) = 6 → n(A ∪ B) = 14', r:'8 + 6 − n(A ∩ B)', y:'겹친 원소를 두 번 세면 안 돼요. 교집합을 한 번 빼요.'},
+            {w:'{1, 2, 3} 의 진부분집합 8개', r:'7개', y:'자기 자신은 진부분집합이 아니에요: 2³ − 1 = 7.'}]}};
+  return N[t];
+}
+/* 열쇠 · 풀이 · 미리보기 · 노트 · 그림 고리 */
+{ const f0=extFact, v0=extVariant, h0=extHint, p0=extPreview, n0=extNote;
+  extFact=k=>r12Fact(k)||f0(k);
+  extHint=f=>{ if(!R12_T.includes(f.t)) return h0(f); const h=r12Hint(f)||(typeof g2Hint==='function'?g2Hint(f):null); if(h&&h.svg==null) h.svg=''; return h||h0(f); };
+  extPreview=(t,n)=>R12_T.includes(t)?r12Preview(t,n):p0(t,n);
+  extNote=(t,fh)=>R12_T.includes(t)?r12Note(t,fh):n0(t,fh); }
+
+Object.assign(TOPICS,{
+  rdec:{k:'rdec', n:'유리수와 순환소수', sym:'0.3̇', school:'m', gr:'2학년', col:'#7048e8', soft:'#f0ebff', lit:'#7048e8',
+    desc:'유한소수·순환소수 판별 · 유한소수가 되는 조건 · 순환소수를 분수로 · 기약분수',
+    stages:[{n:1, name:'유한소수? 순환소수?', ex:'7/12 → 순환소수', gen:genRD1, take:10},
+            {n:2, name:'유한소수가 되는 조건', ex:'7/60 × □ → 유한소수', gen:genRD6, take:10},
+            {n:3, name:'순환마디 한 자리', ex:'0.7̇ = □/9', gen:genRD2, take:8},
+            {n:4, name:'순환마디 두·세 자리', ex:'0.4̇2̇ = □/99', gen:genRD3, take:10},
+            {n:5, name:'순환하지 않는 부분이 있을 때', ex:'0.73̇ = □/90', gen:genRD4, take:10},
+            {n:6, name:'기약분수로', ex:'0.4̇2̇ = 14/□', gen:genRD5, take:10}],
+    cats:[['RD1'],['RD2'],['RD3'],['RD4'],['RD5']]},
+  prob:{k:'prob', n:'경우의 수와 확률', sym:'P', school:'m', gr:'2학년', col:'#2b8a3e', soft:'#ebf7ee', lit:'#2b8a3e',
+    desc:'경우의 수 · 확률의 뜻 · 두 개를 던질 때 · 일어나지 않을 확률 · 확률의 덧셈과 곱셈',
+    stages:[{n:1, name:'경우의 수', ex:'티셔츠 3벌 × 바지 4벌', gen:genPB0, take:10},
+            {n:2, name:'확률의 뜻', ex:'짝수의 눈 → □/6', gen:()=>Math.random()<.7?genPB1():genPBbag(), take:10},
+            {n:3, name:'두 개를 던질 때', ex:'합이 7 → □/36', gen:genPB2, take:10},
+            {n:4, name:'일어나지 않을 확률', ex:'1 − (일어날 확률)', gen:genPB3, take:10},
+            {n:5, name:'확률의 덧셈과 곱셈', ex:'p + q · p × q', gen:()=>Math.random()<.5?genPB4():genPB5(), take:10}],
+    cats:[['PB0'],['PB1'],['PB2'],['PB3'],['PB4','PB5']]},
+  qfn:{k:'qfn', n:'이차함수', sym:'y=ax²', school:'m', gr:'3학년', neg:true, col:'#d6336c', soft:'#fdebf1', lit:'#d6336c',
+    desc:'y = ax² · 꼭짓점과 축 · 평행이동 · y = ax² + bx + c 의 꼭짓점 · 최댓값과 최솟값',
+    stages:[{n:1, name:'y = ax² 의 함숫값', ex:'y = 2x², x = −3', gen:genQF1, take:10},
+            {n:2, name:'꼭짓점과 축', ex:'y = 2(x + 3)² + 1', gen:genQF2, take:10},
+            {n:3, name:'평행이동', ex:'y = 2x² → (3, −4)', gen:genQF3, take:10},
+            {n:4, name:'일반형의 꼭짓점', ex:'y = x² − 6x + 5', gen:genQF4, take:10},
+            {n:5, name:'최댓값과 최솟값', ex:'y = x² − 4x + 1 의 최솟값', gen:genQF5, take:10}],
+    cats:[['QF1'],['QF2'],['QF3'],['QF4'],['QF5']]},
+  stat:{k:'stat', n:'대푯값', sym:'x̄', school:'m', gr:'1학년', col:'#0c8599', soft:'#e3f6f8', lit:'#0c8599',
+    desc:'평균 · 중앙값 · 최빈값 · 평균에서 모르는 값',
+    stages:[{n:1, name:'평균', ex:'4, 7, 9, 8 → 7', gen:genST1, take:10},
+            {n:2, name:'중앙값', ex:'9, 2, 7, 4, 5 → 5', gen:genST2, take:10},
+            {n:3, name:'최빈값', ex:'3, 5, 5, 6, 8, 5, 2', gen:genST3, take:10},
+            {n:4, name:'평균에서 x 구하기', ex:'6, 8, 10, x 평균 9', gen:genST4, take:10}],
+    cats:[['ST1'],['ST2'],['ST3'],['ST4']]},
+  coord:{k:'coord', n:'도형의 방정식', sym:'(x,y)', school:'h', gr:'공통수학2', neg:true, col:'#2f5bea', soft:'#eef2fe', lit:'#2f5bea',
+    desc:'두 점 사이의 거리 · 중점과 내분점 · 점과 직선 사이의 거리 · 원의 방정식 · 평행이동과 대칭이동',
+    stages:[{n:1, name:'두 점 사이의 거리', ex:'(1, 2), (4, 6) → 5', gen:genCO1, take:10},
+            {n:2, name:'중점 · 내분점', ex:'(2, 6), (8, 2) 의 중점', gen:genCO2, take:10},
+            {n:3, name:'점과 직선 사이의 거리', ex:'|ax₀ + by₀ + c| ÷ √(a² + b²)', gen:genCO3, take:10},
+            {n:4, name:'원의 중심과 반지름', ex:'(x − 2)² + (y + 3)² = 16', gen:genCO4, take:10},
+            {n:5, name:'평행이동 · 대칭이동', ex:'(3, −2) 의 x축 대칭', gen:genCO5, take:10}],
+    cats:[['CO1'],['CO2'],['CO3'],['CO4'],['CO5']]},
+  sett:{k:'sett', n:'집합과 명제', sym:'A∪B', school:'h', gr:'공통수학2', col:'#2f5bea', soft:'#eef2fe', lit:'#2f5bea',
+    desc:'원소의 개수 · 부분집합의 개수 · 합집합과 교집합 · 여집합과 차집합 · 진리집합',
+    stages:[{n:1, name:'원소의 개수', ex:'12의 약수 → n(A)', gen:genSE1, take:10},
+            {n:2, name:'부분집합의 개수', ex:'원소 4개 → 2⁴', gen:genSE2, take:10},
+            {n:3, name:'합집합 · 교집합', ex:'n(A ∪ B) = 8 + 6 − 3', gen:genSE3, take:10},
+            {n:4, name:'여집합 · 차집합', ex:'n(Aᶜ) = n(U) − n(A)', gen:genSE4, take:10},
+            {n:5, name:'진리집합', ex:'20 이하 3의 배수', gen:genSE5, take:10}],
+    cats:[['SE1'],['SE2'],['SE3'],['SE4'],['SE5']]}
+});
+Object.assign(SK_EXT,{
+  RD1:{t:'rdec',n:'유한소수 판별 · 유한소수가 되는 조건'}, RD2:{t:'rdec',n:'순환마디 한 자리'}, RD3:{t:'rdec',n:'순환마디 두·세 자리'}, RD4:{t:'rdec',n:'순환하지 않는 부분'}, RD5:{t:'rdec',n:'기약분수로'},
+  PB0:{t:'prob',n:'경우의 수'}, PB1:{t:'prob',n:'확률의 뜻'}, PB2:{t:'prob',n:'두 개를 던질 때'}, PB3:{t:'prob',n:'일어나지 않을 확률'}, PB4:{t:'prob',n:'확률의 덧셈'}, PB5:{t:'prob',n:'확률의 곱셈'},
+  QF1:{t:'qfn',n:'y = ax²'}, QF2:{t:'qfn',n:'꼭짓점과 축'}, QF3:{t:'qfn',n:'평행이동'}, QF4:{t:'qfn',n:'일반형의 꼭짓점'}, QF5:{t:'qfn',n:'최댓값과 최솟값'},
+  ST1:{t:'stat',n:'평균'}, ST2:{t:'stat',n:'중앙값'}, ST3:{t:'stat',n:'최빈값'}, ST4:{t:'stat',n:'평균에서 x'},
+  CO1:{t:'coord',n:'두 점 사이의 거리'}, CO2:{t:'coord',n:'중점 · 내분점'}, CO3:{t:'coord',n:'점과 직선 사이의 거리'}, CO4:{t:'coord',n:'원의 방정식'}, CO5:{t:'coord',n:'도형의 이동'},
+  SE1:{t:'sett',n:'원소의 개수'}, SE2:{t:'sett',n:'부분집합의 개수'}, SE3:{t:'sett',n:'합집합 · 교집합'}, SE4:{t:'sett',n:'여집합 · 차집합'}, SE5:{t:'sett',n:'진리집합'}
+});
+Object.assign(TOPIC_SYMH,{
+  rdec:'<span style="font-size:.6em">0.<span class="rdd">3</span></span>', prob:'<span style="font-style:italic">P</span>',
+  qfn:'<span style="font-size:.42em;font-style:italic;letter-spacing:-.5px">y=ax²</span>', stat:'<span style="font-size:.8em">x̄</span>',
+  coord:'<span style="font-size:.5em">(x,y)</span>', sett:'<span style="font-size:.56em">A∪B</span>'
+});
+/* 학교 목록 — 교육과정 순서 (중1 2학기 통계 · 중2 1학기 첫 단원 · 중2 2학기 마지막 단원 · 중3 1학기 끝 · 공통수학2 앞쪽) */
+{ const M=SCHOOLS.find(s=>s.k==='m'), H=SCHOOLS.find(s=>s.k==='h');
+  const put=(L,t,after,before)=>{ if(L.includes(t)) return; let i=before?L.indexOf(before):L.indexOf(after)+1; if(before&&i<0) i=L.length; if(!before&&i<=0) i=L.length; L.splice(i,0,t); };
+  if(M){ put(M.topics,'stat','solid'); put(M.topics,'rdec',null,'expo'); put(M.topics,'prob','pyth'); put(M.topics,'qfn','quad');
+    M.sub='소인수분해 · 정수 · 문자식 · 일차방정식 · 각 · 입체도형 · 대푯값 · 순환소수 · 지수 · 부등식 · 연립 · 함수 · 닮음 · 피타고라스 · 확률 · 제곱근 · 인수분해 · 이차 · 이차함수 · 삼각비 · 원주각'; }
+  if(H){ put(H.topics,'coord',null,'fn'); put(H.topics,'sett',null,'fn');
+    H.sub='나머지정리 · 복소수 · 판별식·부등식 · 절댓값 · 순열과 조합 · 행렬 · 도형의 방정식 · 집합과 명제 · 합성·역함수 · 지수·로그 · 삼각함수 · 수열 · 극한 · 미분 · 정적분'; }
+  TOPIC_ORDER.length=0; TOPIC_ORDER.push(...SCHOOLS.flatMap(s=>s.topics));
+  Object.keys(REAL_CACHE).forEach(k=>delete REAL_CACHE[k]);
+}
+
+/* ═══ 12.12 고등 실전 '섞어서' — 실전 마지막 단계는 모든 유형을 섞어요 (마지막 유형을 조금 더 자주) ═══ */
+{ const H=SCHOOLS.find(s=>s.k==='h');
+  (H?H.topics:[]).forEach(t=>{ const T=TOPICS[t]; if(!T||T.realStages||!T.stages||T.stages.length<3) return;
+    const S=T.stages, L=S.length, cache=new Map(), one=st=>{ if(!st.facts) return st.gen(); if(!cache.has(st)) cache.set(st,st.facts()); return pickOne(cache.get(st)); };
+    T.realStages=S.slice(0,L-1).concat([{n:L, name:'섞어서', ex:'모든 유형', take:S[L-1].take||10, gen:()=>one(pickOne(S.concat([S[L-1]])))}]); });
+  Object.keys(REAL_CACHE).forEach(k=>delete REAL_CACHE[k]);
+}
+
+/* ═══ 12.12 풀이 그림 보강 — 도형의 각은 문제 그림을, 일차함수는 직선 그래프를 풀이에 붙여요 ═══ */
+function lfGraphSVG(f){
+  let a=null, b=null, P=[], b0=null;
+  const k=f.k;
+  if(k==='lf1'){ a=f.a; b=f.b; P=[[f.c,f.a*f.c+f.b]]; }
+  else if(k==='lf3'){ a=f.a; b=f.b; P=f.w==='y'?[[0,f.b]]:[[-f.b/f.a,0]]; }
+  else if(k==='lfp'){ a=f.a; b=f.b+f.m; b0=f.b; P=[[0,f.b+f.m]]; }
+  else if(k==='lf2'||k==='lft'||k==='lfs'){ a=(f.y2-f.y1)/(f.x2-f.x1); b=f.y1-a*f.x1; P=[[f.x1,f.y1],[f.x2,f.y2]]; }
+  else if(k==='lf4'||k==='lfk'){ a=f.a; b=f.q-f.a*f.p; P=[[f.p,f.q]]; }
+  else if(k==='lfg'||k==='lfi'){ a=-f.n/f.m; b=f.n; P=[[f.m,0],[0,f.n]]; }
+  if(a==null||!isFinite(a)||!isFinite(b)) return '';
+  const mx=Math.max(5,...P.flat().map(v=>Math.abs(v)),Math.abs(b))+1; if(mx>14) return '';
+  const W=150, C=W/2, s=(W/2-8)/mx, X=x=>C+x*s, Y=y=>C-y*s;
+  const seg=(aa,bb,st)=>{ const xs=[-mx,mx], ys=xs.map(x=>aa*x+bb); let [x1,x2]=xs, [y1,y2]=ys;
+    const cl=(x,y,xo,yo)=>{ if(Math.abs(y)<=mx) return [x,y]; const yy=Math.sign(y)*mx; return [xo+(yy-yo)/aa*(1),yy]; };
+    if(aa!==0){ [x1,y1]=Math.abs(y1)>mx?[(Math.sign(y1)*mx-bb)/aa,Math.sign(y1)*mx]:[x1,y1]; [x2,y2]=Math.abs(y2)>mx?[(Math.sign(y2)*mx-bb)/aa,Math.sign(y2)*mx]:[x2,y2]; }
+    return `<line x1="${X(x1).toFixed(1)}" y1="${Y(y1).toFixed(1)}" x2="${X(x2).toFixed(1)}" y2="${Y(y2).toFixed(1)}" stroke="${st?'#adb5bd':'#1971c2'}" stroke-width="${st?2:2.6}"${st?' stroke-dasharray="4 3"':''}/>`; };
+  let g=`<rect x="0" y="0" width="${W}" height="${W}" rx="10" fill="#f8fafc"/>`;
+  for(let i=-Math.floor(mx);i<=Math.floor(mx);i++){ if(!i) continue; g+=`<line x1="${X(i)}" y1="4" x2="${X(i)}" y2="${W-4}" stroke="#eef0f4"/><line x1="4" y1="${Y(i)}" x2="${W-4}" y2="${Y(i)}" stroke="#eef0f4"/>`; }
+  g+=`<line x1="4" y1="${C}" x2="${W-4}" y2="${C}" stroke="#868e96" stroke-width="1.2"/><line x1="${C}" y1="4" x2="${C}" y2="${W-4}" stroke="#868e96" stroke-width="1.2"/>`;
+  g+=`<text x="${W-8}" y="${C-4}" font-size="10" font-weight="800" fill="#868e96" text-anchor="end">x</text><text x="${C+4}" y="12" font-size="10" font-weight="800" fill="#868e96">y</text>`;
+  if(b0!=null) g+=seg(a,b0,1);
+  g+=seg(a,b);
+  P.forEach(([x,y])=>{ if(Math.abs(x)>mx||Math.abs(y)>mx) return; g+=`<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="3.6" fill="#e5484d"/><text x="${(X(x)+5).toFixed(1)}" y="${(Y(y)-5).toFixed(1)}" font-size="10" font-weight="800" fill="#e5484d">(${MI(+x.toFixed(2))}, ${MI(+y.toFixed(2))})</text>`; });
+  return `<svg viewBox="0 0 ${W} ${W}" class="vis" data-keep="1" width="150" height="150" role="img" aria-label="일차함수 그래프">${g}</svg>`;
+}
+{ const h0=extHint;
+  extHint=f=>{ const h=h0(f); if(!h) return h;
+    try{ if(f.t==='angle'&&!h.svg&&f.fig&&typeof qFigOf==='function'){ const s=qFigOf(f); if(s&&s.includes('<svg')) h.svg=s; }
+         else if(f.t==='linf'&&!h.svg){ const s=lfGraphSVG(f); if(s) h.svg=s; } }catch(e){}
+    return h; }; }
+
 
 /* ═══════════════════ 선생님 모드 ═══════════════════
    학번 칸에 00000, 선생님 비밀번호를 넣으면 들어옵니다.
@@ -16145,7 +16609,13 @@ const PREQ={
   'fn:1':[['linf',1]], 'fn:2':[['lineq',2],['fn',1]], 'fn:3':[['root',1],['fn',2]], 'fn:4':[['fn',1],['fn',2]],
   'lim:1':[['div',1]], 'lim:2':[['div',1]], 'lim:3':[['factor',4],['rem',1]], 'lim:4':[['rem',1],['lineq',1]],
   'diff:1':[['gugu',5],['expo',1]], 'diff:2':[['diff',1],['rem',1]], 'diff:3':[['linf',3],['diff',1]], 'diff:4':[['diff',2],['quad',3]],
-  'integ:1':[['div',1],['diff',1]], 'integ:2':[['int',3]], 'integ:3':[['integ',1],['power',2]], 'integ:4':[['integ',3]], 'integ:5':[['integ',3]]
+  'integ:1':[['div',1],['diff',1]], 'integ:2':[['int',3]], 'integ:3':[['integ',1],['power',2]], 'integ:4':[['integ',3]], 'integ:5':[['integ',3]],
+  'rdec:1':[['pfac',1],['fmul',1]], 'rdec:2':[['rdec',1]], 'rdec:3':[['fmul',1]], 'rdec:4':[['rdec',3]], 'rdec:5':[['rdec',4]], 'rdec:6':[['pfac',3]],
+  'prob:1':[['gugu',1]], 'prob:2':[['fmul',1]], 'prob:3':[['prob',1]], 'prob:4':[['prob',2]], 'prob:5':[['prob',2],['fmul',2]],
+  'qfn:1':[['power',1],['int',3]], 'qfn:2':[['qfn',1]], 'qfn:3':[['qfn',2]], 'qfn:4':[['qfn',2],['factor',2]], 'qfn:5':[['qfn',4]],
+  'stat:1':[['div',1]], 'stat:2':[['stat',1]], 'stat:3':[['stat',1]], 'stat:4':[['stat',1],['lineq',2]],
+  'coord:1':[['pyth',1],['root',1]], 'coord:2':[['coord',1],['lineq',2]], 'coord:3':[['abs',1],['coord',1]], 'coord:4':[['factor',2]], 'coord:5':[['coord',1]],
+  'sett:1':[['pfac',2]], 'sett:2':[['power',1]], 'sett:3':[['sett',1]], 'sett:4':[['sett',3]], 'sett:5':[['sett',1]]
 };
 const stName=(t,n)=>{ const s=(TOPICS[t]&&TOPICS[t].stages||[]).find(x=>x.n===n); return s?s.name:''; };
 const hasStage=(t,n)=>!!(TOPICS[t]&&TOPICS[t].stages.some(s=>s.n===n));
@@ -16869,7 +17339,9 @@ function logout(){
    SS : 계산을 아주 잘하는 친구 · SSS : SS 실력에 운까지 더해져야 닿는 기록(SS × 1.12)
    절대평가 — 학생 기록에 맞추지 않고, 등급별 실력(생각 속도)을 정해 둔 풀이 시간 모의실험으로 정했어요(주제·단계별 생각 시간 + 휴대폰 입력 시간 + 문장은 숫자 위주로 훑어 읽는 시간).
    B 기준에 못 미치면 C 등급이에요(11.25). (11.23 저녁 — 34개 주제 전체를 바뀐 문제로 다시 모의실험, 밤에 개편한 7개 주제 다시 모의실험) 선생님 모드 '등급 기준' 탭에서 학생 기록을 참고로 보고 직접 고칠 수 있어요(config/gcut). */
-const GRADE_CUT={addsub:[32,27,22,16,10], gugu:[68,60,52,38,24], fadd:[30,22,18,11,7], fmul:[29,24,20,13,9], ratio:[21,18,14,8,5], factor:[22,19,16,12,7], power:[55,46,32,16,9], pyth:[28,22,17,11,7], lineq:[32,26,20,13,8], boxq:[25,19,16,10,7], pfac:[28,23,18,12,8], linf:[23,20,17,11,6], angle:[26,22,17,11,7], simr:[25,21,15,9,5], dadd:[23,18,14,9,6], int:[30,25,21,14,8], expo:[38,32,27,17,12], root:[29,25,21,13,9], trig:[34,29,21,11,8], logx:[27,24,18,11,6], tfn:[20,17,14,9,7], comb:[26,22,17,11,7], div:[38,32,26,17,11],  mix:[22,19,16,10,7], unit:[48,36,26,16,10], alg:[27,24,18,12,9], ineq:[22,19,16,11,8], sys:[23,20,15,9,6], quad:[25,21,17,12,9], cplx:[27,24,18,12,8], rem:[21,18,13,8,6], seq:[25,21,16,10,7], solid:[29,25,20,12,8], circ:[30,25,20,12,8], disc:[23,20,16,10,6], abs:[27,24,18,11,7], mat:[25,21,16,10,6], fn:[23,20,16,10,6], lim:[26,22,17,11,7], diff:[27,24,18,12,8], integ:[26,22,17,11,7]};
+const GRADE_CUT={addsub:[32,27,22,16,10], gugu:[68,60,52,38,24], fadd:[30,22,18,11,7], fmul:[29,24,20,13,9], ratio:[21,18,14,8,5], factor:[22,19,16,12,7], power:[55,46,32,16,9], pyth:[28,22,17,11,7], lineq:[32,26,20,13,8], boxq:[25,19,16,10,7], pfac:[28,23,18,12,8], linf:[23,20,17,11,6], angle:[26,22,17,11,7], simr:[25,21,15,9,5], dadd:[23,18,14,9,6], int:[30,25,21,14,8], expo:[38,32,27,17,12], root:[29,25,21,13,9], trig:[34,29,21,11,8], logx:[27,24,18,11,6], tfn:[20,17,14,9,7], comb:[26,22,17,11,7], div:[38,32,26,17,11],  mix:[22,19,16,10,7], unit:[48,36,26,16,10], alg:[27,24,18,12,9], ineq:[22,19,16,11,8], sys:[23,20,15,9,6], quad:[25,21,17,12,9], cplx:[27,24,18,12,8], rem:[21,18,13,8,6], seq:[25,21,16,10,7], solid:[29,25,20,12,8], circ:[30,25,20,12,8], disc:[23,20,16,10,6], abs:[27,24,18,11,7], mat:[25,21,16,10,6], fn:[23,20,16,10,6], lim:[26,22,17,11,7], diff:[27,24,18,12,8], integ:[26,22,17,11,7],
+  /* 12.12 새 주제 — 기록이 쌓이기 전까지는 비슷한 주제에서 어림한 기준 */
+  rdec:[24,20,15,9,5], prob:[20,17,13,8,5], qfn:[24,20,16,10,6], stat:[22,19,15,9,6], coord:[24,20,16,10,6], sett:[26,22,17,11,7]};
 /* 12.06 초등 10개 주제 등급 기준을 실제 기록(학생 약 100명·실전 약 4,700판)으로 다시 잡았어요.
    개인 최고 기록 기준으로 SSS ≈ 상위 2~5% (SS 실력에 운까지), SS ≈ 10~15%, S ≈ 25~30%.
    A·B는 절대평가 — A면 실제 수학 공부에 문제없는 정도, B는 기초 (예전 기준과 비슷하거나 조금 낮게)
@@ -16877,7 +17349,7 @@ const GRADE_CUT={addsub:[32,27,22,16,10], gugu:[68,60,52,38,24], fadd:[30,22,18,
    나머지는 초등에서 확인된 차이(예전 기준이 위쪽 등급에서 25~30% 낮았음)만큼 SSS ×1.3 · SS ×1.25 · S ×1.2, A·B는 그대로 */
 const GRADE_DEF=JSON.parse(JSON.stringify(GRADE_CUT));
 /* 실전 난이도가 오르는 속도는 예전 S 기준 그대로 — 기준을 올려도 문제 흐름은 기록을 모을 때와 같게 */
-const REAL_S0={addsub:21,gugu:42,boxq:12,div:21,dadd:12,unit:19,mix:14,fadd:12,fmul:15,ratio:12,power:20,pfac:15,int:18,alg:15,lineq:14,angle:14,solid:16,expo:22,ineq:13,sys:12,linf:14,simr:12,pyth:13,root:17,factor:13,quad:14,trig:17,circ:16,rem:11,cplx:15,disc:13,abs:15,comb:14,mat:13,fn:13,logx:15,tfn:12,seq:13,lim:14,diff:15,integ:14};
+const REAL_S0={addsub:21,gugu:42,boxq:12,div:21,dadd:12,unit:19,mix:14,fadd:12,fmul:15,ratio:12,power:20,pfac:15,int:18,alg:15,lineq:14,angle:14,solid:16,expo:22,ineq:13,sys:12,linf:14,simr:12,pyth:13,root:17,factor:13,quad:14,trig:17,circ:16,rem:11,cplx:15,disc:13,abs:15,comb:14,mat:13,fn:13,logx:15,tfn:12,seq:13,lim:14,diff:15,integ:14,rdec:12,prob:10,qfn:13,stat:12,coord:13,sett:14};
 /* 연습 단계 등급 — 단계마다 실전보다 쉽거나 어려운 정도(실제 기록: 같은 학생의 '단계 문항당 시간 ÷ 실전 최고 속도'의 가운값).
    이 배율만큼 기준 시간을 늘리거나 줄여서, 연습 등급과 실전 등급의 뜻이 같아지게 해요 */
 /* 기록이 없는 주제 — 초등 10개 주제의 평균 모양(첫 단계 0.9배 → 마지막 단계 1.3배) */
@@ -17090,7 +17562,7 @@ function goHome(){
 let HOME_SHUT_OPEN=false;
 /* 중학교 주제의 학기 (2022 개정 교육과정 · 교과서 단원 순서) */
 const MID_SEM={pfac:1,power:1,int:1,alg:1,lineq:1, angle:2,solid:2,
-  expo:1,ineq:1,sys:1,linf:1, simr:2,pyth:2, root:1,factor:1,quad:1, trig:2,circ:2};
+  expo:1,ineq:1,sys:1,linf:1, simr:2,pyth:2, root:1,factor:1,quad:1, trig:2,circ:2, stat:2, rdec:1, prob:2, qfn:1};
 function paintHome(){
   const sc=schoolOf(CUR.school);
   el('homeSchool').textContent=sc.n;
@@ -19303,6 +19775,34 @@ window.addEventListener('beforeunload',e=>{ if(LEAVE_OK||!ME) return; e.preventD
 
 /* ── 1. 정리 노트 2.0 (시각화 SVG + "왜 그럴까?" 원리 + 교실 최다 오개념 + 바로 열기 모달) ── */
 const NOTE_PLUS={
+  rdec:{
+    why:[{h:'왜 순환소수 공식의 분모에 9와 0이 나올까?', tag:'10ⁿ 배 빼기 원리',
+      svg:`<svg viewBox="0 0 360 104" width="360" height="104" aria-label="순환소수 분수 변환 원리">
+        <text x="18" y="28" font-size="13" font-weight="800" fill="#111">x = 0.2333…</text>
+        <text x="18" y="52" font-size="13" font-weight="800" fill="#2f5bea">100x = 23.333…</text>
+        <text x="18" y="74" font-size="13" font-weight="800" fill="#12a05c">− 10x =  2.333…</text>
+        <line x1="16" y1="81" x2="156" y2="81" stroke="#333" stroke-width="1.5"/>
+        <text x="18" y="98" font-size="13.5" font-weight="900" fill="#e5484d">90x = 23 − 2 = 21</text>
+        <rect x="180" y="18" width="166" height="72" rx="10" fill="#eef2fe" stroke="#2f5bea"/>
+        <text x="263" y="44" text-anchor="middle" font-size="13" font-weight="900" fill="#2f5bea">순환마디 1개 → 9 한 개</text>
+        <text x="263" y="64" text-anchor="middle" font-size="13" font-weight="900" fill="#12a05c">비순환 소수 1개 → 0 한 개</text>
+        <text x="263" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#111">x = 21/90 = 7/30</text>
+      </svg>`,
+      p:'소수점 아래 <b>무한히 반복되는 꼬리를 빼서 없애기</b> 위해 10ⁿ배를 빼요. 그래서 분모가 100−10=<b>90</b>, 100−1=<b>99</b>처럼 9와 0으로 만들어져요. 유한소수 판별은 꼭 <b>기약분수</b>부터 만든 뒤 분모에 2·5 외 소인수가 있는지 봐요.'}],
+    miss:[{w:'3/15는 분모에 3이 있으니 순환소수', r:'유한소수 (1/5 = 0.2)', y:'약분하기 전에 판별하면 안 돼요! 먼저 기약분수 1/5로 만든 뒤 분모의 소인수를 확인해요.'}]
+  },
+  prob:{
+    why:[{h:'확률은 왜 항상 0과 1 사이의 분수일까?', tag:'부분 / 전체 모델',
+      svg:`<svg viewBox="0 0 360 100" width="360" height="100" aria-label="확률 여사건 막대">
+        <rect x="20" y="22" width="320" height="30" rx="8" fill="#eef2fe" stroke="#2f5bea" stroke-width="1.8"/>
+        <rect x="20" y="22" width="210" height="30" rx="7" fill="#748ffc" opacity=".75"/>
+        <text x="125" y="42" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">일어날 확률 p</text>
+        <text x="285" y="42" text-anchor="middle" font-size="13" font-weight="900" fill="#2f5bea">안 일어날 확률 1−p</text>
+        <text x="180" y="78" text-anchor="middle" font-size="13.5" font-weight="900" fill="#111">확률 = (사건의 경우의 수) ÷ (전체 경우의 수) · 마지막엔 기약분수!</text>
+      </svg>`,
+      p:'전체 경우 중 사건이 차지하는 비율이므로 절대 0보다 작거나 1보다 클 수 없어요. <b>"또는"</b>은 확률끼리 더하고(겹치지 않을 때), <b>"동시에·연달아"</b>는 확률끼리 곱해요.'}],
+    miss:[{w:'주사위 2개 합이 7일 확률 = 6/36 (약분 안 함)', r:'1/6', y:'확률 답은 항상 분자·분모의 최대공약수로 나눈 기약분수로 적어야 해요.'}]
+  },
   fadd:{
     why:[
       {h:'왜 분모가 같아야 더하고 뺄 수 있을까?', tag:'그림으로 이해하기',
@@ -20364,7 +20864,13 @@ const BOSS_LOOK={
   fn:    {n:'합성 역전 마법사',s:'inf',c:'aurora',i:['wizard','fBoss','wand','bkSine','fxAura']},
   lim:   {n:'무한 극한 용왕',s:'inf',c:'holo',i:['infhalo','fBoss','bkPhoenix','fxExp','bxRuneFrame']},
   diff:  {n:'순간 기울기 마왕',s:'sigma',c:'sunset',i:['hDemon','fBoss','hdSaber','bkPhoenix','fxAura']},
-  integ: {n:'정적분 넓이 제왕',s:'sigma',c:'night',i:['bxSigma','fBoss','bxNineScepter','bkDragon','fxAura']}
+  integ: {n:'정적분 넓이 제왕',s:'sigma',c:'night',i:['bxSigma','fBoss','bxNineScepter','bkDragon','fxAura']},
+  rdec:  {n:'순환마디 무한 군주',s:'inf',c:'night',i:['wizard','fBoss','wand','bkDragon','fxAura']},
+  prob:  {n:'주사위 운명의 신',s:'pct',c:'gold',i:['crown','fBoss','shield','bkPhoenix','bxRuneFrame']},
+  qfn:   {n:'포물선 꼭짓점 마왕',s:'times',c:'cherry',i:['hDemon','fBoss','hdSaber','bkDragon','fxAura']},
+  stat:  {n:'평균값 그림자왕',s:'equal',c:'silver',i:['crown','fBoss','ruler','shield','nArmor']},
+  coord: {n:'좌표평면 지배자',s:'theta',c:'aurora',i:['hDemon','fBoss','protractor','bkProt','fxAura']},
+  sett:  {n:'벤 다이어그램 대마왕',s:'sigma',c:'holo',i:['infhalo','fBoss','wand','bkDragon','bxRuneFrame']}
 };
 const bossLookOf=t=>BOSS_LOOK[t]||{n:`${topicOf(t).n} 마왕`,s:'times',c:'night',i:['hDemon','fBoss','bkDragon','nArmor','fxAura']};
 const bossAv=(t,opt)=>avatarSVG({s:bossLookOf(t).s,c:bossLookOf(t).c,items:bossLookOf(t).i},opt||{});
@@ -20431,7 +20937,8 @@ const BOSS_POOL={
   expo:[[1,2],[4,5]], ineq:[[1],[2,3]], sys:[[1],[3]], linf:[[1],[3]], simr:[[1],[3]], pyth:[[1],[3]],
   root:[[1],[3,5]], factor:[[1],[5]], quad:[[1,2],[3,4]], trig:[[1],[3,4]], circ:[[1,2],[3,4]],
   rem:[[1],[4]], cplx:[[1,2],[4,5]], disc:[[1],[3,4]], abs:[[1],[3,4]], comb:[[1,2],[4,5]], mat:[[1,2],[3]],
-  fn:[[1],[4]], logx:[[1,3],[4,5]], tfn:[[1,3],[5,6]], seq:[[1],[3,4]], lim:[[1],[4]], diff:[[1],[4]], integ:[[1,2],[3,5]]};
+  fn:[[1],[4]], logx:[[1,3],[4,5]], tfn:[[1,3],[5,6]], seq:[[1],[3,4]], lim:[[1],[4]], diff:[[1],[4]], integ:[[1,2],[3,5]],
+  rdec:[[1,3],[5,6]], prob:[[1,2],[4,5]], qfn:[[1,2],[4,5]], stat:[[1],[2,4]], coord:[[1,2],[4,5]], sett:[[1,2],[3,4]]};
 function bossPoolAuto(t,g){
   const S=realStagesOf(t).length, gi=Math.max(0,BOSS_GRS.indexOf(g||'S'));
   { const m=BOSS_POOL[t], ok=L=>L&&L.length&&L.every(n=>n>=1&&n<=S);
